@@ -147,9 +147,10 @@ export type ListboxControlRenderProps = FieldControlRenderProps &
     role: 'listbox'
   }
 
+// The hook owns each option's tabindex for the roving tab stop.
 export type ListboxOptionOptions = Omit<
   CustomItemProps,
-  'aria-disabled' | 'aria-selected' | 'role'
+  'aria-disabled' | 'aria-selected' | 'role' | 'tabIndex'
 > & {
   disabled?: boolean
   isSelected: boolean
@@ -159,6 +160,7 @@ export type ListboxOptionRenderProps = CustomItemRenderProps & {
   'aria-disabled'?: true
   'aria-selected': boolean
   role: 'option'
+  tabIndex: -1
 }
 
 export type UseListboxControlResult = {

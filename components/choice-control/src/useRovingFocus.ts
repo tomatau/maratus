@@ -2,21 +2,38 @@ import type { ChoiceControlDisabledBehavior } from './ChoiceControl.types'
 import type { KeyboardEvent, RefObject } from 'react'
 import { useLayoutEffect, useRef } from 'react'
 
-const ITEM_SELECTOR = '[role="radio"]'
+const ITEM_SELECTOR = '[role="option"], [role="radio"]'
 
-const ARROW_DIRECTIONS: Partial<Record<string, 1 | -1>> = {
-  ArrowDown: 1,
-  ArrowLeft: -1,
-  ArrowRight: 1,
-  ArrowUp: -1,
+// Maps a key to the index it moves focus to, given the current index.
+export type Navigation = Partial<
+  Record<string, (index: number, count: number) => number>
+>
+
+const next = (index: number, count: number) => (index + 1) % count
+const previous = (index: number, count: number) => (index - 1 + count) % count
+
+// The APG radio group wraps on all four arrows.
+export const RADIO_NAVIGATION: Navigation = {
+  ArrowDown: next,
+  ArrowLeft: previous,
+  ArrowRight: next,
+  ArrowUp: previous,
+}
+
+// The APG listbox stops at its ends, and adds Home and End.
+export const LISTBOX_NAVIGATION: Navigation = {
+  ArrowDown: (index, count) => Math.min(index + 1, count - 1),
+  ArrowUp: (index) => Math.max(index - 1, 0),
+  End: (_index, count) => count - 1,
+  Home: () => 0,
 }
 
 export type RovingFocus = {
   containerRef: RefObject<HTMLElement | null>
-  // Moves focus on an arrow key, and selects the item it reaches if asked.
+  // Moves focus on a navigation key, and selects the item it reaches if asked.
   moveFocus: (
     event: KeyboardEvent<HTMLElement>,
-    options: { selectsOnMove: boolean },
+    options: { navigation: Navigation; selectsOnMove: boolean },
   ) => void
   // Records an item's tab stop inputs, so an unchanged render skips the DOM.
   record: (isSelected: boolean, isDisabled: boolean) => void
@@ -39,21 +56,21 @@ export function useRovingFocus(
 
   return {
     containerRef,
-    moveFocus: (event, { selectsOnMove }) => {
-      const direction = ARROW_DIRECTIONS[event.key]
-      if (!direction) return
-      // Arrow keys move focus, so they must not scroll the page.
+    moveFocus: (event, { navigation, selectsOnMove }) => {
+      const target = navigation[event.key]
+      if (!target) return
+      // Navigation keys move focus, so they must not scroll the page.
       event.preventDefault()
       const current = event.currentTarget
       const items = getItems(containerRef.current).filter(
         (item) => item === current || isNavigable(item),
       )
-      const next = items.at((items.indexOf(current) + direction) % items.length)
-      if (!next || next === current) return
-      next.focus()
+      const item = items[target(items.indexOf(current), items.length)]
+      if (!item || item === current) return
+      item.focus()
       // A disabled item takes focus without being selected.
-      if (selectsOnMove && next.getAttribute('aria-disabled') !== 'true') {
-        next.click()
+      if (selectsOnMove && item.getAttribute('aria-disabled') !== 'true') {
+        item.click()
       }
     },
     record: (isSelected, isDisabled) => {
@@ -90,5 +107,8 @@ function getItems(container: HTMLElement | null): HTMLElement[] {
 }
 
 function isSelectedItem(item: HTMLElement): boolean {
-  return item.getAttribute('aria-checked') === 'true'
+  return (
+    item.getAttribute('aria-checked') === 'true' ||
+    item.getAttribute('aria-selected') === 'true'
+  )
 }
