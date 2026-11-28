@@ -37,10 +37,9 @@ export function useChoicesControl(
     ...fieldControlOptions,
     className: clsx(styles.choicesControl, fieldControlOptions.className),
   })
+  const rovingFocus = useRovingFocus(disabledBehavior)
   const buildChoicesControl: ChoicesControlBuilder<ChoicesControlMode> =
     choicesControlBuilders[mode]
-
-  const rovingFocus = useRovingFocus(disabledBehavior)
 
   return buildChoicesControl({
     disabledBehavior,
