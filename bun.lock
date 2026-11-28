@@ -84,6 +84,7 @@
       "dependencies": {
         "@maratus-component/field": "workspace:*",
         "@maratus-lib/props": "workspace:*",
+        "@maratus-lib/roving-focus": "workspace:*",
       },
       "devDependencies": {
         "@maratus/bun": "workspace:*",
@@ -269,6 +270,19 @@
       },
       "devDependencies": {
         "@maratus/bun": "workspace:*",
+        "@maratus/dotfiles": "workspace:*",
+        "@types/react": "^19.3.0",
+      },
+      "peerDependencies": {
+        "react": "^19.1.1",
+      },
+    },
+    "lib/roving-focus": {
+      "name": "@maratus-lib/roving-focus",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@maratus/bun": "workspace:*",
+        "@maratus/cypress": "workspace:*",
         "@maratus/dotfiles": "workspace:*",
         "@types/react": "^19.3.0",
       },
@@ -631,6 +645,8 @@
     "@maratus-lib/focus-modality": ["@maratus-lib/focus-modality@workspace:lib/focus-modality"],
 
     "@maratus-lib/props": ["@maratus-lib/props@workspace:lib/props"],
+
+    "@maratus-lib/roving-focus": ["@maratus-lib/roving-focus@workspace:lib/roving-focus"],
 
     "@maratus-lib/store-runtime": ["@maratus-lib/store-runtime@workspace:lib/store-runtime"],
 

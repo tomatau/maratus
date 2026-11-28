@@ -1,6 +1,5 @@
-import type { ChoiceControlDisabledBehavior } from './ChoiceControl.types'
-import type { KeyboardEvent, RefObject } from 'react'
-import { useLayoutEffect, useRef } from 'react'
+import type { KeyboardEvent, RefCallback, RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 
 const ITEM_SELECTOR = '[role="option"], [role="radio"]'
 
@@ -29,7 +28,7 @@ export const LISTBOX_NAVIGATION: Navigation = {
 }
 
 export type RovingFocus = {
-  containerRef: RefObject<HTMLElement | null>
+  containerRef: RefCallback<HTMLElement>
   // Moves focus on a navigation key, and selects the item it reaches if asked.
   moveFocus: (
     event: KeyboardEvent<HTMLElement>,
@@ -43,9 +42,13 @@ type Rendered = { signature: string }
 
 // Items render tabindex -1, and the DOM holds which one is the tab stop.
 export function useRovingFocus(
-  disabledBehavior: ChoiceControlDisabledBehavior,
+  disabledBehavior: 'focusable' | 'native',
 ): RovingFocus {
   const containerRef = useRef<HTMLElement | null>(null)
+  // A stable callback fits any container element's ref.
+  const setContainer = useCallback((element: HTMLElement | null) => {
+    containerRef.current = element
+  }, [])
   // The item getters fill this during render, before the effect reads it.
   const rendered: Rendered = { signature: '' }
   const isNavigable = (item: HTMLElement) =>
@@ -55,7 +58,7 @@ export function useRovingFocus(
   useTabStopSync(containerRef, rendered, isNavigable)
 
   return {
-    containerRef,
+    containerRef: setContainer,
     moveFocus: (event, { navigation, selectsOnMove }) => {
       const target = navigation[event.key]
       if (!target) return

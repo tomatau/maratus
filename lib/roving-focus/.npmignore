@@ -1,0 +1,6 @@
+cypress.config.mjs
+requirements.md
+spec/
+test-results/
+tsconfig*.json
+.DS_Store
