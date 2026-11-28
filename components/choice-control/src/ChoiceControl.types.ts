@@ -1,3 +1,4 @@
+import type { RovingFocus } from './useRovingFocus'
 import type {
   FieldContextValue,
   FieldControlRenderProps,
@@ -61,6 +62,7 @@ export type ChoiceControlBuilder<TMode extends ChoiceControlMode> = (input: {
   disabledBehavior: ChoiceControlDisabledBehavior
   field: FieldContextValue
   fieldControl: UseFieldControlResult
+  rovingFocus: RovingFocus
 }) => UseChoiceControlResult<TMode>
 
 export type RadiosControlRenderProps = FieldControlRenderProps & {
@@ -104,9 +106,10 @@ export type RadioItemsControlRenderProps = FieldControlRenderProps &
     role: 'radiogroup'
   }
 
+// The hook owns each item's tabindex for the roving tab stop.
 export type RadioItemOptions = Omit<
   CustomItemProps,
-  'aria-checked' | 'aria-disabled' | 'aria-required' | 'role'
+  'aria-checked' | 'aria-disabled' | 'aria-required' | 'role' | 'tabIndex'
 > & {
   disabled?: boolean
   isSelected: boolean
@@ -116,6 +119,7 @@ export type RadioItemRenderProps = CustomItemRenderProps & {
   'aria-checked': boolean
   'aria-disabled'?: true
   role: 'radio'
+  tabIndex: -1
 }
 
 export type UseRadioItemsControlResult = {
