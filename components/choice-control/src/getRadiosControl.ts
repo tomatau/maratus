@@ -3,8 +3,7 @@ import {
   getDisabledState,
   mergeRefs,
   omitPropWithWarning,
-  preventActivationBehavior,
-  suppressActivation,
+  preventNativeChange,
 } from '@maratus-lib/props'
 import clsx from 'clsx'
 import styles from './ChoiceControl.module.css'
@@ -31,21 +30,16 @@ export const getRadiosControl: ChoiceControlBuilder<'radios'> = ({
     const isFocusableDisabled = disabledState === 'focusableDisabled'
 
     return {
-      // Readonly cancels the click, so the radios keep their checked state.
-      ...preventActivationBehavior(
-        // A disabled radio gets no click, so consumer activation is skipped too.
-        suppressActivation(
-          {
-            ...omitPropWithWarning(
-              inputProps,
-              'readOnly',
-              UNSUPPORTED_READ_ONLY_WARNING,
-            ),
-            ...fieldControl.validityHandlerProps,
-          },
-          isFocusableDisabled,
-        ),
-        field.isReadOnly || isFocusableDisabled,
+      ...preventNativeChange(
+        {
+          ...omitPropWithWarning(
+            inputProps,
+            'readOnly',
+            UNSUPPORTED_READ_ONLY_WARNING,
+          ),
+          ...fieldControl.validityHandlerProps,
+        },
+        { disabledState, isReadOnly: field.isReadOnly },
       ),
       className: clsx(styles.choiceControlItem, inputProps.className),
       ref: mergeRefs(inputProps.ref, fieldControl.validityHandlerProps.ref),

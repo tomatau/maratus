@@ -2,11 +2,7 @@ import type {
   NativeBooleanControlInput,
   UseNativeBooleanControlResult,
 } from './BooleanControl.types'
-import {
-  omitProps,
-  preventActivationBehavior,
-  suppressActivation,
-} from '@maratus-lib/props'
+import { omitProps, preventNativeChange } from '@maratus-lib/props'
 
 export function getNativeBooleanControl({
   checked,
@@ -16,18 +12,10 @@ export function getNativeBooleanControl({
   role,
 }: NativeBooleanControlInput): UseNativeBooleanControlResult {
   const isFocusableDisabled = disabledState === 'focusableDisabled'
-  // Readonly keeps the consumer's onClick; a disabled checkbox gets no click.
-  const rootProps = preventActivationBehavior(
-    suppressActivation(
-      // Native attributes carry these states, so their ARIA forms must not.
-      omitProps(controlProps, [
-        'aria-checked',
-        'aria-disabled',
-        'aria-required',
-      ]),
-      isFocusableDisabled,
-    ),
-    field.isReadOnly || isFocusableDisabled,
+  const rootProps = preventNativeChange(
+    // Native attributes carry these states, so their ARIA forms must not.
+    omitProps(controlProps, ['aria-checked', 'aria-disabled', 'aria-required']),
+    { disabledState, isReadOnly: field.isReadOnly },
   )
 
   return {
