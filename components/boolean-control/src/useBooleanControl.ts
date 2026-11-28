@@ -1,12 +1,14 @@
 import type {
-  BooleanControlDisabledBehavior,
-  BooleanControlDisabledState,
   BooleanControlMode,
   UseBooleanControlOptions,
   UseBooleanControlResult,
 } from './BooleanControl.types'
 import { useFieldContext, useFieldControl } from '@maratus-component/field'
-import { mergeRefs, omitPropWithWarning } from '@maratus-lib/props'
+import {
+  getDisabledState,
+  mergeRefs,
+  omitPropWithWarning,
+} from '@maratus-lib/props'
 import clsx from 'clsx'
 import { getCustomBooleanControl } from './getCustomBooleanControl'
 import { getNativeBooleanControl } from './getNativeBooleanControl'
@@ -45,8 +47,9 @@ export function useBooleanControl(
     ),
   )
   const disabledState = getDisabledState({
+    disabled,
     disabledBehavior,
-    isDisabled: disabled === true || field.isLoading,
+    isLoading: field.isLoading,
   })
   const controlProps = {
     ...fieldControlProps,
@@ -70,15 +73,4 @@ export function useBooleanControl(
         field,
         role,
       })
-}
-
-function getDisabledState({
-  disabledBehavior,
-  isDisabled,
-}: {
-  disabledBehavior: BooleanControlDisabledBehavior
-  isDisabled: boolean
-}): BooleanControlDisabledState {
-  if (!isDisabled) return 'enabled'
-  return disabledBehavior === 'focusable' ? 'focusableDisabled' : 'disabled'
 }

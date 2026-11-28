@@ -5,6 +5,7 @@
 ### Surfaces
 
 - `activateOnSpace`
+- `getDisabledState`
 - `mergeRefs`
 - `omitPropWithWarning`
 - `omitProps`
@@ -18,6 +19,7 @@
 - Suppressing consumer activation handlers.
 - Preventing the browser's activation behaviour.
 - Giving a custom root a native checkbox's `Space`.
+- Resolving a control's disabled state from `disabled`, loading, and `disabledBehavior`.
 
 ### Potential scope
 
@@ -27,9 +29,9 @@
 
 ### Entry point
 
-| ID      | Requirement                                                                                                                                                    | Surfaces | Applicability |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| PRD-001 | Export `activateOnSpace`, `mergeRefs`, `omitPropWithWarning`, `omitProps`, `preventActivationBehavior`, and `suppressActivation` from the package entry point. |          | Current       |
+| ID      | Requirement                                                                                                                                                                        | Surfaces | Applicability |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
+| PRD-001 | Export `activateOnSpace`, `getDisabledState`, `mergeRefs`, `omitPropWithWarning`, `omitProps`, `preventActivationBehavior`, and `suppressActivation` from the package entry point. |          | Current       |
 
 ### mergeRefs
 
@@ -76,6 +78,13 @@
 | PRD-015 | `activateOnSpace` must wrap `onKeyDown` to prevent `Space`'s default, so it does not scroll the page, whether or not it is suppressed, then call the given `onKeyDown`.                    | activateOnSpace | Current       |
 | PRD-016 | When not suppressed, `activateOnSpace` must wrap `onKeyUp` to call the given `onKeyUp`, then, on `Space`, prevent its default and click the element, unless the handler prevented default. | activateOnSpace | Current       |
 | PRD-017 | When suppressed, `activateOnSpace` must suppress the consumer's activation, as `suppressActivation` does, and make no click on `Space`.                                                    | activateOnSpace | Current       |
+
+### getDisabledState
+
+| ID      | Requirement                                                                                                                                                  | Surfaces         | Applicability |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------- |
+| PRD-018 | When a control is neither disabled nor loading, `getDisabledState` must return `enabled`.                                                                    | getDisabledState | Current       |
+| PRD-019 | When a control is disabled or loading, `getDisabledState` must return `disabled` for `disabledBehavior: 'native'` and `focusableDisabled` for `'focusable'`. | getDisabledState | Current       |
 
 ## Global Requirements
 

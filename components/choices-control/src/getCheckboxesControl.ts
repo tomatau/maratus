@@ -1,5 +1,6 @@
 import type { ChoicesControlBuilder } from './ChoicesControl.types'
 import {
+  getDisabledState,
   mergeRefs,
   omitPropWithWarning,
   preventActivationBehavior,
@@ -7,7 +8,6 @@ import {
 } from '@maratus-lib/props'
 import clsx from 'clsx'
 import { getGroupControlProps } from './getGroupControlProps'
-import { isItemDisabled } from './isItemDisabled'
 import styles from './ChoicesControl.module.css'
 
 const UNSUPPORTED_READ_ONLY_WARNING =
@@ -29,8 +29,12 @@ export const getCheckboxesControl: ChoicesControlBuilder<'checkboxes'> = ({
     value,
     ...inputProps
   }) => {
-    const isDisabled = isItemDisabled(field, disabled)
-    const isFocusableDisabled = isDisabled && disabledBehavior === 'focusable'
+    const disabledState = getDisabledState({
+      disabled,
+      disabledBehavior,
+      isLoading: field.isLoading,
+    })
+    const isFocusableDisabled = disabledState === 'focusableDisabled'
 
     return {
       // Readonly cancels the click, so each checkbox keeps its checked state.
@@ -56,7 +60,7 @@ export const getCheckboxesControl: ChoicesControlBuilder<'checkboxes'> = ({
       ...(isFocusableDisabled
         ? { 'aria-disabled': true }
         : {
-            ...(isDisabled ? { disabled: true } : {}),
+            ...(disabledState === 'disabled' ? { disabled: true } : {}),
             name: name ?? field.name,
             ...(required === undefined ? {} : { required }),
           }),
