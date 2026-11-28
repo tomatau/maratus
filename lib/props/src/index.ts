@@ -1,3 +1,4 @@
+export { activateOnSpace } from './activateOnSpace'
 export { mergeRefs } from './mergeRefs'
 export { omitPropWithWarning } from './omitPropWithWarning'
 export { omitProps } from './omitProps'

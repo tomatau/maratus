@@ -4,6 +4,7 @@
 
 ### Surfaces
 
+- `activateOnSpace`
 - `mergeRefs`
 - `omitPropWithWarning`
 - `omitProps`
@@ -16,6 +17,7 @@
 - Omitting props, with an optional development warning.
 - Suppressing consumer activation handlers.
 - Preventing the browser's activation behaviour.
+- Giving a custom root a native checkbox's `Space`.
 
 ### Potential scope
 
@@ -25,9 +27,9 @@
 
 ### Entry point
 
-| ID      | Requirement                                                                                                                                 | Surfaces | Applicability |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| PRD-001 | Export `mergeRefs`, `omitPropWithWarning`, `omitProps`, `preventActivationBehavior`, and `suppressActivation` from the package entry point. |          | Current       |
+| ID      | Requirement                                                                                                                                                    | Surfaces | Applicability |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
+| PRD-001 | Export `activateOnSpace`, `mergeRefs`, `omitPropWithWarning`, `omitProps`, `preventActivationBehavior`, and `suppressActivation` from the package entry point. |          | Current       |
 
 ### mergeRefs
 
@@ -66,6 +68,14 @@
 | PRD-012 | When prevented, `preventActivationBehavior` must call the given `onClick`, if any, then cancel the click's activation behaviour.                                                  | preventActivationBehavior | Current       |
 | PRD-013 | When prevented, `preventActivationBehavior` must replace `onChange` with a handler that does nothing, since React fires `onChange` from a cancelled click on a checkbox or radio. | preventActivationBehavior | Current       |
 | PRD-014 | When not prevented, `preventActivationBehavior` must return the same props object.                                                                                                | preventActivationBehavior | Current       |
+
+### activateOnSpace
+
+| ID      | Requirement                                                                                                                                                                                | Surfaces        | Applicability |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ------------- |
+| PRD-015 | `activateOnSpace` must wrap `onKeyDown` to prevent `Space`'s default, so it does not scroll the page, then call the given `onKeyDown`, whether or not it is suppressed.                    | activateOnSpace | Current       |
+| PRD-016 | When not suppressed, `activateOnSpace` must wrap `onKeyUp` to call the given `onKeyUp`, then, on `Space`, prevent its default and click the element, unless the handler prevented default. | activateOnSpace | Current       |
+| PRD-017 | When suppressed, `activateOnSpace` must keep the given `onKeyUp` unwrapped, so `Space` makes no click.                                                                                     | activateOnSpace | Current       |
 
 ## Global Requirements
 
