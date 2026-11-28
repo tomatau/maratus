@@ -1,11 +1,15 @@
 import type { ChoicesControlBuilder } from './ChoicesControl.types'
-import { mergeRefs, suppressActivation } from '@maratus-lib/props'
+import {
+  activateOnSpace,
+  mergeRefs,
+  suppressActivation,
+} from '@maratus-lib/props'
 import { getGroupControlProps } from './getGroupControlProps'
 import { isItemDisabled } from './isItemDisabled'
 
 export const getCheckboxItemsControl: ChoicesControlBuilder<
   'checkbox-items'
-> = ({ field, fieldControl }) => ({
+> = ({ disabledBehavior, field, fieldControl }) => ({
   choicesControlProps: {
     // Readonly blocks the consumer's activation, which owns the selection.
     ...suppressActivation(
@@ -18,15 +22,24 @@ export const getCheckboxItemsControl: ChoicesControlBuilder<
       fieldControl.validityHandlerProps.ref,
     ),
   },
-  getChoicesItemProps: ({ disabled, isSelected, ref, ...itemProps }) => ({
-    ...suppressActivation(
-      itemProps,
-      isItemDisabled(field, disabled) || field.isReadOnly,
-    ),
-    ...(ref ? { ref: mergeRefs(ref) } : {}),
-    'aria-checked': isSelected,
-    ...(isItemDisabled(field, disabled) ? { 'aria-disabled': true } : {}),
-    ...(field.isReadOnly ? { 'aria-readonly': true } : {}),
-    role: 'checkbox',
-  }),
+  getChoicesItemProps: ({ disabled, isSelected, ref, ...itemProps }) => {
+    const isDisabled = isItemDisabled(field, disabled)
+    const isActivationBlocked = isDisabled || field.isReadOnly
+
+    return {
+      ...activateOnSpace(
+        suppressActivation(itemProps, isActivationBlocked),
+        isActivationBlocked,
+      ),
+      ...(ref ? { ref: mergeRefs(ref) } : {}),
+      'aria-checked': isSelected,
+      ...(isDisabled ? { 'aria-disabled': true } : {}),
+      ...(field.isReadOnly ? { 'aria-readonly': true } : {}),
+      role: 'checkbox',
+      // A natively disabled item leaves the tab order, as a disabled checkbox does.
+      tabIndex:
+        itemProps.tabIndex ??
+        (isDisabled && disabledBehavior === 'native' ? -1 : 0),
+    }
+  },
 })

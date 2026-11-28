@@ -21,7 +21,6 @@ describe('ChoicesControl consumer ownership', () => {
           <div {...choicesControlProps}>
             <div
               data-testid={FIRST_CHOICE}
-              tabIndex={0}
               {...getChoicesItemProps({ isSelected: false })}
             >
               {FIRST_CHOICE}
