@@ -173,7 +173,11 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 | -------- | ------------------- | ------------- |
 | GPRD-003 | `useChoicesControl` | Current       |
 | GPRD-004 | `useChoicesControl` | Current       |
+| GPRD-005 | `ChoicesControl`    | Current       |
 | GPRD-008 | `ChoicesControl`    | Current       |
+| GPRD-009 | `ChoicesControl`    | Current       |
+| GPRD-010 | `ChoicesControl`    | Current       |
+| GPRD-011 | `ChoicesControl`    | Current       |
 
 ## Normative Sources
 
@@ -201,6 +205,12 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 - ARIA in HTML: [`input type=checkbox`](https://www.w3.org/TR/html-aria/#el-input-checkbox)
 - WCAG 2.2 SC 1.3.1: [Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)
 - WCAG 2.2 SC 2.1.1: [Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html)
+- WCAG 2.2 SC 2.1.2: [No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html)
+- WCAG 2.2 SC 2.4.7: [Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
 - WCAG 2.2 SC 3.3.1: [Error Identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html)
 - WCAG 2.2 SC 3.3.2: [Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)
 - WCAG 2.2 SC 4.1.2: [Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)
+- APG: [Checkbox keyboard interaction](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/#keyboard_interaction)
+- APG: [Listbox keyboard interaction](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/#keyboard_interaction)
+- APG: [Managing Focus Within Components Using a Roving tabindex](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#kbd_roving_tabindex)
+- Selectors Level 4: [`:focus-visible`](https://www.w3.org/TR/selectors-4/#the-focus-visible-pseudo)
