@@ -6,6 +6,7 @@ import type {
 } from './ChoicesControl.types'
 import { useFieldContext, useFieldControl } from '@maratus-component/field'
 import { omitPropWithWarning } from '@maratus-lib/props'
+import { useRovingFocus } from '@maratus-lib/roving-focus'
 import { getCheckboxesControl } from './getCheckboxesControl'
 import { getCheckboxItemsControl } from './getCheckboxItemsControl'
 import { getMultiListboxControl } from './getMultiListboxControl'
@@ -34,7 +35,14 @@ export function useChoicesControl(
   const buildChoicesControl: ChoicesControlBuilder<ChoicesControlMode> =
     choicesControlBuilders[mode]
 
-  return buildChoicesControl({ disabledBehavior, field, fieldControl })
+  const rovingFocus = useRovingFocus(disabledBehavior)
+
+  return buildChoicesControl({
+    disabledBehavior,
+    field,
+    fieldControl,
+    rovingFocus,
+  })
 }
 
 const choicesControlBuilders: {

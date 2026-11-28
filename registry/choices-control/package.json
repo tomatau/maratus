@@ -11,6 +11,7 @@
   "type": "module",
   "dependencies": {
     "@maratus-lib/props": "0.1.0",
+    "@maratus-lib/roving-focus": "0.0.0",
     "@maratus-registry/field": "0.4.0"
   },
   "peerDependencies": {
