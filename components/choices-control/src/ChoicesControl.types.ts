@@ -111,6 +111,7 @@ export type CheckboxItemRenderProps = CustomItemRenderProps & {
   'aria-disabled'?: true
   'aria-readonly'?: true
   role: 'checkbox'
+  tabIndex: number
 }
 
 export type UseCheckboxItemsControlResult = {
