@@ -1,5 +1,6 @@
 import type {
   ChoiceControlBuilder,
+  ChoiceControlDisabledBehavior,
   ChoiceControlMode,
   UseChoiceControlOptions,
   UseChoiceControlResult,
@@ -19,7 +20,13 @@ const UNSUPPORTED_READ_ONLY_WARNING =
 
 export function useChoiceControl<TMode extends ChoiceControlMode>(
   options: UseChoiceControlOptions<TMode>,
-): UseChoiceControlResult<TMode> {
+): UseChoiceControlResult<TMode>
+// Every mode but the select takes disabledBehavior, so it reads as optional.
+export function useChoiceControl(
+  options: UseChoiceControlOptions & {
+    disabledBehavior?: ChoiceControlDisabledBehavior
+  },
+): UseChoiceControlResult {
   const {
     disabledBehavior = 'native',
     mode,
@@ -31,7 +38,7 @@ export function useChoiceControl<TMode extends ChoiceControlMode>(
     className: clsx(styles.choiceControl, fieldControlOptions.className),
   })
   const rovingFocus = useRovingFocus(disabledBehavior)
-  const buildChoiceControl: ChoiceControlBuilder<TMode> =
+  const buildChoiceControl: ChoiceControlBuilder<ChoiceControlMode> =
     choiceControlBuilders[mode]
 
   return buildChoiceControl({
