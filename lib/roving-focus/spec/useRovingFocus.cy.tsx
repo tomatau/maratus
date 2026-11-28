@@ -1,4 +1,5 @@
 import type { Navigation } from '../src'
+import type { KeyboardEventHandler } from 'react'
 import { useState } from 'react'
 import { RADIO_NAVIGATION, useRovingFocus } from '../src'
 
@@ -9,6 +10,7 @@ type FixtureProps = {
   initialValue?: string
   items?: readonly FixtureItem[]
   navigation?: Navigation
+  onKeyDown?: KeyboardEventHandler<HTMLElement>
   selectsOnMove?: boolean
 }
 
@@ -63,6 +65,37 @@ describe('useRovingFocus', () => {
 
       cy.getByTestId('b').should('have.focus')
       cy.window().its('scrollY').should('equal', 0)
+    })
+
+    it('PRD-004 renders each item with tabindex -1 until the effect promotes one', () => {
+      cy.mount(<Fixture initialValue="a" />)
+
+      cy.getByTestId('b').should('have.attr', 'tabindex', '-1')
+      cy.getByTestId('c').should('have.attr', 'tabindex', '-1')
+    })
+
+    it('PRD-004 runs the given onKeyDown before moving focus', () => {
+      const keyDown = cy.stub().as('keyDown')
+      cy.mount(
+        <Fixture
+          onKeyDown={(event) =>
+            keyDown(document.activeElement === event.currentTarget)
+          }
+        />,
+      )
+
+      cy.getByTestId('a').focus().realPress('ArrowDown')
+
+      cy.get('@keyDown').should('have.been.calledOnceWith', true)
+      cy.getByTestId('b').should('have.focus')
+    })
+
+    it('PRD-004 does not move focus when the given onKeyDown prevents default', () => {
+      cy.mount(<Fixture onKeyDown={(event) => event.preventDefault()} />)
+
+      cy.getByTestId('a').focus().realPress('ArrowDown')
+
+      cy.getByTestId('a').should('have.focus')
     })
 
     it('PRD-004 leaves an unmapped key alone', () => {
@@ -141,6 +174,7 @@ function Fixture({
   initialValue,
   items = ITEMS,
   navigation = RADIO_NAVIGATION,
+  onKeyDown,
   selectsOnMove = false,
 }: FixtureProps) {
   const [value, setValue] = useState(initialValue)
@@ -156,7 +190,6 @@ function Fixture({
       >
         {items.map((item) => {
           const isSelected = value === item.value
-          rovingFocus.record(isSelected, Boolean(item.disabled))
 
           return (
             <div
@@ -164,14 +197,21 @@ function Fixture({
               aria-disabled={item.disabled ? true : undefined}
               data-testid={item.value}
               key={`${item.value}-${mounts}`}
-              onClick={() => {
-                if (!item.disabled) setValue(item.value)
-              }}
-              onKeyDown={(event) =>
-                rovingFocus.moveFocus(event, { navigation, selectsOnMove })
-              }
               role="radio"
-              tabIndex={-1}
+              {...rovingFocus.getItemProps(
+                {
+                  onClick: () => {
+                    if (!item.disabled) setValue(item.value)
+                  },
+                  onKeyDown,
+                },
+                {
+                  isDisabled: Boolean(item.disabled),
+                  isSelected,
+                  navigation,
+                  selectsOnMove,
+                },
+              )}
             >
               {item.value}
             </div>

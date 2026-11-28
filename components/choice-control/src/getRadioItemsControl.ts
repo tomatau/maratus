@@ -38,27 +38,23 @@ export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
     })
     const isDisabled = disabledState !== 'enabled'
     const isActivationBlocked = isDisabled || field.isReadOnly
-    const handlers = activateOnSpace(itemProps, isActivationBlocked)
-    rovingFocus.record(isSelected, isDisabled)
 
     return {
-      ...handlers,
-      onKeyDown: (event) => {
-        handlers.onKeyDown?.(event)
-        if (event.defaultPrevented) return
-        // Selection follows focus, as in a native radio group.
-        rovingFocus.moveFocus(event, {
+      ...rovingFocus.getItemProps(
+        activateOnSpace(itemProps, isActivationBlocked),
+        {
+          isDisabled,
+          isSelected,
           navigation: RADIO_NAVIGATION,
+          // Selection follows focus, as in a native radio group.
           selectsOnMove: !field.isReadOnly,
-        })
-      },
+        },
+      ),
       className: clsx(styles.choiceControlItem, itemProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       'aria-checked': isSelected,
       ...(isDisabled ? { 'aria-disabled': true } : {}),
       role: 'radio',
-      // The hook promotes one item to the tab stop after render.
-      tabIndex: -1,
     }
   },
 })

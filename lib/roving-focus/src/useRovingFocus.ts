@@ -27,15 +27,26 @@ export const LISTBOX_NAVIGATION: Navigation = {
   Home: () => 0,
 }
 
+type KeyDownHandler = (event: KeyboardEvent<HTMLElement>) => void
+
+type ItemOptions = {
+  isDisabled: boolean
+  isSelected: boolean
+  navigation: Navigation
+  // Moving focus onto an item selects it, as in a radio group.
+  selectsOnMove: boolean
+}
+
 export type RovingFocus = {
   containerRef: RefCallback<HTMLElement>
-  // Moves focus on a navigation key, and selects the item it reaches if asked.
-  moveFocus: (
-    event: KeyboardEvent<HTMLElement>,
-    options: { navigation: Navigation; selectsOnMove: boolean },
-  ) => void
-  // Records an item's tab stop inputs, so an unchanged render skips the DOM.
-  record: (isSelected: boolean, isDisabled: boolean) => void
+  // Adds navigation keys after the given onKeyDown, and the item's tabindex.
+  getItemProps: <THandlers extends object>(
+    handlers: THandlers & { onKeyDown?: KeyDownHandler },
+    options: ItemOptions,
+  ) => Omit<THandlers, 'onKeyDown'> & {
+    onKeyDown: KeyDownHandler
+    tabIndex: -1
+  }
 }
 
 type Rendered = { signature: string }
@@ -57,27 +68,41 @@ export function useRovingFocus(
 
   useTabStopSync(containerRef, rendered, isNavigable)
 
+  const moveFocus = (
+    event: KeyboardEvent<HTMLElement>,
+    { navigation, selectsOnMove }: ItemOptions,
+  ) => {
+    const target = navigation[event.key]
+    if (!target) return
+    // Navigation keys move focus, so they must not scroll the page.
+    event.preventDefault()
+    const current = event.currentTarget
+    const items = getItems(containerRef.current).filter(
+      (item) => item === current || isNavigable(item),
+    )
+    const item = items[target(items.indexOf(current), items.length)]
+    if (!item || item === current) return
+    item.focus()
+    // A disabled item takes focus without being selected.
+    if (selectsOnMove && item.getAttribute('aria-disabled') !== 'true') {
+      item.click()
+    }
+  }
+
   return {
     containerRef: setContainer,
-    moveFocus: (event, { navigation, selectsOnMove }) => {
-      const target = navigation[event.key]
-      if (!target) return
-      // Navigation keys move focus, so they must not scroll the page.
-      event.preventDefault()
-      const current = event.currentTarget
-      const items = getItems(containerRef.current).filter(
-        (item) => item === current || isNavigable(item),
-      )
-      const item = items[target(items.indexOf(current), items.length)]
-      if (!item || item === current) return
-      item.focus()
-      // A disabled item takes focus without being selected.
-      if (selectsOnMove && item.getAttribute('aria-disabled') !== 'true') {
-        item.click()
+    getItemProps: (handlers, options) => {
+      // An unchanged signature lets the effect skip the DOM.
+      rendered.signature += `${Number(options.isSelected)}${Number(options.isDisabled)}`
+      return {
+        ...handlers,
+        onKeyDown: (event) => {
+          handlers.onKeyDown?.(event)
+          if (!event.defaultPrevented) moveFocus(event, options)
+        },
+        // The effect promotes one item to the tab stop after render.
+        tabIndex: -1,
       }
-    },
-    record: (isSelected, isDisabled) => {
-      rendered.signature += `${Number(isSelected)}${Number(isDisabled)}`
     },
   }
 }
