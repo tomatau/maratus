@@ -135,7 +135,8 @@ function mountActivationField(options: {
           >
             <div
               data-testid="item"
-              tabIndex={0}
+              // Radio items take their tab stop from the hook.
+              tabIndex={options.mode === 'listbox' ? 0 : undefined}
               {...getChoiceItemProps({
                 ...itemHandlers,
                 disabled: options.disabled,

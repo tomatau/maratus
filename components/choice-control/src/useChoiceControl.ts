@@ -10,6 +10,7 @@ import { getListboxControl } from './getListboxControl'
 import { getRadioItemsControl } from './getRadioItemsControl'
 import { getRadiosControl } from './getRadiosControl'
 import { getSelectControl } from './getSelectControl'
+import { useRovingFocus } from './useRovingFocus'
 
 const UNSUPPORTED_READ_ONLY_WARNING =
   'ChoiceControl: HTML readonly does not apply to this control. Use FieldRoot isReadOnly instead.'
@@ -27,7 +28,14 @@ export function useChoiceControl<TMode extends ChoiceControlMode>(
   const buildChoiceControl: ChoiceControlBuilder<TMode> =
     choiceControlBuilders[mode]
 
-  return buildChoiceControl({ disabledBehavior, field, fieldControl })
+  const rovingFocus = useRovingFocus(disabledBehavior)
+
+  return buildChoiceControl({
+    disabledBehavior,
+    field,
+    fieldControl,
+    rovingFocus,
+  })
 }
 
 const choiceControlBuilders: {
