@@ -5,7 +5,9 @@ import {
   suppressActivation,
 } from '@maratus-lib/props'
 import { RADIO_NAVIGATION } from '@maratus-lib/roving-focus'
+import clsx from 'clsx'
 import { isItemDisabled } from './isItemDisabled'
+import styles from './ChoiceControl.module.css'
 
 export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
   field,
@@ -47,6 +49,7 @@ export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
           selectsOnMove: !field.isReadOnly,
         })
       },
+      className: clsx(styles.choiceControlItem, itemProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       'aria-checked': isSelected,
       ...(isDisabled ? { 'aria-disabled': true } : {}),

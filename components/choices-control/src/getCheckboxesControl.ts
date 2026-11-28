@@ -5,8 +5,10 @@ import {
   preventActivationBehavior,
   suppressActivation,
 } from '@maratus-lib/props'
+import clsx from 'clsx'
 import { getGroupControlProps } from './getGroupControlProps'
 import { isItemDisabled } from './isItemDisabled'
+import styles from './ChoicesControl.module.css'
 
 const UNSUPPORTED_READ_ONLY_WARNING =
   'ChoicesControl checkbox option: HTML readonly does not apply to this control. Use FieldRoot isReadOnly instead.'
@@ -47,6 +49,7 @@ export const getCheckboxesControl: ChoicesControlBuilder<'checkboxes'> = ({
         ),
         field.isReadOnly || isFocusableDisabled,
       ),
+      className: clsx(styles.choicesControlItem, inputProps.className),
       ref: mergeRefs(inputProps.ref, fieldControl.validityHandlerProps.ref),
       ...(field.isReadOnly ? { 'aria-readonly': true } : {}),
       // A focusable disabled checkbox leaves its form, as a disabled one does.

@@ -1,0 +1,201 @@
+:root {
+  --ara-choices-control-bg: var(--ara-color-control-bg);
+  --ara-choices-control-bg--disabled: var(--ara-color-control-bg--disabled);
+  --ara-choices-control-bg--focus: var(--ara-color-control-bg--focus);
+  --ara-choices-control-bg--hover: var(--ara-color-control-bg--hover);
+  --ara-choices-control-bg--invalid: var(--ara-color-control-bg--invalid);
+  --ara-choices-control-bg--loading: var(--ara-color-control-bg--loading);
+  --ara-choices-control-bg--readonly: var(--ara-color-control-bg--readonly);
+  --ara-choices-control-border-radius: var(--ara-radius-x1);
+  --ara-choices-control-border-width: var(--ara-border-width-x1);
+  --ara-choices-control-detail: var(--ara-color-control-detail);
+  --ara-choices-control-detail--disabled: var(
+    --ara-color-control-detail--disabled
+  );
+  --ara-choices-control-detail--focus: var(--ara-color-control-detail--focus);
+  --ara-choices-control-detail--hover: var(--ara-color-control-detail--hover);
+  --ara-choices-control-detail--invalid: var(--ara-color-feedback-fg);
+  --ara-choices-control-detail--loading: var(
+    --ara-color-control-detail--loading
+  );
+  --ara-choices-control-detail--readonly: var(
+    --ara-color-control-detail--readonly
+  );
+  --ara-choices-control-fg: var(--ara-color-control-fg);
+  --ara-choices-control-fg--disabled: var(--ara-color-control-fg--disabled);
+  --ara-choices-control-fg--focus: var(--ara-color-control-fg--focus);
+  --ara-choices-control-fg--hover: var(--ara-color-control-fg--hover);
+  --ara-choices-control-fg--invalid: var(--ara-color-feedback-fg);
+  --ara-choices-control-fg--loading: var(--ara-color-control-fg--loading);
+  --ara-choices-control-fg--readonly: var(--ara-color-control-fg--readonly);
+  --ara-choices-control-focus: var(--ara-color-control-focus);
+  --ara-choices-control-focus-offset: var(--ara-spacing-x1);
+  --ara-choices-control-focus-width: var(--ara-border-width-x1);
+  --ara-choices-control-item-appearance: auto;
+  --ara-choices-control-item-bg: var(--ara-color-control-bg);
+  --ara-choices-control-item-bg--checked: var(--ara-color-control-bg--checked);
+  --ara-choices-control-item-bg--disabled: var(
+    --ara-color-control-bg--disabled
+  );
+  --ara-choices-control-item-bg--focus: var(--ara-color-control-bg--focus);
+  --ara-choices-control-item-bg--hover: var(--ara-color-control-bg--hover);
+  --ara-choices-control-item-bg--selected: var(
+    --ara-color-control-bg--selected
+  );
+  --ara-choices-control-item-border-radius: var(--ara-radius-x1);
+  --ara-choices-control-item-border-width: var(--ara-border-width-x1);
+  --ara-choices-control-item-detail: var(--ara-color-control-detail);
+  --ara-choices-control-item-detail--checked: var(
+    --ara-color-control-detail--checked
+  );
+  --ara-choices-control-item-detail--disabled: var(
+    --ara-color-control-detail--disabled
+  );
+  --ara-choices-control-item-detail--focus: var(
+    --ara-color-control-detail--focus
+  );
+  --ara-choices-control-item-detail--hover: var(
+    --ara-color-control-detail--hover
+  );
+  --ara-choices-control-item-detail--selected: var(
+    --ara-color-control-detail--selected
+  );
+  --ara-choices-control-item-fg: var(--ara-color-control-fg);
+  --ara-choices-control-item-fg--checked: var(--ara-color-control-fg--checked);
+  --ara-choices-control-item-fg--disabled: var(
+    --ara-color-control-fg--disabled
+  );
+  --ara-choices-control-item-fg--focus: var(--ara-color-control-fg--focus);
+  --ara-choices-control-item-fg--hover: var(--ara-color-control-fg--hover);
+  --ara-choices-control-item-fg--selected: var(
+    --ara-color-control-fg--selected
+  );
+  --ara-choices-control-item-focus: var(--ara-color-control-focus);
+  --ara-choices-control-item-focus-offset: var(--ara-spacing-x1);
+  --ara-choices-control-item-focus-width: var(--ara-border-width-x1);
+  --ara-choices-control-item-shadow: var(--ara-shadow-control);
+  --ara-choices-control-item-shadow--checked: var(
+    --ara-shadow-control--checked
+  );
+  --ara-choices-control-item-shadow--disabled: var(
+    --ara-shadow-control--disabled
+  );
+  --ara-choices-control-item-shadow--focus: var(--ara-shadow-control--focus);
+  --ara-choices-control-item-shadow--hover: var(--ara-shadow-control--hover);
+  --ara-choices-control-item-shadow--selected: var(
+    --ara-shadow-control--selected
+  );
+  --ara-choices-control-shadow: var(--ara-shadow-control);
+  --ara-choices-control-shadow--disabled: var(--ara-shadow-control--disabled);
+  --ara-choices-control-shadow--focus: var(--ara-shadow-control--focus);
+  --ara-choices-control-shadow--hover: var(--ara-shadow-control--hover);
+  --ara-choices-control-shadow--invalid: var(--ara-shadow-control--invalid);
+  --ara-choices-control-shadow--loading: var(--ara-shadow-control--loading);
+  --ara-choices-control-shadow--readonly: var(--ara-shadow-control--readonly);
+}
+
+.choicesControl {
+  background-color: var(--ara-choices-control-bg);
+  border-color: var(--ara-choices-control-detail);
+  border-radius: var(--ara-choices-control-border-radius);
+  border-width: var(--ara-choices-control-border-width);
+  box-shadow: var(--ara-choices-control-shadow);
+  color: var(--ara-choices-control-fg);
+}
+
+.choicesControl:hover {
+  background-color: var(--ara-choices-control-bg--hover);
+  border-color: var(--ara-choices-control-detail--hover);
+  box-shadow: var(--ara-choices-control-shadow--hover);
+  color: var(--ara-choices-control-fg--hover);
+}
+
+.choicesControl:focus-visible {
+  background-color: var(--ara-choices-control-bg--focus);
+  border-color: var(--ara-choices-control-detail--focus);
+  box-shadow: var(--ara-choices-control-shadow--focus);
+  color: var(--ara-choices-control-fg--focus);
+  outline-color: var(--ara-choices-control-focus);
+  outline-offset: var(--ara-choices-control-focus-offset);
+  outline-width: var(--ara-choices-control-focus-width);
+}
+
+.choicesControl:disabled,
+.choicesControl[aria-disabled='true'] {
+  background-color: var(--ara-choices-control-bg--disabled);
+  border-color: var(--ara-choices-control-detail--disabled);
+  box-shadow: var(--ara-choices-control-shadow--disabled);
+  color: var(--ara-choices-control-fg--disabled);
+}
+
+.choicesControl[aria-invalid='true'] {
+  background-color: var(--ara-choices-control-bg--invalid);
+  border-color: var(--ara-choices-control-detail--invalid);
+  box-shadow: var(--ara-choices-control-shadow--invalid);
+  color: var(--ara-choices-control-fg--invalid);
+}
+
+.choicesControl[data-loading] {
+  background-color: var(--ara-choices-control-bg--loading);
+  border-color: var(--ara-choices-control-detail--loading);
+  box-shadow: var(--ara-choices-control-shadow--loading);
+  color: var(--ara-choices-control-fg--loading);
+}
+
+.choicesControl[aria-readonly='true'] {
+  background-color: var(--ara-choices-control-bg--readonly);
+  border-color: var(--ara-choices-control-detail--readonly);
+  box-shadow: var(--ara-choices-control-shadow--readonly);
+  color: var(--ara-choices-control-fg--readonly);
+}
+
+.choicesControlItem {
+  accent-color: var(--ara-choices-control-item-bg--checked);
+  appearance: var(--ara-choices-control-item-appearance);
+  background-color: var(--ara-choices-control-item-bg);
+  border-color: var(--ara-choices-control-item-detail);
+  border-radius: var(--ara-choices-control-item-border-radius);
+  border-width: var(--ara-choices-control-item-border-width);
+  box-shadow: var(--ara-choices-control-item-shadow);
+  color: var(--ara-choices-control-item-fg);
+}
+
+.choicesControlItem:hover {
+  background-color: var(--ara-choices-control-item-bg--hover);
+  border-color: var(--ara-choices-control-item-detail--hover);
+  box-shadow: var(--ara-choices-control-item-shadow--hover);
+  color: var(--ara-choices-control-item-fg--hover);
+}
+
+.choicesControlItem:focus-visible {
+  background-color: var(--ara-choices-control-item-bg--focus);
+  border-color: var(--ara-choices-control-item-detail--focus);
+  box-shadow: var(--ara-choices-control-item-shadow--focus);
+  color: var(--ara-choices-control-item-fg--focus);
+  outline-color: var(--ara-choices-control-item-focus);
+  outline-offset: var(--ara-choices-control-item-focus-offset);
+  outline-width: var(--ara-choices-control-item-focus-width);
+}
+
+.choicesControlItem:checked,
+.choicesControlItem[aria-checked='true'] {
+  background-color: var(--ara-choices-control-item-bg--checked);
+  border-color: var(--ara-choices-control-item-detail--checked);
+  box-shadow: var(--ara-choices-control-item-shadow--checked);
+  color: var(--ara-choices-control-item-fg--checked);
+}
+
+.choicesControlItem[aria-selected='true'] {
+  background-color: var(--ara-choices-control-item-bg--selected);
+  border-color: var(--ara-choices-control-item-detail--selected);
+  box-shadow: var(--ara-choices-control-item-shadow--selected);
+  color: var(--ara-choices-control-item-fg--selected);
+}
+
+.choicesControlItem:disabled,
+.choicesControlItem[aria-disabled='true'] {
+  background-color: var(--ara-choices-control-item-bg--disabled);
+  border-color: var(--ara-choices-control-item-detail--disabled);
+  box-shadow: var(--ara-choices-control-item-shadow--disabled);
+  color: var(--ara-choices-control-item-fg--disabled);
+}

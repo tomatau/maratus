@@ -4,8 +4,10 @@ import {
   mergeRefs,
   suppressActivation,
 } from '@maratus-lib/props'
+import clsx from 'clsx'
 import { getGroupControlProps } from './getGroupControlProps'
 import { isItemDisabled } from './isItemDisabled'
+import styles from './ChoicesControl.module.css'
 
 export const getCheckboxItemsControl: ChoicesControlBuilder<
   'checkbox-items'
@@ -31,6 +33,7 @@ export const getCheckboxItemsControl: ChoicesControlBuilder<
         suppressActivation(itemProps, isActivationBlocked),
         isActivationBlocked,
       ),
+      className: clsx(styles.choicesControlItem, itemProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       'aria-checked': isSelected,
       ...(isDisabled ? { 'aria-disabled': true } : {}),
