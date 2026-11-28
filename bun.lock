@@ -269,7 +269,7 @@
     },
     "lib/props": {
       "name": "@maratus-lib/props",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@maratus-lib/development": "workspace:*",
       },
@@ -284,7 +284,7 @@
     },
     "lib/roving-focus": {
       "name": "@maratus-lib/roving-focus",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "devDependencies": {
         "@maratus/bun": "workspace:*",
         "@maratus/cypress": "workspace:*",
@@ -351,17 +351,17 @@
     },
     "packages/maratus-manifest": {
       "name": "@maratus/manifest",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "devDependencies": {
         "@maratus/utils": "workspace:*",
       },
     },
     "registry/boolean-control": {
       "name": "@maratus-registry/boolean-control",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@maratus-lib/props": "0.1.0",
-        "@maratus-registry/field": "0.4.0",
+        "@maratus-lib/props": "0.2.0",
+        "@maratus-registry/field": "0.4.1",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",
@@ -383,35 +383,37 @@
     },
     "registry/choice-control": {
       "name": "@maratus-registry/choice-control",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
-        "@maratus-lib/props": "0.1.0",
-        "@maratus-lib/roving-focus": "0.0.0",
-        "@maratus-registry/field": "0.4.0",
+        "@maratus-lib/props": "0.2.0",
+        "@maratus-lib/roving-focus": "0.1.0",
+        "@maratus-registry/field": "0.4.1",
       },
       "peerDependencies": {
+        "clsx": "^2.1.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
       },
     },
     "registry/choices-control": {
       "name": "@maratus-registry/choices-control",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
-        "@maratus-lib/props": "0.1.0",
-        "@maratus-lib/roving-focus": "0.0.0",
-        "@maratus-registry/field": "0.4.0",
+        "@maratus-lib/props": "0.2.0",
+        "@maratus-lib/roving-focus": "0.1.0",
+        "@maratus-registry/field": "0.4.1",
       },
       "peerDependencies": {
+        "clsx": "^2.1.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
       },
     },
     "registry/field": {
       "name": "@maratus-registry/field",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
-        "@maratus-lib/props": "0.1.0",
+        "@maratus-lib/props": "0.2.0",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",
@@ -439,10 +441,10 @@
     },
     "registry/text-control": {
       "name": "@maratus-registry/text-control",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@maratus-lib/props": "0.1.0",
-        "@maratus-registry/field": "0.4.0",
+        "@maratus-lib/props": "0.2.0",
+        "@maratus-registry/field": "0.4.1",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",

@@ -1,5 +1,13 @@
 # @maratus/manifest
 
+## 0.8.1
+
+### Patch Changes
+
+- 3345705: Adds default styles to choice-control and choices-control, as boolean-control has. Each root takes a `choiceControl` or `choicesControl` class, and each item a `choiceControlItem` or `choicesControlItem` class, with `--ara-choice-control-*` and `--ara-choices-control-*` tokens. Roots style hover, focus-visible, disabled, invalid, readonly, and loading; items style hover, focus-visible, checked, selected, and disabled, each through the background, border, foreground, and shadow. An item's `appearance` token defaults to `auto`, so the browser draws a native radio or checkbox until a consumer sets `none`, and its `accent-color` follows the checked background. Listbox options read four new theme tokens, `--ara-color-control-bg--selected`, `--ara-color-control-detail--selected`, `--ara-color-control-fg--selected`, and `--ara-shadow-control--selected`. Both registry packages now take `clsx` as a peer dependency.
+- 132db3f: Gives the custom multi-select listbox a roving tab stop and keyboard toggling, following the APG listbox's recommended selection model. The first selected option, or the first enabled one, is the listbox's only tab stop. `Down Arrow` and `Up Arrow` move focus, stopping at the ends, `Home` and `End` move to the first and last options, and `Space` toggles the focused option, while moving focus leaves the selection unchanged. Natively disabled options are skipped, and readonly, loading, and focusable disabled options take focus without being toggled. The hook now owns each option's `tabindex`, so `ListboxOptionOptions` no longer accepts `tabIndex`; remove any `tabIndex` set on listbox options.
+- 82ee763: Adds `@maratus-lib/roving-focus`, hoisted from choice-control. `useRovingFocus(disabledBehavior)` keeps one item in a composite widget as its tab stop, the first selected navigable item or else the first navigable one, without React state, and its `getItemProps` adds an item's `tabindex` and navigation keys, after the consumer's `onKeyDown`, moving focus with a navigation table and selecting the item focus reaches when asked. `RADIO_NAVIGATION` wraps on all four arrows, and `LISTBOX_NAVIGATION` stops at the ends and adds `Home` and `End`.
+
 ## 0.8.0
 
 ### Minor Changes
