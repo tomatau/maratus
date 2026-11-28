@@ -15,10 +15,13 @@
 - Accessible field labels, descriptions, and error relationships.
 - Field-level required, readonly, and loading state translation.
 - Reporting browser-detected and consumer-defined validation errors.
+- Default styles with `--ara-choices-control-*` tokens for the root and its items: hover, focus, checked, selected, disabled, invalid, readonly, and loading.
+- Keyboard focus and toggling on custom checkbox items and listbox options.
 
 ### Potential scope
 
-- Keyboard interaction and active descendant management.
+- Active descendant focus management.
+- A `data-focus-visible` styling hook.
 - Controlled or uncontrolled values state.
 - Native multi-select wrappers.
 - Native checkbox grouping with a `<fieldset>` and its first child `<legend>` as the group caption.
@@ -28,13 +31,15 @@
 
 ### Given Any Root
 
-| ID      | Level  | Requirement                                                                                                                                         | Source                                             | Surfaces       | Applicability |
-| ------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------- | ------------- |
-| REQ-015 | MUST   | When the field has a description, the group or listbox root's `aria-describedby` must reference it.                                                 | WAI-ARIA 1.2 `aria-describedby`; WCAG 2.2 SC 1.3.1 | ChoicesControl | Current       |
-| REQ-026 | MUST   | When the field is loading, the `role="group"` or `role="listbox"` container must have `aria-busy="true"`.                                           | WAI-ARIA 1.2 `aria-busy`; GPRD-008                 | ChoicesControl | Current       |
-| REQ-027 | MUST   | When the field is loading, the `role="group"` or `role="listbox"` container must have `aria-disabled="true"`.                                       | WAI-ARIA 1.2 `aria-disabled`; GPRD-008             | ChoicesControl | Current       |
-| REQ-029 | MUST   | When the field is loading, each custom checkbox item and listbox option must have `aria-disabled="true"`.                                           | WAI-ARIA 1.2 `aria-disabled`; GPRD-008             | ChoicesControl | Current       |
-| REQ-040 | SHOULD | When the field is readonly, native checkboxes, custom checkbox items, and listbox options should not be disabled, so users can still navigate them. | WAI-ARIA 1.2 `aria-readonly`                       | ChoicesControl | Current       |
+| ID      | Level  | Requirement                                                                                                                                         | Source                                                | Surfaces       | Applicability |
+| ------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------- | ------------- |
+| REQ-015 | MUST   | When the field has a description, the group or listbox root's `aria-describedby` must reference it.                                                 | WAI-ARIA 1.2 `aria-describedby`; WCAG 2.2 SC 1.3.1    | ChoicesControl | Current       |
+| REQ-026 | MUST   | When the field is loading, the `role="group"` or `role="listbox"` container must have `aria-busy="true"`.                                           | WAI-ARIA 1.2 `aria-busy`; GPRD-008                    | ChoicesControl | Current       |
+| REQ-027 | MUST   | When the field is loading, the `role="group"` or `role="listbox"` container must have `aria-disabled="true"`.                                       | WAI-ARIA 1.2 `aria-disabled`; GPRD-008                | ChoicesControl | Current       |
+| REQ-029 | MUST   | When the field is loading, each custom checkbox item and listbox option must have `aria-disabled="true"`.                                           | WAI-ARIA 1.2 `aria-disabled`; GPRD-008                | ChoicesControl | Current       |
+| REQ-040 | SHOULD | When the field is readonly, native checkboxes, custom checkbox items, and listbox options should not be disabled, so users can still navigate them. | WAI-ARIA 1.2 `aria-readonly`                          | ChoicesControl | Current       |
+| REQ-062 | MUST   | When an item has keyboard focus, the default focus styles apply through `:focus-visible`.                                                           | WCAG 2.2 SC 2.4.7; Selectors Level 4 `:focus-visible` | ChoicesControl | Current       |
+| REQ-063 | SHOULD | Pointer focus alone does not apply the default focus styles to an item.                                                                             | Selectors Level 4 `:focus-visible`                    | ChoicesControl | Current       |
 
 ### Given Native Checkbox Group
 
@@ -154,6 +159,9 @@ Area: alignment with `docs/ARCHITECTURE.md` and `docs/COMPONENTS.md`. Discovered
 | PRD-030 | Keyboard movement and `Space` on an option run the consumer's key handler first, and do nothing when that handler prevents default (GPRD-009, GPRD-010).                                                                                                                                                      | ChoicesControl    | Current       |
 | PRD-031 | When an option has keyboard focus, `Space`, the arrow keys, `Home`, and `End` do not scroll the page.                                                                                                                                                                                                         | ChoicesControl    | Current       |
 | PRD-032 | The roving `tabindex` on listbox options adds no React state, and a render writes `tabindex` only to the options whose tab stop changed.                                                                                                                                                                      | ChoicesControl    | Current       |
+| PRD-033 | Every item takes its CSS `appearance` from `--ara-choices-control-item-appearance`, which defaults to `auto`, so the browser draws a native checkbox until a consumer sets `none`.                                                                                                                            | ChoicesControl    | Current       |
+| PRD-034 | A native checkbox's `accent-color` comes from `--ara-choices-control-item-bg--checked`, so its checked fill follows the checked token while the browser draws it.                                                                                                                                             | ChoicesControl    | Current       |
+| PRD-035 | Each item has an empty `data-focus-visible` attribute while it has keyboard focus, as a styling hook paired with `:focus-visible`.                                                                                                                                                                            | ChoicesControl    | Potential     |
 
 [^unsupported-attribute]: WAI-ARIA 1.2 does not list this attribute as supported on `group`. We have not found an author-level MUST NOT for unsupported attributes in WAI-ARIA 1.2 or ARIA in HTML, so the spec's own strength is unclear. The MUST follows axe-core: version 4.11 does not allow `aria-required` or `aria-readonly` on `group`, and its `aria-allowed-attr` rule reports them as violations.
 

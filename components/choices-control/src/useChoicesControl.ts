@@ -7,9 +7,11 @@ import type {
 import { useFieldContext, useFieldControl } from '@maratus-component/field'
 import { omitPropWithWarning } from '@maratus-lib/props'
 import { useRovingFocus } from '@maratus-lib/roving-focus'
+import clsx from 'clsx'
 import { getCheckboxesControl } from './getCheckboxesControl'
 import { getCheckboxItemsControl } from './getCheckboxItemsControl'
 import { getMultiListboxControl } from './getMultiListboxControl'
+import styles from './ChoicesControl.module.css'
 
 const UNSUPPORTED_READ_ONLY_WARNING =
   'ChoicesControl: HTML readonly does not apply to this control. Use FieldRoot isReadOnly instead.'
@@ -31,7 +33,10 @@ export function useChoicesControl(
     ...fieldControlOptions
   } = omitPropWithWarning(options, 'readOnly', UNSUPPORTED_READ_ONLY_WARNING)
   const field = useFieldContext('ChoicesControl')
-  const fieldControl = useFieldControl(fieldControlOptions)
+  const fieldControl = useFieldControl({
+    ...fieldControlOptions,
+    className: clsx(styles.choicesControl, fieldControlOptions.className),
+  })
   const buildChoicesControl: ChoicesControlBuilder<ChoicesControlMode> =
     choicesControlBuilders[mode]
 

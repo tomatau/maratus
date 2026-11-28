@@ -5,7 +5,9 @@ import {
   preventActivationBehavior,
   suppressActivation,
 } from '@maratus-lib/props'
+import clsx from 'clsx'
 import { isItemDisabled } from './isItemDisabled'
+import styles from './ChoiceControl.module.css'
 
 const UNSUPPORTED_READ_ONLY_WARNING =
   'ChoiceControl radio option: HTML readonly does not apply to this control. Use FieldRoot isReadOnly instead.'
@@ -41,6 +43,7 @@ export const getRadiosControl: ChoiceControlBuilder<'radios'> = ({
         ),
         field.isReadOnly || isFocusableDisabled,
       ),
+      className: clsx(styles.choiceControlItem, inputProps.className),
       ref: mergeRefs(inputProps.ref, fieldControl.validityHandlerProps.ref),
       ...(isFocusableDisabled ? { 'aria-disabled': true } : {}),
       ...(isDisabled && !isFocusableDisabled ? { disabled: true } : {}),

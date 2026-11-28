@@ -5,7 +5,9 @@ import {
   suppressActivation,
 } from '@maratus-lib/props'
 import { LISTBOX_NAVIGATION } from '@maratus-lib/roving-focus'
+import clsx from 'clsx'
 import { isItemDisabled } from './isItemDisabled'
+import styles from './ChoicesControl.module.css'
 
 export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
   field,
@@ -48,6 +50,7 @@ export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
           selectsOnMove: false,
         })
       },
+      className: clsx(styles.choicesControlItem, optionProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       ...(isDisabled ? { 'aria-disabled': true } : {}),
       'aria-selected': isSelected,

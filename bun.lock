@@ -91,10 +91,12 @@
         "@maratus/cypress": "workspace:*",
         "@maratus/dotfiles": "workspace:*",
         "@types/react": "^19.3.0",
+        "clsx": "^2.1.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
       "peerDependencies": {
+        "clsx": "^2.1.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
       },
@@ -112,10 +114,12 @@
         "@maratus/cypress": "workspace:*",
         "@maratus/dotfiles": "workspace:*",
         "@types/react": "^19.3.0",
+        "clsx": "^2.1.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
       "peerDependencies": {
+        "clsx": "^2.1.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
       },
@@ -395,6 +399,7 @@
       "version": "0.1.1",
       "dependencies": {
         "@maratus-lib/props": "0.1.0",
+        "@maratus-lib/roving-focus": "0.0.0",
         "@maratus-registry/field": "0.4.0",
       },
       "peerDependencies": {

@@ -16,10 +16,13 @@
 - Accessible field labels, descriptions, and error relationships.
 - Field-level required, readonly, and loading state translation
 - Reporting browser-detected and consumer-defined validation errors.
+- Default styles with `--ara-choice-control-*` tokens for the root and its items: hover, focus, checked, selected, disabled, invalid, readonly, and loading.
+- Keyboard focus and selection on custom radio items and listbox options.
 
 ### Potential scope
 
-- Keyboard roving focus and active descendant management
+- Active descendant focus management.
+- A `data-focus-visible` styling hook.
 - Controlled or uncontrolled value state
 - Single-select widget wrappers
 - Native radio grouping with a `<fieldset>` and its first child `<legend>` as the group caption.
@@ -38,6 +41,8 @@
 | REQ-051 | MUST   | When the field has visible errors, the select, radiogroup, or listbox root's `aria-errormessage` must reference the error message.                       | WAI-ARIA 1.2 `aria-errormessage`; WCAG 2.2 SC 3.3.1               | ChoiceControl | Current       |
 | REQ-052 | SHOULD | When the field is readonly, the select, native radios, custom radio items, and listbox options should not be disabled, so users can still navigate them. | WAI-ARIA 1.2 `aria-readonly`                                      | ChoiceControl | Current       |
 | REQ-053 | MUST   | When the field has no visible errors, the select, radiogroup, or listbox root must not have `aria-errormessage`.                                         | WAI-ARIA 1.2 `aria-errormessage`; WCAG 2.2 SC 4.1.2               | ChoiceControl | Current       |
+| REQ-072 | MUST   | When the select or an item has keyboard focus, the default focus styles apply through `:focus-visible`.                                                  | WCAG 2.2 SC 2.4.7; Selectors Level 4 `:focus-visible`             | ChoiceControl | Current       |
+| REQ-073 | SHOULD | Pointer focus alone does not apply the default focus styles to the select or an item.                                                                    | Selectors Level 4 `:focus-visible`                                | ChoiceControl | Current       |
 
 ### Given Native Select Element
 
@@ -166,6 +171,9 @@ Area: alignment with `docs/ARCHITECTURE.md` and `docs/COMPONENTS.md`. Discovered
 | PRD-033 | When the field is readonly, arrow keys, `Home`, and `End` move focus between options without changing the selection.                                                                                                                                                                                    | ChoiceControl    | Current       |
 | PRD-034 | Keyboard movement and `Space` on an option run the consumer's key handler first, and do nothing when that handler prevents default (GPRD-009, GPRD-010).                                                                                                                                                | ChoiceControl    | Current       |
 | PRD-035 | When an option has keyboard focus, `Space`, the arrow keys, `Home`, and `End` do not scroll the page.                                                                                                                                                                                                   | ChoiceControl    | Current       |
+| PRD-036 | Every item takes its CSS `appearance` from `--ara-choice-control-item-appearance`, which defaults to `auto`, so the browser draws a native radio until a consumer sets `none`.                                                                                                                          | ChoiceControl    | Current       |
+| PRD-037 | A native radio's `accent-color` comes from `--ara-choice-control-item-bg--checked`, so its checked fill follows the checked token while the browser draws it.                                                                                                                                           | ChoiceControl    | Current       |
+| PRD-038 | The select and each item have an empty `data-focus-visible` attribute while they have keyboard focus, as a styling hook paired with `:focus-visible`.                                                                                                                                                   | ChoiceControl    | Potential     |
 
 [^radio-aria-required]: WAI-ARIA 1.2 neither supports nor inherits `aria-required` on `radio`. We have not found an author-level MUST NOT for unsupported attributes in WAI-ARIA 1.2 or ARIA in HTML, so the spec's own strength is unclear, and axe-core 4.11 allows `aria-required` on `radio`. The MUST is library policy, matching PRD-008 in `choices-control`: assistive technologies should not announce every item as required.
 
