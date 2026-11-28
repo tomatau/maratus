@@ -1,15 +1,16 @@
 import type { ChoicesControlBuilder } from './ChoicesControl.types'
 import {
   activateOnSpace,
+  getDisabledState,
   mergeRefs,
   suppressActivation,
 } from '@maratus-lib/props'
 import { LISTBOX_NAVIGATION } from '@maratus-lib/roving-focus'
 import clsx from 'clsx'
-import { isItemDisabled } from './isItemDisabled'
 import styles from './ChoicesControl.module.css'
 
 export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
+  disabledBehavior,
   field,
   fieldControl,
   rovingFocus,
@@ -31,7 +32,12 @@ export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
     role: 'listbox',
   },
   getChoicesItemProps: ({ disabled, isSelected, ref, ...optionProps }) => {
-    const isDisabled = isItemDisabled(field, disabled)
+    const disabledState = getDisabledState({
+      disabled,
+      disabledBehavior,
+      isLoading: field.isLoading,
+    })
+    const isDisabled = disabledState !== 'enabled'
     const isActivationBlocked = isDisabled || field.isReadOnly
     const handlers = activateOnSpace(optionProps, isActivationBlocked)
     rovingFocus.record(isSelected, isDisabled)

@@ -4,6 +4,7 @@ import type {
   UseFieldControlOptions,
   ValidityHandlerProps,
 } from '@maratus-component/field'
+import type { DisabledState } from '@maratus-lib/props'
 import type { ReactNode } from 'react'
 
 export type BooleanControlMode = keyof BooleanControlModes
@@ -81,10 +82,7 @@ export type BooleanControlProps<TMode extends BooleanControlMode = 'native'> =
   }
 
 // The disabled option and loading, resolved against disabledBehavior.
-export type BooleanControlDisabledState =
-  | 'disabled'
-  | 'enabled'
-  | 'focusableDisabled'
+export type BooleanControlDisabledState = DisabledState
 
 type BooleanControlInput = {
   controlProps: BooleanControlRootProps

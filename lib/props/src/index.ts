@@ -1,4 +1,6 @@
 export { activateOnSpace } from './activateOnSpace'
+export type { DisabledBehavior, DisabledState } from './getDisabledState'
+export { getDisabledState } from './getDisabledState'
 export { mergeRefs } from './mergeRefs'
 export { omitPropWithWarning } from './omitPropWithWarning'
 export { omitProps } from './omitProps'

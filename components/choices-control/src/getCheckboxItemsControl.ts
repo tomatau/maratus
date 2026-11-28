@@ -1,12 +1,12 @@
 import type { ChoicesControlBuilder } from './ChoicesControl.types'
 import {
   activateOnSpace,
+  getDisabledState,
   mergeRefs,
   suppressActivation,
 } from '@maratus-lib/props'
 import clsx from 'clsx'
 import { getGroupControlProps } from './getGroupControlProps'
-import { isItemDisabled } from './isItemDisabled'
 import styles from './ChoicesControl.module.css'
 
 export const getCheckboxItemsControl: ChoicesControlBuilder<
@@ -25,7 +25,12 @@ export const getCheckboxItemsControl: ChoicesControlBuilder<
     ),
   },
   getChoicesItemProps: ({ disabled, isSelected, ref, ...itemProps }) => {
-    const isDisabled = isItemDisabled(field, disabled)
+    const disabledState = getDisabledState({
+      disabled,
+      disabledBehavior,
+      isLoading: field.isLoading,
+    })
+    const isDisabled = disabledState !== 'enabled'
     const isActivationBlocked = isDisabled || field.isReadOnly
 
     return {
@@ -37,9 +42,7 @@ export const getCheckboxItemsControl: ChoicesControlBuilder<
       ...(field.isReadOnly ? { 'aria-readonly': true } : {}),
       role: 'checkbox',
       // A natively disabled item leaves the tab order, as a disabled checkbox does.
-      tabIndex:
-        itemProps.tabIndex ??
-        (isDisabled && disabledBehavior === 'native' ? -1 : 0),
+      tabIndex: itemProps.tabIndex ?? (disabledState === 'disabled' ? -1 : 0),
     }
   },
 })
