@@ -5,6 +5,7 @@ import type {
   UseFieldControlResult,
   ValidityHandlerProps,
 } from '@maratus-component/field'
+import type { DisabledBehavior } from '@maratus-lib/props'
 import type { RovingFocus } from '@maratus-lib/roving-focus'
 import type {
   ComponentPropsWithRef,
@@ -45,7 +46,7 @@ type ChoiceControlModes = {
   }
 }
 
-export type ChoiceControlDisabledBehavior = 'focusable' | 'native'
+export type ChoiceControlDisabledBehavior = DisabledBehavior
 
 export type UseChoiceControlOptions<
   TMode extends ChoiceControlMode = ChoiceControlMode,

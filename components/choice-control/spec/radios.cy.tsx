@@ -226,7 +226,7 @@ describe('ChoiceControl radios mode', () => {
           fieldState: { ...fieldState, ...extra },
         })
 
-      it(`PRD-018 REQ-060 marks a focusable ${state} radio aria-disabled`, () => {
+      it(`PRD-018 REQ-060 GPRD-011 marks a focusable ${state} radio aria-disabled`, () => {
         mountFocusable()
 
         cy.getByTestId(radio).should('have.attr', 'aria-disabled', 'true')

@@ -4,14 +4,14 @@ import type {
   UseFieldControlOptions,
   ValidityHandlerProps,
 } from '@maratus-component/field'
-import type { DisabledState } from '@maratus-lib/props'
+import type { DisabledBehavior, DisabledState } from '@maratus-lib/props'
 import type { ReactNode } from 'react'
 
 export type BooleanControlMode = keyof BooleanControlModes
 
 export type BooleanControlRole = 'checkbox' | 'switch'
 
-export type BooleanControlDisabledBehavior = 'focusable' | 'native'
+export type BooleanControlDisabledBehavior = DisabledBehavior
 
 // The native root is the default, so only a custom root names its mode.
 type BooleanControlModes = {
