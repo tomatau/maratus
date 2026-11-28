@@ -26,12 +26,14 @@ anything a requirement or doc already states stay out; link to them instead.
 
 ## The select stays natively disabled and keeps onChange (2026-11-28)
 
-- **Decision:** the select ignores `disabledBehavior` while loading (PRD-023),
-  and a readonly select still passes `onChange` through (PRD-007).
+- **Decision:** the select takes no `disabledBehavior`, so passing one is a
+  type error (PRD-023), and a readonly select still passes `onChange` through
+  (PRD-007).
 - **Why:** the hook cannot cancel a select's change, so a focusable or
   readonly select would stay operable unless the consumer controls its value.
-- **Ruled out:** `aria-disabled` on a focusable select, and blocking a
-  readonly select's change in the hook.
+- **Ruled out:** `aria-disabled` on a focusable select; silently ignoring a
+  `disabledBehavior` passed to the select; and blocking a readonly select's
+  change in the hook.
 
 ## A focusable disabled radio keeps its name (2026-11-28)
 

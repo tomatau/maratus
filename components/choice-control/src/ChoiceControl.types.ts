@@ -50,10 +50,11 @@ export type ChoiceControlDisabledBehavior = DisabledBehavior
 
 export type UseChoiceControlOptions<
   TMode extends ChoiceControlMode = ChoiceControlMode,
-> = ChoiceControlModes[TMode]['options'] & {
-  disabledBehavior?: ChoiceControlDisabledBehavior
-  mode: TMode
-}
+> = ChoiceControlModes[TMode]['options'] &
+  // A select's change cannot be cancelled, so it takes no disabledBehavior.
+  (TMode extends 'select'
+    ? unknown
+    : { disabledBehavior?: ChoiceControlDisabledBehavior }) & { mode: TMode }
 
 export type UseChoiceControlResult<
   TMode extends ChoiceControlMode = ChoiceControlMode,

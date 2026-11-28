@@ -39,3 +39,11 @@ export const SELECT_RESULT_KEYS: Record<
 export const WITHOUT_MODE = () =>
   // @ts-expect-error mode is required
   useChoiceControl({})
+
+// The select takes no disabledBehavior through the hook either.
+export const SELECT_WITH_DISABLED_BEHAVIOR = () =>
+  useChoiceControl({
+    // @ts-expect-error the select takes no disabledBehavior
+    disabledBehavior: 'focusable',
+    mode: 'select',
+  })
