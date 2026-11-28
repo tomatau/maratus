@@ -1,28 +1,15 @@
-import type { ChoiceControlDisabledBehavior } from '../src'
-import type { FieldRootProps } from '@maratus-component/field'
-import type { KeyboardEventHandler } from 'react'
-import { FieldRoot } from '@maratus-component/field'
-import { useState } from 'react'
-import { ChoiceControl } from '../src'
+import type { RovingItemsOptions } from './rovingItemsField'
+import {
+  DISABLED,
+  FIRST,
+  ITEMS,
+  LAST,
+  mountRovingItems,
+  observeTabIndexWrites,
+} from './rovingItemsField'
 
-const FIRST = 'first'
-const DISABLED = 'disabled'
-const LAST = 'last'
-
-const ITEMS = [
-  { disabled: false, value: FIRST },
-  { disabled: true, value: DISABLED },
-  { disabled: false, value: LAST },
-]
-
-type KeyboardFieldState = Pick<FieldRootProps, 'isLoading' | 'isReadOnly'>
-
-type KeyboardOptions = {
-  disabledBehavior?: ChoiceControlDisabledBehavior
-  fieldState?: KeyboardFieldState
-  initialValue?: string
-  onKeyDown?: KeyboardEventHandler<HTMLElement>
-}
+const mountRadioItems = (options?: RovingItemsOptions) =>
+  mountRovingItems('radio-items', options)
 
 describe('ChoiceControl radio-items activation', () => {
   describe('tab stop', () => {
@@ -221,74 +208,3 @@ describe('ChoiceControl radio-items activation', () => {
     })
   })
 })
-
-function RadioItemsField(props: KeyboardOptions) {
-  const [value, setValue] = useState(props.initialValue ?? null)
-  const [renders, setRenders] = useState(0)
-  const [mounts, setMounts] = useState(0)
-
-  return (
-    <FieldRoot
-      label="Keyboard field"
-      name="keyboard-field"
-      {...props.fieldState}
-    >
-      <button data-testid="before">Before</button>
-      <ChoiceControl
-        disabledBehavior={props.disabledBehavior}
-        mode="radio-items"
-      >
-        {({ choiceControlProps, getChoiceItemProps }) => (
-          <div
-            data-testid="control"
-            {...choiceControlProps}
-          >
-            {ITEMS.map((item) => (
-              <div
-                data-testid={item.value}
-                key={`${item.value}-${mounts}`}
-                {...getChoiceItemProps({
-                  disabled: item.disabled,
-                  isSelected: value === item.value,
-                  onClick: () => setValue(item.value),
-                  onKeyDown: props.onKeyDown,
-                })}
-              >
-                {item.value}
-              </div>
-            ))}
-          </div>
-        )}
-      </ChoiceControl>
-      <button
-        data-testid="rerender"
-        onClick={() => setRenders((count) => count + 1)}
-      >
-        Re-render
-      </button>
-      <output data-testid="renders">{renders}</output>
-      <button
-        data-testid="remount"
-        onClick={() => setMounts((count) => count + 1)}
-      >
-        Remount
-      </button>
-    </FieldRoot>
-  )
-}
-
-function mountRadioItems(options: KeyboardOptions = {}) {
-  cy.mount(<RadioItemsField {...options} />)
-}
-
-// Records each tabindex write inside the group from this point on.
-function observeTabIndexWrites() {
-  cy.getByTestId('control').then(([control]) => {
-    const writes: MutationRecord[] = []
-    new MutationObserver((records) => writes.push(...records)).observe(
-      control,
-      { attributeFilter: ['tabindex'], subtree: true },
-    )
-    cy.wrap(writes).as('writes')
-  })
-}

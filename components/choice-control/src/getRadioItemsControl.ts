@@ -5,6 +5,7 @@ import {
   suppressActivation,
 } from '@maratus-lib/props'
 import { isItemDisabled } from './isItemDisabled'
+import { RADIO_NAVIGATION } from './useRovingFocus'
 
 export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
   field,
@@ -41,7 +42,10 @@ export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
         handlers.onKeyDown?.(event)
         if (event.defaultPrevented) return
         // Selection follows focus, as in a native radio group.
-        rovingFocus.moveFocus(event, { selectsOnMove: !field.isReadOnly })
+        rovingFocus.moveFocus(event, {
+          navigation: RADIO_NAVIGATION,
+          selectsOnMove: !field.isReadOnly,
+        })
       },
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       'aria-checked': isSelected,

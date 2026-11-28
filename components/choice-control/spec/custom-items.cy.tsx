@@ -239,8 +239,6 @@ function CustomItemsField(props: {
               <div
                 data-testid={item.value}
                 key={item.value}
-                // Radio items take their tab stop from the hook.
-                tabIndex={props.mode === 'listbox' ? 0 : undefined}
                 {...getChoiceItemProps({
                   disabled: item.disabled,
                   isSelected: value === item.value,
