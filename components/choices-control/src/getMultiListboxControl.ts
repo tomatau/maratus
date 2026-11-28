@@ -39,27 +39,23 @@ export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
     })
     const isDisabled = disabledState !== 'enabled'
     const isActivationBlocked = isDisabled || field.isReadOnly
-    const handlers = activateOnSpace(optionProps, isActivationBlocked)
-    rovingFocus.record(isSelected, isDisabled)
 
     return {
-      ...handlers,
-      onKeyDown: (event) => {
-        handlers.onKeyDown?.(event)
-        if (event.defaultPrevented) return
-        // A multi-select listbox toggles on Space, not on focus.
-        rovingFocus.moveFocus(event, {
+      ...rovingFocus.getItemProps(
+        activateOnSpace(optionProps, isActivationBlocked),
+        {
+          isDisabled,
+          isSelected,
           navigation: LISTBOX_NAVIGATION,
+          // A multi-select listbox toggles on Space, not on focus.
           selectsOnMove: false,
-        })
-      },
+        },
+      ),
       className: clsx(styles.choicesControlItem, optionProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       ...(isDisabled ? { 'aria-disabled': true } : {}),
       'aria-selected': isSelected,
       role: 'option',
-      // The hook promotes one option to the tab stop after render.
-      tabIndex: -1,
     }
   },
 })

@@ -38,27 +38,23 @@ export const getListboxControl: ChoiceControlBuilder<'listbox'> = ({
     })
     const isDisabled = disabledState !== 'enabled'
     const isActivationBlocked = isDisabled || field.isReadOnly
-    const handlers = activateOnSpace(optionProps, isActivationBlocked)
-    rovingFocus.record(isSelected, isDisabled)
 
     return {
-      ...handlers,
-      onKeyDown: (event) => {
-        handlers.onKeyDown?.(event)
-        if (event.defaultPrevented) return
-        // A single-select listbox selects the option that takes focus.
-        rovingFocus.moveFocus(event, {
+      ...rovingFocus.getItemProps(
+        activateOnSpace(optionProps, isActivationBlocked),
+        {
+          isDisabled,
+          isSelected,
           navigation: LISTBOX_NAVIGATION,
+          // A single-select listbox selects the option that takes focus.
           selectsOnMove: !field.isReadOnly,
-        })
-      },
+        },
+      ),
       className: clsx(styles.choiceControlItem, optionProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       ...(isDisabled ? { 'aria-disabled': true } : {}),
       'aria-selected': isSelected,
       role: 'option',
-      // The hook promotes one option to the tab stop after render.
-      tabIndex: -1,
     }
   },
 })
