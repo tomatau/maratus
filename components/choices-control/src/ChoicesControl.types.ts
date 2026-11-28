@@ -5,6 +5,7 @@ import type {
   UseFieldControlResult,
   ValidityHandlerProps,
 } from '@maratus-component/field'
+import type { RovingFocus } from '@maratus-lib/roving-focus'
 import type {
   ComponentPropsWithRef,
   HTMLAttributes,
@@ -57,6 +58,7 @@ export type ChoicesControlBuilder<TMode extends ChoicesControlMode> = (input: {
   disabledBehavior: ChoicesControlDisabledBehavior
   field: FieldContextValue
   fieldControl: UseFieldControlResult
+  rovingFocus: RovingFocus
 }) => UseChoicesControlResult<TMode>
 
 export type GroupControlRenderProps = Omit<
@@ -126,9 +128,10 @@ export type MultiListboxControlRenderProps = FieldControlRenderProps &
     role: 'listbox'
   }
 
+// The hook owns each option's tabindex for the roving tab stop.
 export type ListboxOptionOptions = Omit<
   CustomItemProps,
-  'aria-disabled' | 'aria-selected' | 'role'
+  'aria-disabled' | 'aria-selected' | 'role' | 'tabIndex'
 > & {
   disabled?: boolean
   isSelected: boolean
@@ -138,6 +141,7 @@ export type ListboxOptionRenderProps = CustomItemRenderProps & {
   'aria-disabled'?: true
   'aria-selected': boolean
   role: 'option'
+  tabIndex: -1
 }
 
 export type UseMultiListboxControlResult = {

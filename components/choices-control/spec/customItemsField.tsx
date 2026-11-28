@@ -69,7 +69,6 @@ function CustomItemsField(props: {
               <div
                 data-testid={item.value}
                 key={item.value}
-                tabIndex={0}
                 {...getChoicesItemProps({
                   disabled: item.disabled,
                   isSelected: values.includes(item.value),

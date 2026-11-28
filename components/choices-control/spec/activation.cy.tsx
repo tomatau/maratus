@@ -137,7 +137,6 @@ function mountActivationField(options: {
           >
             <div
               data-testid="item"
-              tabIndex={0}
               {...getChoicesItemProps({
                 ...itemHandlers,
                 disabled: options.disabled,
