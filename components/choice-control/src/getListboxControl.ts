@@ -32,10 +32,7 @@ export const getListboxControl: ChoiceControlBuilder<'listbox'> = ({
   getChoiceItemProps: ({ disabled, isSelected, ref, ...optionProps }) => {
     const isDisabled = isItemDisabled(field, disabled)
     const isActivationBlocked = isDisabled || field.isReadOnly
-    const handlers = activateOnSpace(
-      suppressActivation(optionProps, isActivationBlocked),
-      isActivationBlocked,
-    )
+    const handlers = activateOnSpace(optionProps, isActivationBlocked)
     rovingFocus.record(isSelected, isDisabled)
 
     return {

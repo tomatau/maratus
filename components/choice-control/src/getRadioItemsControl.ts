@@ -32,10 +32,7 @@ export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
   getChoiceItemProps: ({ disabled, isSelected, ref, ...itemProps }) => {
     const isDisabled = isItemDisabled(field, disabled)
     const isActivationBlocked = isDisabled || field.isReadOnly
-    const handlers = activateOnSpace(
-      suppressActivation(itemProps, isActivationBlocked),
-      isActivationBlocked,
-    )
+    const handlers = activateOnSpace(itemProps, isActivationBlocked)
     rovingFocus.record(isSelected, isDisabled)
 
     return {

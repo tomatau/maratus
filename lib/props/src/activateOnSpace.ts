@@ -1,19 +1,19 @@
+import type { ActivationHandlers } from './suppressActivation'
 import type { KeyboardEvent } from 'react'
+import { suppressActivation } from './suppressActivation'
 
-type SpaceActivationHandlers = {
-  onKeyDown?: (event: KeyboardEvent<never>) => void
-  onKeyUp?: (event: KeyboardEvent<never>) => void
-}
+type SpaceActivationHandlers = Pick<ActivationHandlers, 'onKeyDown' | 'onKeyUp'>
 
 // Gives a custom root a native checkbox's Space: no scroll, a click on keyup.
-export function activateOnSpace<TProps extends SpaceActivationHandlers>(
+export function activateOnSpace<TProps extends ActivationHandlers>(
   props: TProps,
   isSuppressed: boolean,
 ): TProps & SpaceActivationHandlers {
-  const { onKeyDown, onKeyUp } = props
+  const activation = suppressActivation(props, isSuppressed)
+  const { onKeyDown, onKeyUp } = activation
 
   return {
-    ...props,
+    ...activation,
     onKeyDown: (event: KeyboardEvent<never>) => {
       if (event.key === ' ') event.preventDefault()
       onKeyDown?.(event)
