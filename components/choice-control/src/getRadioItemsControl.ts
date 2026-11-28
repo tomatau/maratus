@@ -4,8 +4,8 @@ import {
   mergeRefs,
   suppressActivation,
 } from '@maratus-lib/props'
+import { RADIO_NAVIGATION } from '@maratus-lib/roving-focus'
 import { isItemDisabled } from './isItemDisabled'
-import { RADIO_NAVIGATION } from './useRovingFocus'
 
 export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
   field,

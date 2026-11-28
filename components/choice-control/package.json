@@ -17,7 +17,8 @@
   },
   "dependencies": {
     "@maratus-component/field": "workspace:*",
-    "@maratus-lib/props": "workspace:*"
+    "@maratus-lib/props": "workspace:*",
+    "@maratus-lib/roving-focus": "workspace:*"
   },
   "devDependencies": {
     "@maratus/bun": "workspace:*",

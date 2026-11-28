@@ -1,4 +1,3 @@
-import type { RovingFocus } from './useRovingFocus'
 import type {
   FieldContextValue,
   FieldControlRenderProps,
@@ -6,6 +5,7 @@ import type {
   UseFieldControlResult,
   ValidityHandlerProps,
 } from '@maratus-component/field'
+import type { RovingFocus } from '@maratus-lib/roving-focus'
 import type {
   ComponentPropsWithRef,
   HTMLAttributes,

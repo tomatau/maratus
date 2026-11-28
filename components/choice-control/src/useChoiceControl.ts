@@ -6,11 +6,11 @@ import type {
 } from './ChoiceControl.types'
 import { useFieldContext, useFieldControl } from '@maratus-component/field'
 import { omitPropWithWarning } from '@maratus-lib/props'
+import { useRovingFocus } from '@maratus-lib/roving-focus'
 import { getListboxControl } from './getListboxControl'
 import { getRadioItemsControl } from './getRadioItemsControl'
 import { getRadiosControl } from './getRadiosControl'
 import { getSelectControl } from './getSelectControl'
-import { useRovingFocus } from './useRovingFocus'
 
 const UNSUPPORTED_READ_ONLY_WARNING =
   'ChoiceControl: HTML readonly does not apply to this control. Use FieldRoot isReadOnly instead.'

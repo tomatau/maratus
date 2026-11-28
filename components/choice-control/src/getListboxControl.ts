@@ -4,8 +4,8 @@ import {
   mergeRefs,
   suppressActivation,
 } from '@maratus-lib/props'
+import { LISTBOX_NAVIGATION } from '@maratus-lib/roving-focus'
 import { isItemDisabled } from './isItemDisabled'
-import { LISTBOX_NAVIGATION } from './useRovingFocus'
 
 export const getListboxControl: ChoiceControlBuilder<'listbox'> = ({
   field,
