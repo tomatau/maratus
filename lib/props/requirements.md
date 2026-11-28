@@ -10,6 +10,7 @@
 - `omitPropWithWarning`
 - `omitProps`
 - `preventActivationBehavior`
+- `preventNativeChange`
 - `suppressActivation`
 
 ### Current scope
@@ -18,6 +19,7 @@
 - Omitting props, with an optional development warning.
 - Suppressing consumer activation handlers.
 - Preventing the browser's activation behaviour.
+- Refusing a change on a readonly or focusable disabled native input.
 - Giving a custom root a native checkbox's `Space`.
 - Resolving a control's disabled state from `disabled`, loading, and `disabledBehavior`.
 
@@ -29,9 +31,9 @@
 
 ### Entry point
 
-| ID      | Requirement                                                                                                                                                                        | Surfaces | Applicability |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| PRD-001 | Export `activateOnSpace`, `getDisabledState`, `mergeRefs`, `omitPropWithWarning`, `omitProps`, `preventActivationBehavior`, and `suppressActivation` from the package entry point. |          | Current       |
+| ID      | Requirement                                                                                                                                                                                               | Surfaces | Applicability |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
+| PRD-001 | Export `activateOnSpace`, `getDisabledState`, `mergeRefs`, `omitPropWithWarning`, `omitProps`, `preventActivationBehavior`, `preventNativeChange`, and `suppressActivation` from the package entry point. |          | Current       |
 
 ### mergeRefs
 
@@ -85,6 +87,14 @@
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------- |
 | PRD-018 | When a control is neither disabled nor loading, `getDisabledState` must return `enabled`.                                                                    | getDisabledState | Current       |
 | PRD-019 | When a control is disabled or loading, `getDisabledState` must return `disabled` for `disabledBehavior: 'native'` and `focusableDisabled` for `'focusable'`. | getDisabledState | Current       |
+
+### preventNativeChange
+
+| ID      | Requirement                                                                                                                                                     | Surfaces            | Applicability |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------- |
+| PRD-020 | While readonly, `preventNativeChange` must keep the consumer's `onClick` and cancel the click's activation behaviour, as `preventActivationBehavior` does.      | preventNativeChange | Current       |
+| PRD-021 | While focusable disabled, `preventNativeChange` must drop the consumer's activation, as `suppressActivation` does, and cancel the click's activation behaviour. | preventNativeChange | Current       |
+| PRD-022 | When neither readonly nor focusable disabled, `preventNativeChange` must return the same props object.                                                          | preventNativeChange | Current       |
 
 ## Global Requirements
 

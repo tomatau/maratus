@@ -11,6 +11,7 @@ test('PRD-001 exports the helpers from the entry point', () => {
     'omitPropWithWarning',
     'omitProps',
     'preventActivationBehavior',
+    'preventNativeChange',
     'suppressActivation',
   ])
 })

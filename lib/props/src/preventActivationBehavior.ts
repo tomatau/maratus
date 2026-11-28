@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 
-type ActivationBehaviorHandlers = {
+export type ActivationBehaviorHandlers = {
   onChange?: unknown
   onClick?: (event: MouseEvent<never>) => void
 }

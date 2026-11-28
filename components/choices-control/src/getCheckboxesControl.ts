@@ -3,8 +3,7 @@ import {
   getDisabledState,
   mergeRefs,
   omitPropWithWarning,
-  preventActivationBehavior,
-  suppressActivation,
+  preventNativeChange,
 } from '@maratus-lib/props'
 import clsx from 'clsx'
 import { getGroupControlProps } from './getGroupControlProps'
@@ -37,21 +36,16 @@ export const getCheckboxesControl: ChoicesControlBuilder<'checkboxes'> = ({
     const isFocusableDisabled = disabledState === 'focusableDisabled'
 
     return {
-      // Readonly cancels the click, so each checkbox keeps its checked state.
-      ...preventActivationBehavior(
-        // A disabled checkbox gets no click, so consumer activation is skipped too.
-        suppressActivation(
-          {
-            ...omitPropWithWarning(
-              inputProps,
-              'readOnly',
-              UNSUPPORTED_READ_ONLY_WARNING,
-            ),
-            ...fieldControl.validityHandlerProps,
-          },
-          isFocusableDisabled,
-        ),
-        field.isReadOnly || isFocusableDisabled,
+      ...preventNativeChange(
+        {
+          ...omitPropWithWarning(
+            inputProps,
+            'readOnly',
+            UNSUPPORTED_READ_ONLY_WARNING,
+          ),
+          ...fieldControl.validityHandlerProps,
+        },
+        { disabledState, isReadOnly: field.isReadOnly },
       ),
       className: clsx(styles.choicesControlItem, inputProps.className),
       ref: mergeRefs(inputProps.ref, fieldControl.validityHandlerProps.ref),
