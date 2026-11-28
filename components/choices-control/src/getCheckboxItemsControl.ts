@@ -29,10 +29,7 @@ export const getCheckboxItemsControl: ChoicesControlBuilder<
     const isActivationBlocked = isDisabled || field.isReadOnly
 
     return {
-      ...activateOnSpace(
-        suppressActivation(itemProps, isActivationBlocked),
-        isActivationBlocked,
-      ),
+      ...activateOnSpace(itemProps, isActivationBlocked),
       className: clsx(styles.choicesControlItem, itemProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       'aria-checked': isSelected,

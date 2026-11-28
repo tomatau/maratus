@@ -73,9 +73,9 @@
 
 | ID      | Requirement                                                                                                                                                                                | Surfaces        | Applicability |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ------------- |
-| PRD-015 | `activateOnSpace` must wrap `onKeyDown` to prevent `Space`'s default, so it does not scroll the page, then call the given `onKeyDown`, whether or not it is suppressed.                    | activateOnSpace | Current       |
+| PRD-015 | `activateOnSpace` must wrap `onKeyDown` to prevent `Space`'s default, so it does not scroll the page, whether or not it is suppressed, then call the given `onKeyDown`.                    | activateOnSpace | Current       |
 | PRD-016 | When not suppressed, `activateOnSpace` must wrap `onKeyUp` to call the given `onKeyUp`, then, on `Space`, prevent its default and click the element, unless the handler prevented default. | activateOnSpace | Current       |
-| PRD-017 | When suppressed, `activateOnSpace` must keep the given `onKeyUp` unwrapped, so `Space` makes no click.                                                                                     | activateOnSpace | Current       |
+| PRD-017 | When suppressed, `activateOnSpace` must suppress the consumer's activation, as `suppressActivation` does, and make no click on `Space`.                                                    | activateOnSpace | Current       |
 
 ## Global Requirements
 

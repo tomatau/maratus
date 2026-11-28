@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react'
 
-type ActivationHandlers = {
+export type ActivationHandlers = {
   onClick?: unknown
   onKeyDown?: (event: KeyboardEvent<never>) => void
   onKeyUp?: (event: KeyboardEvent<never>) => void
