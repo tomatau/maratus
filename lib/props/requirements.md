@@ -4,6 +4,8 @@
 
 ### Surfaces
 
+- `activateAsButton`
+- `activateOnEnter`
 - `activateOnSpace`
 - `getDisabledState`
 - `mergeRefs`
@@ -20,7 +22,7 @@
 - Suppressing consumer activation handlers.
 - Preventing the browser's activation behaviour.
 - Refusing a change on a readonly or focusable disabled native input.
-- Giving a custom root a native checkbox's `Space`.
+- Giving a custom root a native link's `Enter`, a checkbox's `Space`, or a button's `Enter` and `Space`.
 - Resolving a control's disabled state from `disabled`, loading, and `disabledBehavior`.
 
 ### Potential scope
@@ -31,9 +33,9 @@
 
 ### Entry point
 
-| ID      | Requirement                                                                                                                                                                                               | Surfaces | Applicability |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| PRD-001 | Export `activateOnSpace`, `getDisabledState`, `mergeRefs`, `omitPropWithWarning`, `omitProps`, `preventActivationBehavior`, `preventNativeChange`, and `suppressActivation` from the package entry point. |          | Current       |
+| ID      | Requirement                                                                                                                                                                                                                                      | Surfaces | Applicability |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------------- |
+| PRD-001 | Export `activateAsButton`, `activateOnEnter`, `activateOnSpace`, `getDisabledState`, `mergeRefs`, `omitPropWithWarning`, `omitProps`, `preventActivationBehavior`, `preventNativeChange`, and `suppressActivation` from the package entry point. |          | Current       |
 
 ### mergeRefs
 
@@ -73,6 +75,20 @@
 | PRD-012 | When prevented, `preventActivationBehavior` must call the given `onClick`, if any, then cancel the click's activation behaviour.                                                  | preventActivationBehavior | Current       |
 | PRD-013 | When prevented, `preventActivationBehavior` must replace `onChange` with a handler that does nothing, since React fires `onChange` from a cancelled click on a checkbox or radio. | preventActivationBehavior | Current       |
 | PRD-014 | When not prevented, `preventActivationBehavior` must return the same props object.                                                                                                | preventActivationBehavior | Current       |
+
+### activateAsButton
+
+| ID      | Requirement                                                                                                                                                                                                                                                                        | Surfaces         | Applicability |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------- |
+| PRD-026 | When not suppressed, `activateAsButton` must click the element on `Enter` keydown after the given `onKeyDown`, and on `Space` keyup after the given `onKeyUp`, unless the handler prevented default, and must prevent `Space`'s default on keydown so it does not scroll the page. | activateAsButton | Current       |
+| PRD-027 | When suppressed, `activateAsButton` must suppress the consumer's activation, as `suppressActivation` does, make no click, and still prevent `Space`'s scroll.                                                                                                                      | activateAsButton | Current       |
+
+### activateOnEnter
+
+| ID      | Requirement                                                                                                                                                                                    | Surfaces        | Applicability |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------- |
+| PRD-024 | When not suppressed, `activateOnEnter` must wrap `onKeyDown` to call the given `onKeyDown`, then, on `Enter`, prevent its default and click the element, unless the handler prevented default. | activateOnEnter | Current       |
+| PRD-025 | When suppressed, `activateOnEnter` must suppress the consumer's activation, as `suppressActivation` does, and make no click on `Enter`.                                                        | activateOnEnter | Current       |
 
 ### activateOnSpace
 

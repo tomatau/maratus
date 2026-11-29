@@ -5,6 +5,8 @@ import { mergeRefs } from './index'
 
 test('PRD-001 exports the helpers from the entry point', () => {
   expect([...Object.keys(entryPoint)].sort()).toEqual([
+    'activateAsButton',
+    'activateOnEnter',
     'activateOnSpace',
     'getDisabledState',
     'mergeRefs',
