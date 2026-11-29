@@ -30,6 +30,7 @@ A component package is complete when it satisfies these checks:
 
 ## Props
 
+- Hooks take options, typed `UseXOptions`; components take props, typed `XProps`.
 - Keep platform prop names when the platform already defines the concept.
 - Use `isX` for library-defined boolean state.
 - Pass through consumer props unless the component owns that semantic contract.
