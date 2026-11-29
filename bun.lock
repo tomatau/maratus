@@ -60,6 +60,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@maratus-lib/focus-modality": "workspace:*",
+        "@maratus-lib/props": "workspace:*",
       },
       "devDependencies": {
         "@maratus/bun": "workspace:*",

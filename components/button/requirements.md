@@ -66,13 +66,16 @@
 
 ## Product Requirements
 
-| ID      | Requirement                                                                                                          | Applicability |
-| ------- | -------------------------------------------------------------------------------------------------------------------- | ------------- |
-| PRD-001 | Support a loading API that exposes busy semantics without requiring consumers to wire the ARIA state manually.       | Current       |
-| PRD-002 | Support a focusable disabled mode for cases such as tooltip-triggered disabled explanations.                         | Current       |
-| PRD-003 | Keep native `<button>` as the default rendered element.                                                              | Current       |
-| PRD-004 | Expose focus-visible state through a `data-focus-visible` hook that aligns with the shared focus-modality primitive. | Current       |
-| PRD-005 | A consumer-provided `aria-busy` takes precedence over the busy state the button derives from `isLoading`.            | Current       |
+| ID      | Requirement                                                                                                                                                                                                                                                      | Applicability |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| PRD-001 | Support a loading API that exposes busy semantics without requiring consumers to wire the ARIA state manually.                                                                                                                                                   | Current       |
+| PRD-002 | Support a focusable disabled mode for cases such as tooltip-triggered disabled explanations.                                                                                                                                                                     | Current       |
+| PRD-003 | Keep native `<button>` as the default rendered element.                                                                                                                                                                                                          | Current       |
+| PRD-004 | Expose focus-visible state through a `data-focus-visible` hook that aligns with the shared focus-modality primitive.                                                                                                                                             | Current       |
+| PRD-005 | A consumer-provided `aria-busy` takes precedence over the busy state the button derives from `isLoading`.                                                                                                                                                        | Current       |
+| PRD-006 | When `disabledBehavior` is `focusable`, a disabled or loading native button with `type="submit"` or `type="reset"` does not submit or reset its form when clicked, and a submit button does not take part in implicit submission, as a disabled button does not. | Current       |
+| PRD-007 | `Button` renders `useButton`'s `buttonProps` on its root, so the hook meets every `Button` requirement.                                                                                                                                                          | Current       |
+| PRD-008 | Export `Button`, `useButton`, and their public types from the button package entry point.                                                                                                                                                                        | Current       |
 
 ## Global Requirements
 
@@ -80,7 +83,16 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 
 | ID       | Surfaces    | Applicability |
 | -------- | ----------- | ------------- |
+| GPRD-001 | `Button`    | Current       |
+| GPRD-002 | `Button`    | Current       |
+| GPRD-003 | `useButton` | Current       |
 | GPRD-004 | `useButton` | Current       |
+| GPRD-005 | `Button`    | Current       |
+| GPRD-006 | `Button`    | Current       |
+| GPRD-008 | `Button`    | Current       |
+| GPRD-009 | `Button`    | Current       |
+| GPRD-010 | `Button`    | Current       |
+| GPRD-011 | `Button`    | Current       |
 
 ## Consumer Responsibilities
 
