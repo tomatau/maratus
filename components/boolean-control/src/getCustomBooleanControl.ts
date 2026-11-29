@@ -13,7 +13,9 @@ export function getCustomBooleanControl({
 }: CustomBooleanControlInput): UseCustomBooleanControlResult {
   // Readonly blocks the consumer's onClick, which owns the checked state.
   const isActivationBlocked = disabledState !== 'enabled' || field.isReadOnly
-  const rootProps = activateOnSpace(controlProps, isActivationBlocked)
+  const rootProps = activateOnSpace(controlProps, {
+    isSuppressed: isActivationBlocked,
+  })
 
   return {
     booleanControlProps: {

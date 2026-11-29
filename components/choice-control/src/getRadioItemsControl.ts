@@ -41,7 +41,7 @@ export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
 
     return {
       ...rovingFocus.getItemProps(
-        activateOnSpace(itemProps, isActivationBlocked),
+        activateOnSpace(itemProps, { isSuppressed: isActivationBlocked }),
         {
           isDisabled,
           isSelected,

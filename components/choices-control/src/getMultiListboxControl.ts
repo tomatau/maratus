@@ -42,7 +42,7 @@ export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
 
     return {
       ...rovingFocus.getItemProps(
-        activateOnSpace(optionProps, isActivationBlocked),
+        activateOnSpace(optionProps, { isSuppressed: isActivationBlocked }),
         {
           isDisabled,
           isSelected,

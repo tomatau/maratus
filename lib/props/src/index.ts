@@ -1,3 +1,5 @@
+export { activateAsButton } from './activateAsButton'
+export { activateOnEnter } from './activateOnEnter'
 export { activateOnSpace } from './activateOnSpace'
 export type { DisabledBehavior, DisabledState } from './getDisabledState'
 export { getDisabledState } from './getDisabledState'
