@@ -1,5 +1,16 @@
 # @maratus-lib/props
 
+## 0.3.0
+
+### Minor Changes
+
+- 4eb8df7: Adds `activateOnEnter(props, { isSuppressed })`, which gives a custom root a native link's `Enter`, a click on keydown after the consumer's `onKeyDown`, and `activateAsButton(props, { isSuppressed })`, which gives it a native button's `Enter` and `Space`. When suppressed, both suppress the consumer's activation as `suppressActivation` does and make no click.
+- 4eb8df7: `activateOnSpace` now takes its suppression as a named option: replace `activateOnSpace(props, isSuppressed)` with `activateOnSpace(props, { isSuppressed })`.
+
+### Patch Changes
+
+- 4eb8df7: `mergeRefs` now returns the same callback when given the same refs in the same order, so React no longer detaches and re-attaches merged refs on every render. Callbacks are cached in `WeakMap`s keyed by ref, so a cached callback lasts no longer than its refs.
+
 ## 0.2.0
 
 ### Minor Changes
