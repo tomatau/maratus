@@ -1,8 +1,12 @@
-export type { ButtonProps } from './Button'
 export type {
   ButtonBaseProps,
-  UseButtonProps,
+  ButtonDisabledBehavior,
+  ButtonMode,
+  ButtonProps,
+  CustomButtonRootProps,
+  NativeButtonRootProps,
+  UseButtonOptions,
   UseButtonResult,
-} from './useButton'
+} from './Button.types'
 export { Button } from './Button'
 export { useButton } from './useButton'
