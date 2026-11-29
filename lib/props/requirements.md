@@ -42,6 +42,7 @@
 | PRD-002 | `mergeRefs` must attach the element to every given ref: it calls a callback ref with the element and sets an object ref's `current` to it.                                          | mergeRefs | Current       |
 | PRD-003 | When the element detaches, `mergeRefs` must release every given ref: it runs the cleanup a callback ref returned, or else calls it with `null`, and resets an object ref to `null`. | mergeRefs | Current       |
 | PRD-004 | `mergeRefs` must skip a missing ref, given as `undefined` or `null`.                                                                                                                | mergeRefs | Current       |
+| PRD-023 | `mergeRefs` must return the same callback when given the same refs in the same order, so React does not re-attach them on each render.                                              | mergeRefs | Current       |
 
 ### omitProps
 
@@ -138,7 +139,7 @@ function suppressActivation<TProps extends ActivationHandlers>(
 ): TProps
 ```
 
-- `mergeRefs` returns a new callback on each call, so a caller that needs a stable ref memoises it.
+- `mergeRefs` caches callbacks in `WeakMap`s keyed by ref, so a cached callback lasts no longer than its refs.
 - `omitProps` copies the way object spread does: own enumerable string and symbol keys, with values kept by reference. Inherited and non-enumerable props are left out.
 - `omitPropWithWarning` relies on `warnInDevelopment` from `@maratus-lib/development` to decide whether a warning is logged.
 - `suppressActivation` leaves focus and other keys to the consumer, so arrow-key navigation still works while activation is suppressed.

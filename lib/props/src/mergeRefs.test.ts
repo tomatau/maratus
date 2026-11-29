@@ -56,4 +56,16 @@ describe(mergeRefs, () => {
 
     expect(callbackRef.mock.calls).toEqual([[element], [null]])
   })
+
+  test('PRD-023 returns the same callback for the same refs', () => {
+    const objectRef = createRef<HTMLInputElement>()
+    const callbackRef = mock()
+
+    expect(mergeRefs(objectRef, undefined, callbackRef)).toBe(
+      mergeRefs(objectRef, undefined, callbackRef),
+    )
+    expect(mergeRefs(objectRef, callbackRef)).not.toBe(
+      mergeRefs(callbackRef, objectRef),
+    )
+  })
 })
