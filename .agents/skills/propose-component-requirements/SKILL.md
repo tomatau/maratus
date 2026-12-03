@@ -1,7 +1,7 @@
 ---
 name: propose-component-requirements
 description: >-
-  Work out a Maratus component with the user, from what it is for to a
+  Work out a Maratus component with a decider, from what it is for to a
   confirmed requirements.md: shape its boundary, agree its normative sources
   and scope, then propose requirement rows one area at a time. Use when
   starting a component package, splitting or merging components, or adding
@@ -10,8 +10,15 @@ description: >-
 
 # Propose component requirements
 
-Propose; the user decides. Ask one question at a time, show the spec text
-behind each proposal, and treat nothing as agreed until the user confirms it.
+Propose; the decider decides. Show the spec text behind each proposal, and
+treat nothing as agreed until the decider confirms it.
+
+The decider is the user, or, when agents run this skill, a reviewing agent from
+another provider:
+
+- With the user, ask one question at a time.
+- A reviewing agent checks each proposal against its cited text. What it cannot
+  settle stays in `Prospective` with a one-line note for the user.
 
 This skill holds Maratus's process only. It builds on:
 
@@ -24,8 +31,8 @@ hold the requirement-writing rules applied here.
 
 ## 1. Shape the component
 
-- Start from what a consumer is trying to build, not from a spec. Ask, if the
-  user has not said.
+- Start from what a consumer is trying to build, not from a spec. Ask the
+  decider, if the brief has not said.
 - Lay out the spec units that touch it: HTML elements and attributes, ARIA
   roles, APG patterns and WCAG criteria. Mark which are native.
 - Propose a boundary, and say plainly where it does not match a spec unit. A
@@ -60,7 +67,7 @@ each state including disabled, and each root or variant. For each area:
   normative row.
 - Cite shared rows from the root `requirements.md`, such as `GPRD-006`, rather
   than restating them.
-- Stop for the user to confirm, change or drop the rows. Move confirmed rows
+- Stop for the decider to confirm, change or drop the rows. Move confirmed rows
   into `Accessibility Requirements` or `Product Requirements` with the next
   free ID.
 
@@ -78,7 +85,7 @@ The same two phases apply, as review rather than first drafts.
 - Propose each change in `Prospective` beside the row it would change, and
   apply it only once confirmed.
 - A changed row keeps its ID, so IDs stay sequential. List the tests that cite
-  it, found by searching for the ID, so the user can re-read them.
+  it, found by searching for the ID, so the decider can re-read them.
 
 ## Done
 
