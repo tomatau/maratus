@@ -165,8 +165,6 @@ On promotion, tests need to:
 - Assert loading event cancellation, adapter action counts, and consumer call counts.
 - Check idle and loading ARIA values through a transition.
 
-The GPRD-005 custom root case passes `tabIndex={0}`, its default, so it would not catch a dropped value. Use a different value.
-
 ## Normative Sources
 
 - HTML Standard — [Button element](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element), [tabindex](https://html.spec.whatwg.org/#the-tabindex-attribute), [focusable areas](https://html.spec.whatwg.org/multipage/interaction.html#focusable-area), [sequential focus navigation](https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation), [`click()`](https://html.spec.whatwg.org/multipage/interaction.html#dom-click), and [update the rendering](https://html.spec.whatwg.org/multipage/webappapis.html#update-the-rendering).
