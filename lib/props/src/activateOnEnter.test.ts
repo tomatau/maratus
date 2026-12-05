@@ -57,28 +57,60 @@ describe(activateOnEnter, () => {
 
   test("PRD-025 drops the consumer's pointer activation when suppressed", () => {
     const props: object = activateOnEnter(
-      { onClick: mock() },
+      {
+        onClick: mock(),
+        onMouseDown: mock(),
+        onPointerDown: mock(),
+        onTouchStart: mock(),
+      },
       { isSuppressed: true },
     )
 
     expect(props).not.toHaveProperty('onClick')
+    expect(props).not.toHaveProperty('onMouseDown')
+    expect(props).not.toHaveProperty('onPointerDown')
+    expect(props).not.toHaveProperty('onTouchStart')
   })
 
-  test("PRD-025 skips the consumer's Enter handler and makes no click when suppressed", () => {
-    const onKeyDown = mock()
-    const { click, event } = createKeyEvent('Enter')
+  for (const phase of ['onKeyDown', 'onKeyUp'] as const) {
+    test(`PRD-025 cancels Enter and skips the consumer's ${phase} when suppressed`, () => {
+      const consumer = mock()
+      const { click, event } = createKeyEvent('Enter')
 
-    activateOnEnter({ onKeyDown }, { isSuppressed: true }).onKeyDown?.(event)
+      activateOnEnter({ [phase]: consumer }, { isSuppressed: true })[phase]?.(
+        event,
+      )
 
-    expect(onKeyDown).not.toHaveBeenCalled()
-    expect(click).not.toHaveBeenCalled()
-  })
+      expect(event.defaultPrevented).toBe(true)
+      expect(consumer).not.toHaveBeenCalled()
+      expect(click).not.toHaveBeenCalled()
+    })
 
-  test('PRD-025 makes no click on Enter without a consumer handler when suppressed', () => {
-    const { click, event } = createKeyEvent('Enter')
+    test(`PRD-025 cancels Enter without a consumer ${phase} when suppressed`, () => {
+      const { click, event } = createKeyEvent('Enter')
 
-    activateOnEnter({}, { isSuppressed: true }).onKeyDown?.(event)
+      activateOnEnter({}, { isSuppressed: true })[phase]?.(event)
 
-    expect(click).not.toHaveBeenCalled()
-  })
+      expect(event.defaultPrevented).toBe(true)
+      expect(click).not.toHaveBeenCalled()
+    })
+
+    test(`PRD-025 forwards non-Enter keys to ${phase} with defaults intact when suppressed`, () => {
+      const consumer = mock()
+      const props = activateOnEnter(
+        { [phase]: consumer },
+        { isSuppressed: true },
+      )
+
+      for (const key of [' ', 'Tab', 'ArrowDown']) {
+        const { click, event } = createKeyEvent(key)
+
+        props[phase]?.(event)
+
+        expect(consumer).toHaveBeenLastCalledWith(event)
+        expect(event.defaultPrevented).toBe(false)
+        expect(click).not.toHaveBeenCalled()
+      }
+    })
+  }
 })
