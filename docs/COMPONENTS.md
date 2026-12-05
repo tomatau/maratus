@@ -24,6 +24,7 @@ A component package is complete when it satisfies these checks:
 - Hooks give each root mode its own builder, such as `getNativeButton` and `getCustomButton`. The hook derives shared state once and passes it to the builder in one named object, such as Button's `state`.
 - Hooks that compose element props return named prop bags such as `buttonProps`, `linkProps`, or `fieldRootProps`.
 - Shared behaviour belongs in hooks, not components.
+- When a component's props span root kinds that the hook's overloads cannot take as one union, the component and the hook both call an internal `useXProps`, so the public hook keeps strict types.
 
 ## Field Controls
 
@@ -79,6 +80,7 @@ type ExampleProps = {
   - `border`
   - `radius`
   - `shadow`
+  - `decoration`
 - Shared color property groups:
   - `bg`
   - `fg`
@@ -109,6 +111,7 @@ type ExampleProps = {
 
 - A state rule sets every property group its base rule styles, such as `bg`, `detail`, `fg`, and `shadow`, each through its own component token, so a consumer can restyle the whole state.
 - Map each state token to the theme token for the same property and state. When the theme has none, add one, such as `--ara-color-control-bg--invalid`, rather than borrowing another state's.
+- Keep a fallback in component CSS when an unset token would remove a cue users rely on, such as an underline or focus ring. Use `revert` when the browser default supplies that cue for every element the selector matches, and a fixed value otherwise. Leave other tokens without fallbacks.
 - A field control styles the field-level states, invalid, loading, and readonly, on its own root, through the same theme tokens field uses, so one theme token restyles a state on every control.
 
 ### State Selectors
