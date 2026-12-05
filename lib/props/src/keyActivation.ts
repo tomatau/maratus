@@ -1,6 +1,6 @@
 import type { ActivationHandlers } from './suppressActivation'
 import type { KeyboardEvent } from 'react'
-import { suppressActivation } from './suppressActivation'
+import { suppressActivationForKeys } from './suppressActivation'
 
 export type ActivationOptions = {
   isSuppressed: boolean
@@ -11,15 +11,14 @@ export type KeyActivationHandlers = Pick<
   'onKeyDown' | 'onKeyUp'
 >
 
-// The exported helpers suppress alike: as suppressActivation does, with no click.
+// Passing keys limits suppression to them, even without a consumer handler.
 export function activateUnlessSuppressed<TProps extends ActivationHandlers>(
   props: TProps,
   { isSuppressed }: ActivationOptions,
   activate: (props: TProps) => TProps,
+  keys?: ReadonlySet<string>,
 ): TProps {
-  return isSuppressed
-    ? suppressActivation(props, isSuppressed)
-    : activate(props)
+  return isSuppressed ? suppressActivationForKeys(props, keys) : activate(props)
 }
 
 export function clickOnEnter<TProps extends KeyActivationHandlers>(

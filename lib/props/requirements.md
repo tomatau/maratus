@@ -85,10 +85,10 @@
 
 ### activateOnEnter
 
-| ID      | Requirement                                                                                                                                                                                    | Surfaces        | Applicability |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------- |
-| PRD-024 | When not suppressed, `activateOnEnter` must wrap `onKeyDown` to call the given `onKeyDown`, then, on `Enter`, prevent its default and click the element, unless the handler prevented default. | activateOnEnter | Current       |
-| PRD-025 | When suppressed, `activateOnEnter` must suppress the consumer's activation, as `suppressActivation` does, and make no click on `Enter`.                                                        | activateOnEnter | Current       |
+| ID      | Requirement                                                                                                                                                                                                                                                                                                                                                 | Surfaces        | Applicability |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------- |
+| PRD-024 | When not suppressed, `activateOnEnter` must wrap `onKeyDown` to call the given `onKeyDown`, then, on `Enter`, prevent its default and click the element, unless the handler prevented default.                                                                                                                                                              | activateOnEnter | Current       |
+| PRD-025 | When suppressed, `activateOnEnter` suppresses consumer pointer activation handlers as `suppressActivation` does. It prevents default and skips consumer key handlers for Enter on keydown and keyup, and dispatches no click. Other keys, including Space, reach the consumer handlers with their browser defaults intact unless the consumer cancels them. | activateOnEnter | Current       |
 
 ### activateOnSpace
 
