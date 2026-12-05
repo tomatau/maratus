@@ -8,11 +8,18 @@
 
 ## Docs
 
-- Architecture decisions: [`docs/ARCHITECTURE.md`](/Users/tomatao/Code/tomatao/maratus/docs/ARCHITECTURE.md)
-- Runtime/store decisions: [`docs/RUNTIME.md`](/Users/tomatao/Code/tomatao/maratus/docs/RUNTIME.md)
-- Component conventions: [`docs/COMPONENTS.md`](/Users/tomatao/Code/tomatao/maratus/docs/COMPONENTS.md)
-- Package decision logs: [`docs/DECISIONS.md`](/Users/tomatao/Code/tomatao/maratus/docs/DECISIONS.md)
-- Local development: [`docs/DEVELOPMENT.md`](/Users/tomatao/Code/tomatao/maratus/docs/DEVELOPMENT.md)
+Read the docs that cover the area you change before changing it.
+
+- Operational principles: [`docs/PRINCIPLES.md`](docs/PRINCIPLES.md)
+- Architecture decisions: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- Runtime/store decisions: [`docs/RUNTIME.md`](docs/RUNTIME.md)
+- Package layout: [`docs/PACKAGES.md`](docs/PACKAGES.md)
+- Component conventions: [`docs/COMPONENTS.md`](docs/COMPONENTS.md)
+- Testing conventions: [`docs/TESTING.md`](docs/TESTING.md)
+- Package decision logs: [`docs/DECISIONS.md`](docs/DECISIONS.md)
+- Releases and changesets: [`docs/RELEASES.md`](docs/RELEASES.md)
+- Distribution and installation: [`docs/PRODUCTIONISATION.md`](docs/PRODUCTIONISATION.md)
+- Local development: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)
 
 ## Accessibility Baseline
 
@@ -57,6 +64,7 @@ For each component:
 - When a requirement applies in a specific mode, variant, or state, include that condition explicitly in the requirement.
 - Keep spec-derived requirements in a normative matrix.
 - Capture UX, DX, and library-policy decisions in a separate product requirements section.
+- Give the product table the columns `ID`, `Requirement`, `Surfaces` when its rows differ by surface, and `Applicability`. Product rows are library policy, so they have no `Level` or `Source`.
 
 ## Enforcement Strategy
 

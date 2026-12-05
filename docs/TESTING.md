@@ -27,6 +27,13 @@
 - Cover representative common props: `className`, `id`, `lang`, `style`, `title`, `dir`, `tabIndex`, `data-*`, event handlers, and `ref`.
 - Sample event handlers across interaction families instead of exhaustively testing every React DOM event.
 
+## Hook Tests
+
+- Unit-test each hook in `src/useX.test.tsx`, under `describe(useX)`, with Bun.
+- Render with `renderToString` from `react-dom/server`, because a hook's returned props need no browser.
+- Keep hook and component parity tests there.
+- Keep behaviour that needs a real browser, such as focus, keyboard, and events, in Cypress.
+
 ## CI Split
 
 - `test-unit` runs Moon `:test-unit` tasks.

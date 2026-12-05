@@ -21,6 +21,7 @@ A component package is complete when it satisfies these checks:
 
 - Components select the root, split component-only props, call the hook, and render named prop bags.
 - Hooks own prop composition, semantics, state attributes, default class names, and event composition.
+- Hooks give each root mode its own builder, such as `getNativeButton` and `getCustomButton`. The hook derives shared state once and passes it to the builder in one named object, such as Button's `state`.
 - Hooks that compose element props return named prop bags such as `buttonProps`, `linkProps`, or `fieldRootProps`.
 - Shared behaviour belongs in hooks, not components.
 
