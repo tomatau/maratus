@@ -4,23 +4,56 @@ Product decisions, including API shape, newest first: the choice made, why,
 and the alternatives ruled out. Implementation details, bug fixes, and
 anything a requirement or doc already states stay out; link to them instead.
 
-## React roots name their mode (2026-12-04)
+## A loading button suppresses activation (2026-12-05)
 
-- **Decision:** `useButton` takes the same `as` as `Button`, infers intrinsic
-  roots, and requires `mode` for React component roots (PRD-009).
-- **Why:** an adapter rendering a native button was treated as custom, losing
-  `type` and `disabled`.
-- **Ruled out:** inferring custom mode for every root but `button`.
+- **Decision:** loading cancels clicks and activation keys on operable roots,
+  skips pointer-down handlers without cancelling them, and `disabledBehavior`
+  decides the tab stop ([awaiting rows](../requirements.md#prospective)).
+- **Why:** a loading button must not act, but cancelling pointer-down would
+  also take away the browser's focus default.
+- **Ruled out:** only dropping the consumer's handlers, which leaves a React
+  root's fallbacks and a custom root's click default in place.
 
-## A custom root takes global attributes only (2026-11-29)
+## The focus ring follows the focused root (2026-12-05)
 
-- **Decision:** with `mode: 'custom'`, `useButton` takes global attributes
-  only, rejecting native button-only ones such as `type` and `form`
-  (REQ-028).
-- **Why:** a custom root can be any element, and button-only attributes mean
-  nothing on one, so its props spread on any element.
-- **Ruled out:** native button attributes on every root, which needed a
-  workaround to spread on a non-button element.
+- **Decision:** focus styles need focus as well as the shared hook, with a
+  style token and a solid fallback (PRD-004,
+  [awaiting rows](../requirements.md#prospective),
+  [State Tokens](../../../docs/COMPONENTS.md#state-tokens)).
+- **Why:** the hook is set on every root at once, and a custom root under it
+  may get no ring from the browser.
+- **Ruled out:** styling every root with the hook, and no fallback.
+
+## Only intrinsic custom roots filter native Button props (2026-12-05)
+
+- **Decision:** a custom intrinsic root rejects and drops a fixed set of
+  native Button props, such as `type` and `form`, and a React root keeps the
+  props it declares ([awaiting rows](../requirements.md#prospective)).
+- **Why:** intrinsic custom roots use a fixed prop contract, while React
+  adapters can declare props with the same names.
+- **Ruled out:** native Button props on every root, and filtering by mode,
+  which strips an adapter's own props.
+
+## useButton takes the root (2026-12-05)
+
+- **Decision:** `useButton` takes the same `as` as `Button`, defaulting to
+  `button`, and accepts `mode` only for React component roots (PRD-007,
+  PRD-009, [awaiting rows](../requirements.md#prospective)).
+- **Why:** an intrinsic root and a React adapter can share a mode but filter
+  props differently, so the hook needs the root, not just the mode.
+- **Ruled out:** `mode` without `as` for intrinsic roots, a second way to say
+  the same thing.
+
+## React roots name their mode (2026-12-05)
+
+- **Decision:** infer the mode for intrinsic roots, and require `mode` in the
+  types for React component roots. At runtime, a React root without one is
+  native (PRD-009, [awaiting rows](../requirements.md#prospective)).
+- **Why:** an adapter can render a native button, which Button cannot see from
+  the component. The types already catch a missing mode, so JavaScript
+  callers get the common case instead of a crash.
+- **Ruled out:** inferring custom mode for every root but `button`, which lost
+  such an adapter's `type` and `disabled`, and throwing without a mode.
 
 ## A focusable disabled button leaves its form alone (2026-11-29)
 
