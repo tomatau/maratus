@@ -1,3 +1,12 @@
-export type { LinkProps } from './Link'
+export type {
+  AreaLinkRootProps,
+  CustomLinkRootProps,
+  LinkDisabledBehavior,
+  LinkMode,
+  LinkProps,
+  NativeLinkRootProps,
+  UseLinkOptions,
+  UseLinkResult,
+} from './Link.types'
 export { Link } from './Link'
-export { useLink, type UseLinkResult } from './useLink'
+export { useLink } from './useLink'
