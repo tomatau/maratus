@@ -1,131 +1,107 @@
 import type {
-  ComponentPropsWithRef,
-  KeyboardEventHandler,
-  MouseEventHandler,
-} from 'react'
+  AreaLinkRootProps,
+  IntrinsicLinkMode,
+  LinkBaseProps,
+  LinkMode,
+  LinkProps,
+  LinkState,
+  ReactLinkRoot,
+  UseLinkOptions,
+  UseLinkResult,
+} from './Link.types'
+import type { ElementType, JSX } from 'react'
 import { useIsFocusVisible } from '@maratus-lib/focus-modality'
-import clsx from 'clsx'
-import styles from './Link.module.css'
+import { getDisabledState, omitProps } from '@maratus-lib/props'
+import { getAreaLink } from './getAreaLink'
+import { getCustomLink } from './getCustomLink'
+import { getNativeLink } from './getNativeLink'
+import {
+  NATIVE_LINK_ONLY_PROPS,
+  omitPlaceholderLinkProps,
+} from './nativeLinkOnlyProps'
 
-export type LinkBaseProps = ComponentPropsWithRef<'a'> & {
-  isLoading?: boolean
-}
-
-// `native` renders the native <a>; `custom` adds the
-// semantics a non-native root needs.
-export type LinkMode = 'custom' | 'native'
-
-export type UseLinkProps = LinkBaseProps & {
+type LinkInput = {
+  as?: ElementType
   mode?: LinkMode
+} & Pick<
+  LinkBaseProps,
+  | 'children'
+  | 'dangerouslySetInnerHTML'
+  | 'disabledBehavior'
+  | 'href'
+  | 'isLoading'
+  | 'role'
+> &
+  Pick<AreaLinkRootProps, 'alt'>
+
+export function useLink<TMode extends LinkMode, TRoot extends ReactLinkRoot>(
+  options: { as: TRoot; mode: TMode } & UseLinkOptions<TMode, NoInfer<TRoot>>,
+): UseLinkResult<TMode, TRoot>
+export function useLink<TRoot extends keyof JSX.IntrinsicElements>(
+  options: { as: TRoot } & LinkProps<NoInfer<TRoot>>,
+): UseLinkResult<IntrinsicLinkMode<TRoot>>
+export function useLink(
+  options: UseLinkOptions<'native'>,
+): UseLinkResult<'native'>
+export function useLink(
+  options: UseLinkOptions<'custom'>,
+): UseLinkResult<'custom'>
+export function useLink<TMode extends LinkMode>(
+  options: UseLinkOptions<TMode>,
+): UseLinkResult<TMode>
+export function useLink(options: LinkInput): UseLinkResult<LinkMode> {
+  return useLinkProps(options)
 }
 
-type LinkRootProps = LinkBaseProps & {
-  'data-focus-visible'?: ''
-  'data-loading'?: ''
-}
-
-export type UseLinkResult = {
-  linkProps: LinkRootProps
-}
-
-export function useLink(props: UseLinkProps): UseLinkResult {
-  const {
-    className,
-    isLoading = false,
-    mode = 'native',
-    onClick,
-    onKeyDown,
-    tabIndex,
-    ...rest
-  } = props
-  const isNative = mode === 'native'
-  const isFocusVisible = useIsFocusVisible()
-
-  return {
-    linkProps: {
-      ...rest,
-      className: clsx(styles.link, className),
-      'aria-busy': isLoading ? true : undefined,
-      'aria-disabled': isLoading ? true : undefined,
-      'data-focus-visible': isFocusVisible ? '' : undefined,
-      'data-loading': isLoading ? '' : undefined,
-      ...getRootSemanticsProps({ isNative, tabIndex }),
-      onClick: getClickHandler({ isLoading, onClick }),
-      onKeyDown: getKeyboardActivationHandler({
-        isLoading,
-        isNative,
-        onKeyDown,
-      }),
-    },
-  }
-}
-
-type RootSemanticsProps = Pick<LinkRootProps, 'role' | 'tabIndex'>
-
-function getRootSemanticsProps({
-  isNative,
-  tabIndex,
-}: {
-  isNative: boolean
-  tabIndex?: number
-}): RootSemanticsProps {
-  if (isNative) {
-    return {
-      tabIndex,
-    }
+// Link calls this directly: its own overloads already check its props.
+export function useLinkProps({
+  as = 'a',
+  mode: declaredMode,
+  disabledBehavior = 'native',
+  isLoading = false,
+  ...options
+}: LinkInput): UseLinkResult<LinkMode> {
+  const mode = getLinkMode(as, declaredMode)
+  const isIntrinsicRoot = typeof as === 'string'
+  const state: LinkState = {
+    disabledState: getDisabledState({
+      disabled: undefined,
+      disabledBehavior,
+      isLoading,
+    }),
+    isFocusVisible: useIsFocusVisible(),
+    isLoading,
   }
 
-  return {
-    role: 'link',
-    tabIndex: tabIndex ?? 0,
-  }
-}
-
-function getKeyboardActivationHandler({
-  isLoading,
-  isNative,
-  onKeyDown,
-}: {
-  isLoading: boolean
-  isNative: boolean
-  onKeyDown?: KeyboardEventHandler<HTMLAnchorElement>
-}): KeyboardEventHandler<HTMLAnchorElement> | undefined {
-  return (event) => {
-    onKeyDown?.(event)
-
-    if (event.defaultPrevented) {
-      return
+  switch (mode) {
+    case 'area': {
+      // React omits an empty href on area elements.
+      const { href } = options
+      const isPlaceholder = isIntrinsicRoot && (href == null || href === '')
+      return getAreaLink(
+        isPlaceholder
+          ? omitProps(omitPlaceholderLinkProps(options), ['alt'])
+          : options,
+      )
     }
-
-    if (isLoading) {
-      event.preventDefault()
-      return
-    }
-
-    if (isNative) {
-      return
-    }
-
-    if (event.key === 'Enter') {
-      event.preventDefault()
-      event.currentTarget.click()
+    case 'custom':
+      return getCustomLink(
+        isIntrinsicRoot ? omitProps(options, NATIVE_LINK_ONLY_PROPS) : options,
+        state,
+      )
+    case 'native': {
+      const isPlaceholder = isIntrinsicRoot && options.href == null
+      return getNativeLink(
+        isPlaceholder ? omitPlaceholderLinkProps(options) : options,
+        { ...state, isPlaceholder },
+      )
     }
   }
 }
 
-function getClickHandler({
-  isLoading,
-  onClick,
-}: {
-  isLoading: boolean
-  onClick?: MouseEventHandler<HTMLAnchorElement>
-}): MouseEventHandler<HTMLAnchorElement> | undefined {
-  return (event) => {
-    if (isLoading) {
-      event.preventDefault()
-      return
-    }
-
-    onClick?.(event)
-  }
+function getLinkMode(root: ElementType, mode: LinkMode = 'native'): LinkMode {
+  if (typeof root !== 'string') return mode
+  if (root === 'a') return 'native'
+  if (root === 'area') return 'area'
+  return 'custom'
 }

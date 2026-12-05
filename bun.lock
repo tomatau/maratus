@@ -149,10 +149,15 @@
     "components/link": {
       "name": "@maratus-component/link",
       "version": "0.0.0",
+      "dependencies": {
+        "@maratus-lib/focus-modality": "workspace:*",
+        "@maratus-lib/props": "workspace:*",
+      },
       "devDependencies": {
         "@maratus/bun": "workspace:*",
         "@maratus/cypress": "workspace:*",
         "@maratus/dotfiles": "workspace:*",
+        "@testing-library/react": "^16.3.3",
         "@types/react": "^19.3.0",
         "clsx": "^2.1.1",
         "react": "^19.3.1",
@@ -426,6 +431,10 @@
     "registry/link": {
       "name": "@maratus-registry/link",
       "version": "0.4.0",
+      "dependencies": {
+        "@maratus-lib/focus-modality": "0.3.0",
+        "@maratus-lib/props": "0.3.0",
+      },
       "peerDependencies": {
         "clsx": "^2.1.1",
         "react": "^19.0.0",
