@@ -4,7 +4,7 @@ import type {
   ButtonStateOptions,
   ButtonStateProps,
 } from './Button.types'
-import type { HTMLAttributes } from 'react'
+import type { ElementType, HTMLAttributes } from 'react'
 import clsx from 'clsx'
 import styles from './Button.module.css'
 
@@ -12,7 +12,7 @@ type ButtonOptions = ButtonStateOptions &
   Pick<
     HTMLAttributes<HTMLElement>,
     'aria-busy' | 'aria-disabled' | 'className'
-  > & { mode?: ButtonMode }
+  > & { as?: ElementType; mode?: ButtonMode }
 
 // Swaps the button's state options for the attributes both roots share.
 export function getSharedButtonProps<TOptions extends ButtonOptions>(
@@ -22,6 +22,7 @@ export function getSharedButtonProps<TOptions extends ButtonOptions>(
   const {
     'aria-busy': ariaBusy,
     'aria-disabled': ariaDisabled,
+    as: _as,
     className,
     disabled: _disabled,
     disabledBehavior: _disabledBehavior,

@@ -1,24 +1,17 @@
 import type {
+  ButtonComponentRoot,
   ButtonState,
   UseButtonOptions,
   UseButtonResult,
 } from './Button.types'
 import { activateAsButton, mergeRefs, omitProps } from '@maratus-lib/props'
 import { getSharedButtonProps } from './getSharedButtonProps'
-
-// Button passes its props through, so these can still arrive at runtime.
-const NATIVE_BUTTON_ONLY_PROPS = [
-  'form',
-  'formAction',
-  'formEncType',
-  'formMethod',
-  'formNoValidate',
-  'formTarget',
-  'type',
-] as const
+import { NATIVE_BUTTON_ONLY_PROPS } from './nativeButtonOnlyProps'
 
 export function getCustomButton(
-  options: UseButtonOptions<'custom'>,
+  options:
+    | UseButtonOptions<'custom'>
+    | UseButtonOptions<'custom', ButtonComponentRoot>,
   state: ButtonState,
 ): UseButtonResult<'custom'> {
   const { disabledState } = state

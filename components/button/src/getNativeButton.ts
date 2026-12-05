@@ -1,4 +1,5 @@
 import type {
+  ButtonComponentRoot,
   ButtonState,
   UseButtonOptions,
   UseButtonResult,
@@ -8,7 +9,9 @@ import { suppressActivation } from '@maratus-lib/props'
 import { getSharedButtonProps } from './getSharedButtonProps'
 
 export function getNativeButton(
-  options: UseButtonOptions<'native'>,
+  options:
+    | UseButtonOptions<'native'>
+    | UseButtonOptions<'native', ButtonComponentRoot>,
   state: ButtonState,
 ): UseButtonResult<'native'> {
   const { disabledState } = state

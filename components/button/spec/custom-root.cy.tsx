@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react'
-import { Button } from '../src'
+import { Button, useButton } from '../src'
 
 describe('Button custom mode', () => {
   it('GPRD-001 GPRD-002 REQ-023 REQ-024 REQ-027 non-native intrinsic roots expose button semantics when rendered with as', () => {
@@ -21,7 +21,14 @@ describe('Button custom mode', () => {
       )
     }
 
-    cy.mount(<Button as={AnchorRoot}>Settings</Button>)
+    cy.mount(
+      <Button
+        as={AnchorRoot}
+        mode="custom"
+      >
+        Settings
+      </Button>,
+    )
 
     cy.getRootElement()
       .should('have.prop', 'tagName', 'A')
@@ -29,6 +36,45 @@ describe('Button custom mode', () => {
       .and('have.attr', 'role', 'button')
       .and('have.attr', 'tabindex', '0')
       .and('not.have.attr', 'disabled')
+  })
+
+  it('PRD-009 resolves hook roots and omits root selection options from the prop bag', () => {
+    function NativeRoot(props: ComponentPropsWithoutRef<'button'>) {
+      return <button {...props} />
+    }
+
+    function HookRoots() {
+      const { buttonProps: native } = useButton({
+        as: NativeRoot,
+        mode: 'native',
+        type: 'submit',
+        disabled: true,
+        children: 'Save',
+      })
+      const { buttonProps: custom } = useButton({
+        as: 'div',
+        children: 'Settings',
+      })
+
+      return (
+        <>
+          <NativeRoot {...native} />
+          <div {...custom} />
+          <output>
+            {['as', 'mode']
+              .filter((key) => key in native || key in custom)
+              .join(',')}
+          </output>
+        </>
+      )
+    }
+
+    cy.mount(<HookRoots />)
+    cy.contains('button', 'Save')
+      .should('be.disabled')
+      .and('have.attr', 'type', 'submit')
+    cy.contains('div', 'Settings').should('have.attr', 'role', 'button')
+    cy.get('output').should('have.text', '')
   })
 
   it('REQ-025 non-native roots activate through keyboard interaction', () => {
@@ -146,16 +192,20 @@ describe('Button custom mode', () => {
   }
 
   it('REQ-028 non-native roots do not expose native button-only attributes', () => {
+    const nativeProps: object = {
+      form: 'settings-form',
+      formAction: '/save',
+      formEncType: 'multipart/form-data',
+      formMethod: 'post',
+      formNoValidate: true,
+      formTarget: '_blank',
+      type: 'submit',
+    }
+
     cy.mount(
       <Button
         as="div"
-        form="settings-form"
-        formAction="/save"
-        formEncType="multipart/form-data"
-        formMethod="post"
-        formNoValidate
-        formTarget="_blank"
-        type="submit"
+        {...nativeProps}
       >
         Submit
       </Button>,

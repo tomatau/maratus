@@ -4,6 +4,14 @@ Product decisions, including API shape, newest first: the choice made, why,
 and the alternatives ruled out. Implementation details, bug fixes, and
 anything a requirement or doc already states stay out; link to them instead.
 
+## React roots name their mode (2026-12-04)
+
+- **Decision:** `useButton` takes the same `as` as `Button`, infers intrinsic
+  roots, and requires `mode` for React component roots (PRD-009).
+- **Why:** an adapter rendering a native button was treated as custom, losing
+  `type` and `disabled`.
+- **Ruled out:** inferring custom mode for every root but `button`.
+
 ## A custom root takes global attributes only (2026-11-29)
 
 - **Decision:** with `mode: 'custom'`, `useButton` takes global attributes

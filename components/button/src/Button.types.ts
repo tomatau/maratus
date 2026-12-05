@@ -3,6 +3,7 @@ import type {
   ComponentPropsWithRef,
   ElementType,
   HTMLAttributes,
+  JSX,
   Ref,
   RefCallback,
 } from 'react'
@@ -40,6 +41,15 @@ type CustomElementProps = Omit<
 
 export type ButtonBaseProps = NativeElementProps & ButtonStateOptions
 
+type CustomButtonOptions = CustomElementProps &
+  ButtonStateOptions &
+  Partial<Record<(typeof NATIVE_BUTTON_ONLY_PROPS)[number], never>>
+
+type ButtonModeOptions = {
+  native: ButtonBaseProps
+  custom: CustomButtonOptions
+}
+
 type ButtonStateHooks = {
   'data-focus-visible'?: ''
   'data-loading'?: ''
@@ -61,7 +71,7 @@ export type CustomButtonRootProps = Omit<
 
 type ButtonModes = {
   custom: {
-    options: CustomElementProps & ButtonStateOptions & { mode: 'custom' }
+    options: CustomButtonOptions & { mode: 'custom' }
     result: { buttonProps: CustomButtonRootProps }
   }
   native: {
@@ -74,15 +84,53 @@ type ButtonModes = {
 // semantics a non-native root needs.
 export type ButtonMode = keyof ButtonModes
 
-export type UseButtonOptions<TMode extends ButtonMode = 'native'> =
-  ButtonModes[TMode]['options'] & { mode?: TMode }
+type IntrinsicRoot = keyof JSX.IntrinsicElements
+export type ButtonComponentRoot = Exclude<ElementType, IntrinsicRoot>
 
-export type UseButtonResult<TMode extends ButtonMode = 'native'> =
-  ButtonModes[TMode]['result']
-
-export type ButtonProps = ButtonBaseProps & {
-  as?: ElementType
+type IntrinsicOptions = {
+  native: ButtonBaseProps & { as?: 'button'; mode?: never }
+  custom: CustomButtonOptions & {
+    as: Exclude<IntrinsicRoot, 'button'>
+    mode?: never
+  }
 }
+
+type AdapterProps<TRoot extends ButtonComponentRoot> = Omit<
+  ComponentPropsWithRef<TRoot>,
+  'as' | 'mode' | keyof ButtonStateOptions
+>
+
+type ReactRootProps<
+  TRoot extends ButtonComponentRoot,
+  TMode extends ButtonMode,
+> = TRoot extends ButtonComponentRoot
+  ? AdapterProps<TRoot> & { as: TRoot } & {
+        [Mode in TMode]: ButtonModeOptions[Mode] & { mode: Mode }
+      }[TMode]
+  : never
+
+export type UseButtonOptions<
+  TMode extends ButtonMode = 'native',
+  TRoot extends ButtonComponentRoot = never,
+> = [TRoot] extends [never]
+  ? IntrinsicOptions[TMode] | (ButtonModes[TMode]['options'] & { as?: never })
+  : ReactRootProps<TRoot, TMode>
+
+export type UseButtonResult<
+  TMode extends ButtonMode = 'native',
+  TRoot extends ButtonComponentRoot = never,
+> = [TRoot] extends [never]
+  ? ButtonModes[TMode]['result']
+  : {
+      buttonProps: ButtonModes[TMode]['result']['buttonProps'] &
+        Omit<AdapterProps<TRoot>, keyof ButtonModeOptions[TMode]>
+    }
+
+export type ButtonProps<TRoot extends ButtonComponentRoot = never> = [
+  TRoot,
+] extends [never]
+  ? IntrinsicOptions[ButtonMode]
+  : ReactRootProps<TRoot, ButtonMode>
 
 // The disabled option and loading, resolved against disabledBehavior.
 export type ButtonDisabledState = DisabledState
@@ -98,3 +146,4 @@ export type ButtonStateProps = Pick<
   'aria-busy' | 'aria-disabled' | 'aria-pressed' | 'className'
 > &
   ButtonStateHooks
+import type { NATIVE_BUTTON_ONLY_PROPS } from './nativeButtonOnlyProps'
