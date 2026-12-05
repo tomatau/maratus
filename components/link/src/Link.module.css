@@ -3,27 +3,69 @@
   --ara-link-fg--hover: var(--ara-color-nav-fg--hover);
   --ara-link-fg--focus: var(--ara-color-nav-fg--focus);
   --ara-link-fg--loading: var(--ara-color-nav-fg--loading);
-  --ara-link-focus: var(--ara-color-nav-focus, currentColor);
+  --ara-link-decoration-detail: var(--ara-color-nav-detail);
+  --ara-link-decoration-detail--hover: var(--ara-color-nav-detail--hover);
+  --ara-link-decoration-detail--focus: var(--ara-color-nav-detail--focus);
+  --ara-link-decoration-detail--loading: var(--ara-color-nav-detail--loading);
+  --ara-link-decoration-line: var(--ara-decoration-nav-line);
+  --ara-link-decoration-line--hover: var(--ara-decoration-nav-line--hover);
+  --ara-link-decoration-line--focus: var(--ara-decoration-nav-line--focus);
+  --ara-link-decoration-line--loading: var(--ara-decoration-nav-line--loading);
+  --ara-link-decoration-style: var(--ara-decoration-nav-style);
+  --ara-link-decoration-style--hover: var(--ara-decoration-nav-style--hover);
+  --ara-link-decoration-style--focus: var(--ara-decoration-nav-style--focus);
+  --ara-link-decoration-style--loading: var(
+    --ara-decoration-nav-style--loading
+  );
+  --ara-link-decoration-thickness: var(--ara-decoration-nav-thickness);
+  --ara-link-decoration-thickness--hover: var(
+    --ara-decoration-nav-thickness--hover
+  );
+  --ara-link-decoration-thickness--focus: var(
+    --ara-decoration-nav-thickness--focus
+  );
+  --ara-link-decoration-thickness--loading: var(
+    --ara-decoration-nav-thickness--loading
+  );
+  --ara-link-focus: var(--ara-color-nav-focus);
   --ara-link-focus-offset: var(--ara-spacing-x1);
+  --ara-link-focus-style: var(--ara-border-nav-focus-style);
   --ara-link-focus-width: var(--ara-border-width-x1);
 }
 
 .link {
   color: var(--ara-link-fg);
+  text-decoration-color: var(--ara-link-decoration-detail);
+  text-decoration-line: var(--ara-link-decoration-line, revert);
+  text-decoration-style: var(--ara-link-decoration-style);
+  text-decoration-thickness: var(--ara-link-decoration-thickness);
 }
 
 .link:hover {
   color: var(--ara-link-fg--hover);
+  text-decoration-color: var(--ara-link-decoration-detail--hover);
+  text-decoration-line: var(--ara-link-decoration-line--hover, revert);
+  text-decoration-style: var(--ara-link-decoration-style--hover);
+  text-decoration-thickness: var(--ara-link-decoration-thickness--hover);
 }
 
 .link:focus-visible,
-.link[data-focus-visible] {
+.link[data-focus-visible]:where(:focus) {
   color: var(--ara-link-fg--focus);
+  text-decoration-color: var(--ara-link-decoration-detail--focus);
+  text-decoration-line: var(--ara-link-decoration-line--focus, revert);
+  text-decoration-style: var(--ara-link-decoration-style--focus);
+  text-decoration-thickness: var(--ara-link-decoration-thickness--focus);
   outline-color: var(--ara-link-focus);
   outline-offset: var(--ara-link-focus-offset);
+  outline-style: var(--ara-link-focus-style, solid);
   outline-width: var(--ara-link-focus-width);
 }
 
 .link[data-loading] {
   color: var(--ara-link-fg--loading);
+  text-decoration-color: var(--ara-link-decoration-detail--loading);
+  text-decoration-line: var(--ara-link-decoration-line--loading, revert);
+  text-decoration-style: var(--ara-link-decoration-style--loading);
+  text-decoration-thickness: var(--ara-link-decoration-thickness--loading);
 }

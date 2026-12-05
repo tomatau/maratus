@@ -18,8 +18,13 @@ export function suppressActivation<TProps extends ActivationHandlers>(
   props: TProps,
   isSuppressed: boolean,
 ): TProps {
-  if (!isSuppressed) return props
+  return isSuppressed ? suppressActivationForKeys(props) : props
+}
 
+export function suppressActivationForKeys<TProps extends ActivationHandlers>(
+  props: TProps,
+  keys?: ReadonlySet<string>,
+): TProps {
   const {
     onClick: _onClick,
     onKeyDown,
@@ -32,20 +37,23 @@ export function suppressActivation<TProps extends ActivationHandlers>(
 
   return {
     ...otherProps,
-    ...(onKeyDown ? { onKeyDown: skipActivationKeys(onKeyDown) } : {}),
-    ...(onKeyUp ? { onKeyUp: skipActivationKeys(onKeyUp) } : {}),
+    ...(onKeyDown || keys
+      ? { onKeyDown: skipActivationKeys(onKeyDown, keys) }
+      : {}),
+    ...(onKeyUp || keys ? { onKeyUp: skipActivationKeys(onKeyUp, keys) } : {}),
   } as TProps
 }
 
 function skipActivationKeys<TEvent extends KeyboardEvent<never>>(
-  handler: (event: TEvent) => void,
+  handler: ((event: TEvent) => void) | undefined,
+  keys: ReadonlySet<string> = ACTIVATION_KEYS,
 ): (event: TEvent) => void {
   return (event) => {
-    if (ACTIVATION_KEYS.has(event.key)) {
+    if (keys.has(event.key)) {
       event.preventDefault()
       return
     }
 
-    handler(event)
+    handler?.(event)
   }
 }
