@@ -39,6 +39,31 @@ describe('Button custom mode', () => {
       .and('not.have.attr', 'disabled')
   })
 
+  it('REQ-024 PRD-025 PRD-026 keeps the default tab stop and allows managed focus', () => {
+    cy.mount(
+      <>
+        <button type="button">Before</button>
+        <Button as="span">Default</Button>
+        <Button
+          as="span"
+          tabIndex={-1}
+        >
+          Managed
+        </Button>
+        <button type="button">After</button>
+      </>,
+    )
+
+    cy.contains('button', 'Before').focus()
+    cy.realPress('Tab')
+    cy.contains('span', 'Default').should('be.focused')
+    cy.contains('span', 'Default').should('have.attr', 'tabindex', '0')
+    cy.realPress('Tab')
+    cy.contains('button', 'After').should('be.focused')
+    cy.contains('span', 'Managed').should('have.attr', 'tabindex', '-1')
+    cy.contains('span', 'Managed').focus().should('be.focused')
+  })
+
   it('REQ-023 exposes a button name from content, aria-label, or aria-labelledby', () => {
     cy.mount(
       <main>

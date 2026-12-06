@@ -157,9 +157,16 @@ describe('Button React roots', () => {
       )
 
       cy.get(Tag).realClick().realTouch()
-      cy.get(Tag).focus().realPress('Enter').realPress('Space')
+      cy.wrap(cancelled).should('deep.equal', [true, true])
 
-      cy.wrap(cancelled).should('not.be.empty').and('not.include', false)
+      // Capture on the root also sees a click that never bubbles.
+      const keyClick = cy.stub().as('keyClick')
+      cy.get(Tag)
+        .then(($root) => $root[0]?.addEventListener('click', keyClick, true))
+        .focus()
+        .realPress('Enter')
+        .realPress('Space')
+      cy.get('@keyClick').should('not.have.been.called')
       for (const name of [
         'click',
         'keyDown',
