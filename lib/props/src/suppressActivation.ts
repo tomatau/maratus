@@ -13,6 +13,42 @@ export type SuppressionOptions = {
   guardKeys?: boolean
 }
 
+// Both results distribute over TProps, so each union member keeps its own props.
+type Guarded<TProps> = TProps extends unknown
+  ? Omit<TProps, keyof ActivationHandlers> & KeyHandlers<TProps>
+  : never
+
+// Pointer handlers may be gone, and either key handler may be a guard or absent.
+export type MaybeSuppressed<TProps> = TProps extends unknown
+  ? Omit<TProps, keyof ActivationHandlers> &
+      Partial<
+        Pick<TProps, Extract<keyof TProps, PointerHandlerName>> &
+          KeyHandlers<TProps>
+      >
+  : never
+
+// TFallback, narrowed to the supplied handler's event when that says more.
+export type HandlerEvent<TProps, TName, TFallback> =
+  HandlerIn<TProps, TName> extends never
+    ? TFallback
+    : HandlerIn<TProps, TName> extends (event: infer TEvent) => void
+      ? unknown extends TEvent
+        ? TFallback
+        : TEvent & TFallback
+      : TFallback
+
+type HandlerIn<TProps, TName> = NonNullable<TProps[TName & keyof TProps]>
+
+type KeyHandlers<TProps> = {
+  [Name in KeyHandlerName]: (
+    event: HandlerEvent<TProps, Name, KeyboardEvent<Element>>,
+  ) => void
+}
+
+type KeyHandlerName = 'onKeyDown' | 'onKeyUp'
+
+type PointerHandlerName = Exclude<keyof ActivationHandlers, KeyHandlerName>
+
 const ACTIVATION_KEYS = new Set(['Enter', ' '])
 
 // Lets a component suppress consumer activation, for example while it is
@@ -21,15 +57,19 @@ const ACTIVATION_KEYS = new Set(['Enter', ' '])
 // handlers even without consumer ones, so a React root's own never run.
 export function suppressActivation<TProps extends ActivationHandlers>(
   props: TProps,
+  isSuppressed: false,
+  options?: SuppressionOptions,
+): TProps
+export function suppressActivation<TProps extends ActivationHandlers>(
+  props: TProps,
   isSuppressed: true,
   options: { guardKeys: true },
-): Omit<TProps, keyof ActivationHandlers> &
-  Required<Pick<ActivationHandlers, 'onKeyDown' | 'onKeyUp'>>
+): Guarded<TProps>
 export function suppressActivation<TProps extends ActivationHandlers>(
   props: TProps,
   isSuppressed: boolean,
   options?: SuppressionOptions,
-): TProps
+): MaybeSuppressed<TProps>
 export function suppressActivation<TProps extends ActivationHandlers>(
   props: TProps,
   isSuppressed: boolean,

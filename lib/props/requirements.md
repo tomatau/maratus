@@ -151,15 +151,59 @@ function omitPropWithWarning<TProps extends object, TKey extends string>(
 
 function suppressActivation<TProps extends ActivationHandlers>(
   props: TProps,
+  isSuppressed: false,
+  options?: { guardKeys?: boolean },
+): TProps
+function suppressActivation<TProps extends ActivationHandlers>(
+  props: TProps,
   isSuppressed: true,
   options: { guardKeys: true },
-): Omit<TProps, keyof ActivationHandlers> &
-  Required<Pick<ActivationHandlers, 'onKeyDown' | 'onKeyUp'>>
+): Guarded<TProps>
 function suppressActivation<TProps extends ActivationHandlers>(
   props: TProps,
   isSuppressed: boolean,
   options?: { guardKeys?: boolean },
-): TProps
+): MaybeSuppressed<TProps>
+
+// Both results distribute over TProps, so each union member keeps its own props.
+type Guarded<TProps> = TProps extends unknown
+  ? Omit<TProps, keyof ActivationHandlers> & KeyHandlers<TProps>
+  : never
+
+// A wrapped handler takes a React keyboard event, narrowed to the supplied
+// handler's event type. A guard added without a handler takes any such event.
+type KeyHandlers<TProps> = {
+  [Name in 'onKeyDown' | 'onKeyUp']: (
+    event: HandlerEvent<TProps, Name, React.KeyboardEvent<Element>>,
+  ) => void
+}
+
+// TFallback, narrowed to the supplied handler's event when that says more.
+type HandlerEvent<TProps, TName, TFallback> =
+  HandlerIn<TProps, TName> extends never
+    ? TFallback
+    : HandlerIn<TProps, TName> extends (event: infer TEvent) => void
+      ? unknown extends TEvent
+        ? TFallback
+        : TEvent & TFallback
+      : TFallback
+
+type HandlerIn<TProps, TName> = NonNullable<TProps[TName & keyof TProps]>
+
+// Pointer handlers may be gone, and either key handler may be a guard or absent.
+type MaybeSuppressed<TProps> = TProps extends unknown
+  ? Omit<TProps, keyof ActivationHandlers> &
+      Partial<
+        Pick<
+          TProps,
+          Extract<
+            keyof TProps,
+            'onClick' | 'onMouseDown' | 'onPointerDown' | 'onTouchStart'
+          >
+        > &
+          KeyHandlers<TProps>
+      >
+  : never
 ```
 
 - `mergeRefs` caches callbacks in `WeakMap`s keyed by ref, so a cached callback lasts no longer than its refs.
