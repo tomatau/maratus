@@ -76,6 +76,19 @@ describe('Button native mode', () => {
       cy.get('button').should('have.attr', 'aria-pressed', 'true')
     })
 
+    it('REQ-005 button keeps aria-pressed false for unpressed toggle buttons', () => {
+      cy.mount(
+        <Button
+          kind="toggle"
+          pressed={false}
+        >
+          Unselected
+        </Button>,
+      )
+
+      cy.get('button').should('have.attr', 'aria-pressed', 'false')
+    })
+
     it('REQ-005 button supports mixed pressed state for toggle buttons', () => {
       cy.mount(
         <Button
