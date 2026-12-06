@@ -21,6 +21,7 @@ export function suppressActivation<TProps extends ActivationHandlers>(
   return isSuppressed ? suppressActivationForKeys(props) : props
 }
 
+// Supplied keys are cancelled even without a consumer handler; omitted keys need one.
 export function suppressActivationForKeys<TProps extends ActivationHandlers>(
   props: TProps,
   keys?: ReadonlySet<string>,

@@ -62,11 +62,11 @@
 
 ### suppressActivation
 
-| ID      | Requirement                                                                                                                                                | Surfaces           | Applicability |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------- |
-| PRD-009 | When suppressed, `suppressActivation` must drop the pointer activation handlers: `onClick`, `onMouseDown`, `onPointerDown`, and `onTouchStart`.            | suppressActivation | Current       |
-| PRD-010 | When suppressed, `suppressActivation` must keep `onKeyDown` and `onKeyUp` but skip Enter and Space, preventing their default, and pass every other key on. | suppressActivation | Current       |
-| PRD-011 | When not suppressed, `suppressActivation` must return the same props object.                                                                               | suppressActivation | Current       |
+| ID      | Requirement                                                                                                                                                                                                                                           | Surfaces           | Applicability |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------- |
+| PRD-009 | When suppressed, `suppressActivation` must drop the pointer activation handlers: `onClick`, `onMouseDown`, `onPointerDown`, and `onTouchStart`.                                                                                                       | suppressActivation | Current       |
+| PRD-010 | When suppressed, `suppressActivation` must keep `onKeyDown` and `onKeyUp` but skip Enter and Space, preventing their default, and pass every other key on. When suppressed with neither `onKeyDown` nor `onKeyUp` given, it must add neither handler. | suppressActivation | Current       |
+| PRD-011 | When not suppressed, `suppressActivation` must return the same props object.                                                                                                                                                                          | suppressActivation | Current       |
 
 ### preventActivationBehavior
 

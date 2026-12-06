@@ -28,6 +28,13 @@ describe(suppressActivation, () => {
     })
   }
 
+  test('PRD-010 adds no key handlers when suppressed without consumer ones', () => {
+    const props: object = suppressActivation({}, true)
+
+    expect(props).not.toHaveProperty('onKeyDown')
+    expect(props).not.toHaveProperty('onKeyUp')
+  })
+
   test('PRD-010 passes other keys to key handlers when suppressed', () => {
     const onKeyDown = mock()
     const props = suppressActivation({ onKeyDown }, true)
