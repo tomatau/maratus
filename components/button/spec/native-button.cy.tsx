@@ -13,14 +13,26 @@ describe('Button native mode', () => {
   })
 
   describe('native states and semantics', () => {
-    it('REQ-003 button uses native disabled behaviour by default', () => {
-      cy.mount(<Button disabled>Disabled</Button>)
+    for (const { scenario, props } of [
+      { scenario: 'omitted', props: {} },
+      { scenario: 'supplied as false', props: { 'aria-disabled': false } },
+    ]) {
+      it(`REQ-003 REQ-004 PRD-016 button uses native disabled behaviour by default, with aria-disabled ${scenario}`, () => {
+        cy.mount(
+          <Button
+            {...props}
+            disabled
+          >
+            Disabled
+          </Button>,
+        )
 
-      cy.get('button')
-        .should('have.attr', 'disabled', 'disabled')
-        .and('have.attr', 'aria-disabled', 'true')
-        .and('be.disabled')
-    })
+        cy.get('button')
+          .should('have.attr', 'disabled', 'disabled')
+          .and('be.disabled')
+          .and('not.have.attr', 'aria-disabled')
+      })
+    }
 
     it('REQ-005 REQ-008 button sets pressed accessibility state for toggle buttons', () => {
       cy.mount(

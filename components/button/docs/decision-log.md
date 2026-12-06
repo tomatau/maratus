@@ -4,6 +4,15 @@ Product decisions, including API shape, newest first: the choice made, why,
 and the alternatives ruled out. Implementation details, bug fixes, and
 anything a requirement or doc already states stay out; link to them instead.
 
+## Custom roots are non-interactive (2026-12-06)
+
+- **Decision:** consumers keep custom roots non-interactive, as on Link (see
+  [Consumer Responsibilities](../requirements.md#consumer-responsibilities)),
+  so a disabled, idle root cancels no click.
+- **Why:** such a root has no browser action of its own to leave enabled.
+- **Ruled out:** supporting interactive adapters by cancelling their native
+  activation while disabled.
+
 ## A loading button suppresses activation (2026-12-05)
 
 - **Decision:** loading cancels clicks and activation keys on operable roots,

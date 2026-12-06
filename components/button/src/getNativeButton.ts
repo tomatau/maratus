@@ -30,9 +30,10 @@ export function getNativeButton(
       ...(isReactRoot && disabledState === 'focusableDisabled'
         ? { tabIndex: sharedProps.tabIndex ?? 0 }
         : {}),
-      ...(isNativeDisabled ? { disabled: true } : {}),
-      // HTML disabled already conveys the state, so loading adds no ARIA copy.
-      ...(isNativeDisabled && isLoading ? { 'aria-disabled': undefined } : {}),
+      // HTML disabled already conveys the state, so it takes no ARIA copy.
+      ...(isNativeDisabled
+        ? { disabled: true, 'aria-disabled': undefined }
+        : {}),
     },
   }
 }

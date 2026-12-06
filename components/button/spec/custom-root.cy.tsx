@@ -13,10 +13,10 @@ describe('Button custom mode', () => {
   })
 
   it('GPRD-002 REQ-023 REQ-024 REQ-027 custom component roots are supported through as', () => {
-    function AnchorRoot(props: ComponentPropsWithoutRef<'a'>) {
+    function SpanRoot(props: ComponentPropsWithoutRef<'span'>) {
       return (
-        <a
-          href="/settings"
+        <span
+          data-adapter="span"
           {...props}
         />
       )
@@ -24,7 +24,7 @@ describe('Button custom mode', () => {
 
     cy.mount(
       <Button
-        as={AnchorRoot}
+        as={SpanRoot}
         mode="custom"
       >
         Settings
@@ -32,8 +32,8 @@ describe('Button custom mode', () => {
     )
 
     cy.getRootElement()
-      .should('have.prop', 'tagName', 'A')
-      .and('have.attr', 'href', '/settings')
+      .should('have.prop', 'tagName', 'SPAN')
+      .and('have.attr', 'data-adapter', 'span')
       .and('have.attr', 'role', 'button')
       .and('have.attr', 'tabindex', '0')
       .and('not.have.attr', 'disabled')

@@ -241,7 +241,7 @@ describe('Button native mode', () => {
       })
     }
 
-    it('REQ-014 submit buttons support HTML form submission attributes', () => {
+    it('PRD-024 submit buttons support HTML form submission attributes', () => {
       cy.mount(
         <Button
           form="settings-form"

@@ -4,7 +4,7 @@ import { Button } from '.'
 // PRD-012 GPRD-001 GPRD-002 intrinsic roots select their mode and React roots declare it.
 export function RootModes() {
   function Root({ to }: { to: string }) {
-    return <a href={to}>Settings</a>
+    return <span data-to={to}>Settings</span>
   }
 
   // @ts-expect-error Intrinsic roots infer their mode.
