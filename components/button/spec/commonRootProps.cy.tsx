@@ -1,78 +1,31 @@
 import type { ButtonProps } from '../src'
 import { Button } from '../src'
 
-const ROOT_CASES = [
-  { props: {}, root: 'native button' },
-  { props: { as: 'div' }, root: 'custom root' },
-] satisfies { props: Partial<ButtonProps>; root: string }[]
+// Differs from the custom root's fallback of 0, so a dropped tabIndex shows.
+const CUSTOM_ROOT_PROPS = { ...COMMON_ROOT_PROPS, tabIndex: -1 }
 
-const commonRootProps = {
-  className: 'common-root-class',
-  data: {
-    name: 'data-common-root-prop',
-    value: 'supported',
-  },
-  dir: 'rtl' as const,
-  eventHandlers: [
-    {
-      alias: 'commonRootFocus',
-      prop: 'onFocus',
-    },
-    {
-      alias: 'commonRootBlur',
-      prop: 'onBlur',
-    },
-    {
-      alias: 'commonRootClick',
-      prop: 'onClick',
-    },
-    {
-      alias: 'commonRootClickCapture',
-      prop: 'onClickCapture',
-    },
-    {
-      alias: 'commonRootKeyDown',
-      prop: 'onKeyDown',
-    },
-    {
-      alias: 'commonRootPointerDown',
-      prop: 'onPointerDown',
-    },
-    {
-      alias: 'commonRootMouseEnter',
-      prop: 'onMouseEnter',
-    },
-    {
-      alias: 'commonRootTouchStart',
-      prop: 'onTouchStart',
-    },
-  ],
-  id: 'common-root-id',
-  lang: 'en-GB',
-  ref: {
-    alias: 'commonRootRef',
-  },
-  style: {
-    name: '--common-root-prop',
-    value: 'supported',
-  },
-  tabIndex: 0,
-  title: 'Common root title',
-} satisfies Cypress.CommonRootProps
+const ROOT_CASES = [
+  { commonProps: COMMON_ROOT_PROPS, props: {}, root: 'native button' },
+  { commonProps: CUSTOM_ROOT_PROPS, props: { as: 'div' }, root: 'custom root' },
+] satisfies {
+  commonProps: Cypress.CommonRootProps
+  props: ButtonProps
+  root: string
+}[]
 
 describe('Button common root props', () => {
-  for (const { props, root } of ROOT_CASES) {
+  for (const { commonProps, props, root } of ROOT_CASES) {
     it(`GPRD-005 supports common root props on the ${root}`, () => {
       cy.mount(
         <Button
           {...props}
-          {...createCommonRootProps(commonRootProps)}
+          {...createCommonRootProps(commonProps)}
         >
           Press me
         </Button>,
       )
 
-      cy.getRootElement().assertSupportsProps(commonRootProps)
+      cy.getRootElement().assertSupportsProps(commonProps)
     })
   }
 })

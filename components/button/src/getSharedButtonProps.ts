@@ -1,40 +1,28 @@
-import type {
-  ButtonMode,
-  ButtonState,
-  ButtonStateOptions,
-  ButtonStateProps,
-} from './Button.types'
+import type { ButtonState, ButtonStateRootProps } from './Button.types'
 import type { HTMLAttributes } from 'react'
 import clsx from 'clsx'
 import styles from './Button.module.css'
 
-type ButtonOptions = ButtonStateOptions &
-  Pick<
-    HTMLAttributes<HTMLElement>,
-    'aria-busy' | 'aria-disabled' | 'className'
-  > & { mode?: ButtonMode }
+type ButtonOptions = Pick<
+  HTMLAttributes<HTMLElement>,
+  'aria-busy' | 'aria-disabled' | 'className'
+>
 
-// Swaps the button's state options for the attributes both roots share.
+// Adds the attributes both roots share.
 export function getSharedButtonProps<TOptions extends ButtonOptions>(
   options: TOptions,
-  { disabledState, isFocusVisible, isLoading }: ButtonState,
+  { disabledState, isFocusVisible, isLoading, pressed }: ButtonState,
 ) {
   const {
     'aria-busy': ariaBusy,
     'aria-disabled': ariaDisabled,
     className,
-    disabled: _disabled,
-    disabledBehavior: _disabledBehavior,
-    isLoading: _isLoading,
-    kind,
-    mode: _mode,
-    pressed,
     ...elementProps
   } = options
-  const stateProps: ButtonStateProps = {
+  const stateProps: ButtonStateRootProps = {
     'aria-busy': ariaBusy ?? (isLoading ? true : undefined),
     'aria-disabled': disabledState === 'enabled' ? ariaDisabled : true,
-    'aria-pressed': kind === 'toggle' ? pressed : undefined,
+    'aria-pressed': pressed,
     className: clsx(styles.button, className),
     'data-focus-visible': isFocusVisible ? '' : undefined,
     'data-loading': isLoading ? '' : undefined,
