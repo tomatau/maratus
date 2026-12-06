@@ -19,28 +19,6 @@ describe('Button native mode', () => {
       cy.get('button').should('have.attr', 'type', 'button')
     })
 
-    it('GPRD-008 REQ-004 REQ-008 PRD-001 button sets loading accessibility state', () => {
-      cy.mount(<Button isLoading>Saving</Button>)
-
-      cy.get('button')
-        .should('have.attr', 'aria-busy', 'true')
-        .and('have.attr', 'aria-disabled', 'true')
-        .and('be.disabled')
-    })
-
-    it("PRD-005 keeps the consumer's aria-busy over the loading state", () => {
-      cy.mount(
-        <Button
-          aria-busy="false"
-          isLoading
-        >
-          Saving
-        </Button>,
-      )
-
-      cy.get('button').should('have.attr', 'aria-busy', 'false')
-    })
-
     it('REQ-003 button uses native disabled behaviour by default', () => {
       cy.mount(<Button disabled>Disabled</Button>)
 

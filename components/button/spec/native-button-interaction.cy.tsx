@@ -1,13 +1,13 @@
 import { Button } from '../src'
 
+const FOCUSABLE_DISABLED = {
+  disabled: true,
+  disabledBehavior: 'focusable',
+} as const
+
 const FOCUSABLE_DISABLED_CASES = [
+  { props: FOCUSABLE_DISABLED, state: 'focusable disabled' },
   {
-    ids: { keyboard: 'REQ-020', pointer: 'REQ-019' },
-    props: { disabled: true, disabledBehavior: 'focusable' },
-    state: 'focusable disabled',
-  },
-  {
-    ids: { keyboard: 'GPRD-008', pointer: 'GPRD-008' },
     props: { disabledBehavior: 'focusable', isLoading: true },
     state: 'focusable loading',
   },
@@ -42,52 +42,50 @@ describe('Button native mode', () => {
       cy.get('@onSpace').should('have.been.calledOnce')
     })
 
-    for (const { ids, props, state } of FOCUSABLE_DISABLED_CASES) {
-      it(`${ids.pointer} a ${state} button does not activate through pointer interaction`, () => {
-        const onClick = cy.stub().as('onClick')
+    it('REQ-019 a focusable disabled button does not activate through pointer interaction', () => {
+      const onClick = cy.stub().as('onClick')
 
-        cy.mount(
-          <Button
-            {...props}
-            onClick={onClick}
-          >
-            Press me
-          </Button>,
-        )
+      cy.mount(
+        <Button
+          {...FOCUSABLE_DISABLED}
+          onClick={onClick}
+        >
+          Press me
+        </Button>,
+      )
 
-        cy.get('button').realClick()
-        cy.get('@onClick').should('not.have.been.called')
-      })
+      cy.get('button').realClick()
+      cy.get('@onClick').should('not.have.been.called')
+    })
 
-      it(`${ids.keyboard} a ${state} button does not activate through keyboard interaction`, () => {
-        const onClick = cy.stub().as('onClick')
+    it('REQ-020 a focusable disabled button does not activate through keyboard interaction', () => {
+      const onClick = cy.stub().as('onClick')
 
-        cy.mount(
-          <Button
-            {...props}
-            onClick={onClick}
-          >
-            Press me
-          </Button>,
-        )
+      cy.mount(
+        <Button
+          {...FOCUSABLE_DISABLED}
+          onClick={onClick}
+        >
+          Press me
+        </Button>,
+      )
 
-        cy.get('button').focus().realPress('Enter').realPress('Space')
-        cy.get('@onClick').should('not.have.been.called')
-      })
+      cy.get('button').focus().realPress('Enter').realPress('Space')
+      cy.get('@onClick').should('not.have.been.called')
+    })
 
-      it(`REQ-029 lets Tab leave a ${state} button`, () => {
-        cy.mount(
-          <>
-            <Button {...props}>Press me</Button>
-            <button data-testid="after">After</button>
-          </>,
-        )
+    it('REQ-029 lets Tab leave a focusable disabled button', () => {
+      cy.mount(
+        <>
+          <Button {...FOCUSABLE_DISABLED}>Press me</Button>
+          <button data-testid="after">After</button>
+        </>,
+      )
 
-        cy.contains('button', 'Press me').focus().realPress('Tab')
+      cy.contains('button', 'Press me').focus().realPress('Tab')
 
-        cy.getByTestId('after').should('have.focus')
-      })
-    }
+      cy.getByTestId('after').should('have.focus')
+    })
   })
 
   describe('form behaviour', () => {

@@ -111,4 +111,134 @@ describe('Button React roots', () => {
       })
     })
   }
+
+  for (const { mode, Tag } of [
+    { mode: 'native', Tag: 'button' },
+    { mode: 'custom', Tag: 'span' },
+  ] as const) {
+    it(`PRD-020 PRD-021 PRD-022 GPRD-008 skips a focusable loading ${mode} React root's own handlers`, () => {
+      const fallbacks = {
+        onClick: cy.stub().as('click'),
+        onKeyDown: cy.stub().as('keyDown'),
+        onKeyUp: cy.stub().as('keyUp'),
+        onMouseDown: cy.stub().as('mouseDown'),
+        onPointerDown: cy.stub().as('pointerDown'),
+        onTouchStart: cy.stub().as('touchStart'),
+      }
+      const FallbackRoot = (props: ComponentPropsWithRef<'button'>) => (
+        <Tag
+          {...fallbacks}
+          {...props}
+        />
+      )
+      const cancelled: boolean[] = []
+      const loading = {
+        children: 'Save',
+        disabledBehavior: 'focusable',
+        isLoading: true,
+      } as const
+
+      cy.mount(
+        <div onClick={(event) => cancelled.push(event.defaultPrevented)}>
+          {mode === 'native' ? (
+            <Button
+              as={FallbackRoot}
+              mode="native"
+              {...loading}
+            />
+          ) : (
+            <Button
+              as={FallbackRoot}
+              mode="custom"
+              {...loading}
+            />
+          )}
+        </div>,
+      )
+
+      cy.get(Tag).realClick().realTouch()
+      cy.get(Tag).focus().realPress('Enter').realPress('Space')
+
+      cy.wrap(cancelled).should('not.be.empty').and('not.include', false)
+      for (const name of [
+        'click',
+        'keyDown',
+        'keyUp',
+        'mouseDown',
+        'pointerDown',
+        'touchStart',
+      ]) {
+        cy.get(`@${name}`).should('not.have.been.called')
+      }
+    })
+  }
+
+  it('PRD-017 PRD-021 skips the consumer and fallback pointer-down handlers of a natively disabled loading React root', () => {
+    const consumer = {
+      onMouseDown: cy.stub().as('mouseDown'),
+      onPointerDown: cy.stub().as('pointerDown'),
+      onTouchStart: cy.stub().as('touchStart'),
+    }
+    const fallbacks = {
+      onMouseDown: cy.stub().as('fallbackMouseDown'),
+      onPointerDown: cy.stub().as('fallbackPointerDown'),
+      onTouchStart: cy.stub().as('fallbackTouchStart'),
+    }
+    // A disabled button hides some events, so a probe binds the same handlers.
+    const ProbedRoot = (props: ComponentPropsWithRef<'button'>) => {
+      const { onMouseDown, onPointerDown, onTouchStart } = {
+        ...fallbacks,
+        ...props,
+      }
+
+      return (
+        <>
+          <button
+            {...fallbacks}
+            {...props}
+          />
+          <span
+            onMouseDown={onMouseDown}
+            onPointerDown={onPointerDown}
+            onTouchStart={onTouchStart}
+          >
+            Probe
+          </span>
+        </>
+      )
+    }
+    const prevented: boolean[] = []
+
+    cy.mount(
+      <div
+        onMouseDown={(event) => prevented.push(event.defaultPrevented)}
+        onPointerDown={(event) => prevented.push(event.defaultPrevented)}
+        onTouchStart={(event) => prevented.push(event.defaultPrevented)}
+      >
+        <Button
+          {...consumer}
+          as={ProbedRoot}
+          mode="native"
+          isLoading
+        >
+          Save
+        </Button>
+      </div>,
+    )
+
+    cy.get('button').should('be.disabled').realClick().realTouch()
+    cy.get('span').realClick().realTouch()
+
+    cy.wrap(prevented).should('not.be.empty').and('not.include', true)
+    for (const alias of [
+      'mouseDown',
+      'pointerDown',
+      'touchStart',
+      'fallbackMouseDown',
+      'fallbackPointerDown',
+      'fallbackTouchStart',
+    ]) {
+      cy.get(`@${alias}`).should('not.have.been.called')
+    }
+  })
 })

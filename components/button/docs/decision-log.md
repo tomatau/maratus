@@ -8,7 +8,7 @@ anything a requirement or doc already states stay out; link to them instead.
 
 - **Decision:** loading cancels clicks and activation keys on operable roots,
   skips pointer-down handlers without cancelling them, and `disabledBehavior`
-  decides the tab stop ([awaiting rows](../requirements.md#prospective)).
+  decides the tab stop (PRD-017, PRD-018, PRD-020 to PRD-022).
 - **Why:** a loading button must not act, but cancelling pointer-down would
   also take away the browser's focus default.
 - **Ruled out:** only dropping the consumer's handlers, which leaves a React
