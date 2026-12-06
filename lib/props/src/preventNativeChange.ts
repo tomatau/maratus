@@ -40,6 +40,12 @@ type NativeChangeState = { disabledState: DisabledState; isReadOnly: boolean }
 // A readonly input keeps the consumer's onClick; a disabled one gets no click.
 export function preventNativeChange<
   TProps extends ActivationBehaviorHandlers & ActivationHandlers,
+>(
+  props: TProps,
+  state: { disabledState: 'disabled' | 'enabled'; isReadOnly: false },
+): TProps
+export function preventNativeChange<
+  TProps extends ActivationBehaviorHandlers & ActivationHandlers,
 >(props: TProps, state: NativeChangeState): NativeChangeResult<TProps>
 export function preventNativeChange(
   props: ActivationBehaviorHandlers & ActivationHandlers,

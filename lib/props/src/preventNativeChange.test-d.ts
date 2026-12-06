@@ -19,6 +19,19 @@ export function runtimeProps(state: State) {
   const _onClick: undefined = props.onClick
 }
 
+// PRD-022 props that are neither readonly nor focusable disabled keep their type.
+export function unchangedProps(
+  disabledState: 'enabled' | 'disabled',
+): typeof inputProps {
+  const props = preventNativeChange(inputProps, {
+    disabledState,
+    isReadOnly: false,
+  })
+
+  props.onPointerDown()
+  return props
+}
+
 // PRD-020 PRD-021 PRD-022 generated handlers may be read and take React events.
 export function generatedHandlers(
   state: State,
