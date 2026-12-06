@@ -144,6 +144,34 @@ describe('Button React roots', () => {
     }
   }
 
+  it("PRD-017 omits an adapter's disabled from a focusable loading native React root and lets Tab reach it", () => {
+    const DisabledRoot = (rootProps: ComponentPropsWithRef<'button'>) => (
+      <button
+        disabled
+        {...rootProps}
+      />
+    )
+
+    cy.mount(
+      <>
+        <button type="button">Before</button>
+        <Button
+          as={DisabledRoot}
+          disabledBehavior="focusable"
+          isLoading
+          mode="native"
+        >
+          Save
+        </Button>
+      </>,
+    )
+
+    cy.contains('button', 'Save').should('not.have.attr', 'disabled')
+    cy.contains('button', 'Before').focus()
+    cy.realPress('Tab')
+    cy.contains('button', 'Save').should('be.focused')
+  })
+
   for (const { mode, Tag } of [
     { mode: 'native', Tag: 'button' },
     { mode: 'custom', Tag: 'span' },

@@ -26,9 +26,9 @@ export function getNativeButton(
               ? { onClick: cancelClick }
               : {}),
           }),
-      // A React root may leave the tab order unless given a tab stop.
+      // A React root may leave the tab order unless given a tab stop, or set disabled itself.
       ...(isReactRoot && disabledState === 'focusableDisabled'
-        ? { tabIndex: sharedProps.tabIndex ?? 0 }
+        ? { disabled: false, tabIndex: sharedProps.tabIndex ?? 0 }
         : {}),
       // HTML disabled already conveys the state, so it takes no ARIA copy.
       ...(isNativeDisabled
