@@ -18,13 +18,12 @@ type Guarded<TProps> = TProps extends unknown
   ? Omit<TProps, keyof ActivationHandlers> & KeyHandlers<TProps>
   : never
 
-// Pointer handlers may be gone, and either key handler may be a guard or absent.
+// Pointer handlers may be gone. A supplied key handler stays required, and any other may be a guard or absent.
 export type MaybeSuppressed<TProps> = TProps extends unknown
   ? Omit<TProps, keyof ActivationHandlers> &
-      Partial<
-        Pick<TProps, Extract<keyof TProps, PointerHandlerName>> &
-          KeyHandlers<TProps>
-      >
+      Partial<Pick<TProps, Extract<keyof TProps, PointerHandlerName>>> &
+      Pick<KeyHandlers<TProps>, SuppliedKeyHandlerName<TProps>> &
+      Partial<Omit<KeyHandlers<TProps>, SuppliedKeyHandlerName<TProps>>>
   : never
 
 // TFallback, narrowed to the supplied handler's event when that says more.
@@ -46,6 +45,20 @@ type KeyHandlers<TProps> = {
 }
 
 type KeyHandlerName = 'onKeyDown' | 'onKeyUp'
+
+// Key handlers the props always carry as a callable. An index signature declares none.
+type SuppliedKeyHandlerName<TProps> = {
+  [Name in DeclaredKeyHandlerName<TProps>]: [TProps] extends [
+    Record<Name, NonNullable<ActivationHandlers[Name]>>,
+  ]
+    ? Name
+    : never
+}[DeclaredKeyHandlerName<TProps>]
+
+type DeclaredKeyHandlerName<TProps> = Extract<
+  keyof { [Key in keyof TProps as string extends Key ? never : Key]: never },
+  KeyHandlerName
+>
 
 type PointerHandlerName = Exclude<keyof ActivationHandlers, KeyHandlerName>
 

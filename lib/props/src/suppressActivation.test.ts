@@ -75,19 +75,27 @@ describe(suppressActivation, () => {
     { scenario: 'onKeyDown', supplied: 'onKeyDown', missing: 'onKeyUp' },
     { scenario: 'onKeyUp', supplied: 'onKeyUp', missing: 'onKeyDown' },
   ] as const) {
-    test(`PRD-010 guards the missing key handler and passes other keys to the supplied one with guardKeys, given only ${scenario}`, () => {
+    test(`PRD-010 guards both key handlers with guardKeys, given only ${scenario}`, () => {
       const handler = mock()
       const props = suppressActivation({ [supplied]: handler }, true, {
         guardKeys: true,
       })
-      const enter = createKeyEvent('Enter')
       const arrow = createKeyEvent('ArrowDown')
 
-      props[missing](enter)
       props[supplied](arrow)
 
-      expect(enter.preventDefault).toHaveBeenCalledTimes(1)
       expect(handler).toHaveBeenCalledWith(arrow)
+      for (const key of ['Enter', ' ']) {
+        const missingEvent = createKeyEvent(key)
+        const suppliedEvent = createKeyEvent(key)
+
+        props[missing](missingEvent)
+        props[supplied](suppliedEvent)
+
+        expect(missingEvent.preventDefault).toHaveBeenCalledTimes(1)
+        expect(suppliedEvent.preventDefault).toHaveBeenCalledTimes(1)
+      }
+      expect(handler).toHaveBeenCalledTimes(1)
     })
   }
 

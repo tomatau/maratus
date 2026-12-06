@@ -74,6 +74,49 @@ export function keyHandlers(
   guarded.onKeyUp(event)
 }
 
+// PRD-010 a supplied callable key handler stays required, and a possibly absent one stays optional.
+export function suppliedKeyHandlers(
+  isSuppressed: boolean,
+  event: KeyboardEvent<HTMLButtonElement>,
+) {
+  const required = {
+    onKeyDown: (_event: KeyboardEvent<HTMLButtonElement>) => {},
+  }
+  const optional: {
+    onKeyUp?: (event: KeyboardEvent<HTMLButtonElement>) => void
+  } = {}
+  const literal = suppressActivation(required, true)
+  const runtime = suppressActivation(required, isSuppressed)
+  const guarded = suppressActivation(required, isSuppressed, {
+    guardKeys: true,
+  })
+  const maybeOptional = suppressActivation(optional, isSuppressed)
+
+  literal.onKeyDown(event)
+  runtime.onKeyDown(event)
+  guarded.onKeyDown(event)
+  // @ts-expect-error The handler was optional, so it may be absent.
+  maybeOptional.onKeyUp(event)
+}
+
+// PRD-010 a string index signature does not prove a key handler exists, but an explicit one beside it does.
+export function indexedKeyHandlers(
+  isSuppressed: boolean,
+  event: KeyboardEvent<HTMLButtonElement>,
+) {
+  const bare: Record<string, () => void> = {}
+  const explicit: {
+    [key: string]: unknown
+    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void
+  } = { onKeyDown: () => {} }
+  const maybeBare = suppressActivation(bare, isSuppressed)
+  const maybeExplicit = suppressActivation(explicit, isSuppressed)
+
+  // @ts-expect-error The index signature may hold no handler.
+  maybeBare.onKeyDown(event)
+  maybeExplicit.onKeyDown(event)
+}
+
 // PRD-010 a handler that ignores its event still gets a wrapper that needs one.
 export function looseKeyHandlers(isSuppressed: boolean) {
   const zeroArgument = suppressActivation({ onKeyDown: () => {} }, true, {

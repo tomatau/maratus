@@ -191,7 +191,7 @@ type HandlerEvent<TProps, TName, TFallback> =
 
 type HandlerIn<TProps, TName> = NonNullable<TProps[TName & keyof TProps]>
 
-// Pointer handlers may be gone, and either key handler may be a guard or absent.
+// Pointer handlers may be gone. A supplied key handler stays required, and any other may be a guard or absent.
 type MaybeSuppressed<TProps> = TProps extends unknown
   ? Omit<TProps, keyof ActivationHandlers> &
       Partial<
@@ -201,10 +201,25 @@ type MaybeSuppressed<TProps> = TProps extends unknown
             keyof TProps,
             'onClick' | 'onMouseDown' | 'onPointerDown' | 'onTouchStart'
           >
-        > &
-          KeyHandlers<TProps>
-      >
+        >
+      > &
+      Pick<KeyHandlers<TProps>, SuppliedKeyHandlerName<TProps>> &
+      Partial<Omit<KeyHandlers<TProps>, SuppliedKeyHandlerName<TProps>>>
   : never
+
+// Key handlers the props always carry as a callable. An index signature declares none.
+type SuppliedKeyHandlerName<TProps> = {
+  [Name in DeclaredKeyHandlerName<TProps>]: [TProps] extends [
+    Record<Name, NonNullable<ActivationHandlers[Name]>>,
+  ]
+    ? Name
+    : never
+}[DeclaredKeyHandlerName<TProps>]
+
+type DeclaredKeyHandlerName<TProps> = Extract<
+  keyof { [Key in keyof TProps as string extends Key ? never : Key]: never },
+  'onKeyDown' | 'onKeyUp'
+>
 ```
 
 - `mergeRefs` caches callbacks in `WeakMap`s keyed by ref, so a cached callback lasts no longer than its refs.
