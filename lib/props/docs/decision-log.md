@@ -4,6 +4,14 @@ Product decisions, including API shape, newest first: the choice made, why,
 and the alternatives ruled out. Implementation details, bug fixes, and
 anything a requirement or doc already states stay out; link to them instead.
 
+## Key guards without consumer handlers are opt-in (2026-12-06)
+
+- **Decision:** `suppressActivation` takes `{ guardKeys: true }` to add each
+  missing key handler (PRD-010).
+- **Why:** a loading root must also override a React adapter's own key
+  handlers, while other callers need none added.
+- **Ruled out:** callers passing no-op handlers, and always adding both.
+
 ## Link activation suppresses Enter alone among keys (2026-12-03)
 
 - **Decision:** when suppressed, `activateOnEnter` cancels Enter on keydown

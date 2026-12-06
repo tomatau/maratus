@@ -1,39 +1,30 @@
 import type {
   ButtonState,
-  UseButtonOptions,
+  CustomElementProps,
   UseButtonResult,
 } from './Button.types'
-import { activateAsButton, mergeRefs, omitProps } from '@maratus-lib/props'
+import { activateAsButton, mergeRefs } from '@maratus-lib/props'
+import { getLoadingButtonProps } from './getLoadingButtonProps'
 import { getSharedButtonProps } from './getSharedButtonProps'
 
-// Button passes its props through, so these can still arrive at runtime.
-const NATIVE_BUTTON_ONLY_PROPS = [
-  'form',
-  'formAction',
-  'formEncType',
-  'formMethod',
-  'formNoValidate',
-  'formTarget',
-  'type',
-] as const
-
 export function getCustomButton(
-  options: UseButtonOptions<'custom'>,
+  options: CustomElementProps,
   state: ButtonState,
 ): UseButtonResult<'custom'> {
-  const { disabledState } = state
+  const { disabledState, isLoading } = state
   const isDisabled = disabledState !== 'enabled'
-  const { ref, ...sharedProps } = omitProps(
-    getSharedButtonProps(options, state),
-    NATIVE_BUTTON_ONLY_PROPS,
-  )
+  const { ref, ...sharedProps } = getSharedButtonProps(options, state)
+  const activationProps = isLoading
+    ? getLoadingButtonProps(sharedProps)
+    : activateAsButton(sharedProps, { isSuppressed: isDisabled })
 
   return {
     buttonProps: {
-      ...activateAsButton(sharedProps, { isSuppressed: isDisabled }),
+      ...activationProps,
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       role: 'button',
-      tabIndex: sharedProps.tabIndex ?? (disabledState === 'disabled' ? -1 : 0),
+      tabIndex:
+        activationProps.tabIndex ?? (disabledState === 'disabled' ? -1 : 0),
     },
   }
 }

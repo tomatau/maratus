@@ -15,6 +15,7 @@
   --ara-button-border-width: var(--ara-border-width-x1);
   --ara-button-focus: var(--ara-color-control-focus);
   --ara-button-focus-offset: var(--ara-spacing-x1);
+  --ara-button-focus-style: var(--ara-border-control-focus-style);
   --ara-button-focus-width: var(--ara-border-width-x1);
   --ara-button-padding-block: var(--ara-spacing-x1);
   --ara-button-padding-inline: var(--ara-spacing-x1);
@@ -51,13 +52,14 @@
 }
 
 .button:focus-visible,
-.button[data-focus-visible] {
+.button[data-focus-visible]:where(:focus) {
   background-color: var(--ara-button-bg--focus);
   border-color: var(--ara-button-detail--focus);
   box-shadow: var(--ara-button-shadow--focus);
   color: var(--ara-button-fg--focus);
   outline-color: var(--ara-button-focus);
   outline-offset: var(--ara-button-focus-offset);
+  outline-style: var(--ara-button-focus-style, solid);
   outline-width: var(--ara-button-focus-width);
 }
 

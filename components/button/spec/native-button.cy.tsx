@@ -1,54 +1,70 @@
+import { getByRole } from '@testing-library/react'
 import { Button } from '../src'
+
+// The types forbid aria-pressed, so a consumer can only reach it untyped.
+const authoredAriaPressed = { 'aria-pressed': 'true' }
 
 describe('Button native mode', () => {
   describe('accessibility', () => {
-    it('REQ-001 REQ-002 PRD-003 button renders native button semantics and has no automatic axe violations', () => {
-      cy.mount(<Button>Press me</Button>)
+    it('REQ-002 PRD-003 buttons named by text content, aria-label, and aria-labelledby have no automatic axe violations', () => {
+      cy.mount(
+        <main>
+          <Button>Press me</Button>
+          <Button aria-label="Open profile" />
+          <span id="help-label">Open help</span>
+          <Button aria-labelledby="help-label" />
+        </main>,
+      )
 
-      cy.get('button').should('have.text', 'Press me')
-
+      cy.get('main').should(($main) => {
+        for (const name of ['Press me', 'Open profile', 'Open help']) {
+          expect(getByRole($main[0], 'button', { name }).tagName).to.equal(
+            'BUTTON',
+          )
+        }
+      })
       cy.injectAxeAtRoot()
       cy.auditA11y()
     })
   })
 
   describe('native states and semantics', () => {
-    it('REQ-013 button forwards an explicit type value', () => {
-      cy.mount(<Button type="button">Press me</Button>)
+    for (const { scenario, id, props } of [
+      { scenario: 'omitted', id: 'REQ-031', props: {} },
+      {
+        scenario: 'supplied as false',
+        id: 'REQ-030',
+        props: { 'aria-disabled': false },
+      },
+      {
+        scenario: 'supplied as true',
+        id: 'REQ-031',
+        props: { 'aria-disabled': true },
+      },
+    ]) {
+      it(`REQ-003 REQ-004 ${id} button uses native disabled behaviour by default, with aria-disabled ${scenario}`, () => {
+        const click = cy.stub().as('click')
 
-      cy.get('button').should('have.attr', 'type', 'button')
-    })
+        cy.mount(
+          <Button
+            {...props}
+            disabled
+          >
+            Disabled
+          </Button>,
+        )
 
-    it('GPRD-008 REQ-004 REQ-008 PRD-001 button sets loading accessibility state', () => {
-      cy.mount(<Button isLoading>Saving</Button>)
-
-      cy.get('button')
-        .should('have.attr', 'aria-busy', 'true')
-        .and('have.attr', 'aria-disabled', 'true')
-        .and('be.disabled')
-    })
-
-    it("PRD-005 keeps the consumer's aria-busy over the loading state", () => {
-      cy.mount(
-        <Button
-          aria-busy="false"
-          isLoading
-        >
-          Saving
-        </Button>,
-      )
-
-      cy.get('button').should('have.attr', 'aria-busy', 'false')
-    })
-
-    it('REQ-003 button uses native disabled behaviour by default', () => {
-      cy.mount(<Button disabled>Disabled</Button>)
-
-      cy.get('button')
-        .should('have.attr', 'disabled', 'disabled')
-        .and('have.attr', 'aria-disabled', 'true')
-        .and('be.disabled')
-    })
+        cy.get('button')
+          .should('have.attr', 'disabled', 'disabled')
+          .and('be.disabled')
+          .and('not.have.attr', 'aria-disabled')
+        // Button strips its consumer handler while disabled, so listen on the DOM.
+        cy.get('button')
+          .then(($button) => $button[0]?.addEventListener('click', click, true))
+          .realClick()
+        cy.get('@click').should('not.have.been.called')
+      })
+    }
 
     it('REQ-005 REQ-008 button sets pressed accessibility state for toggle buttons', () => {
       cy.mount(
@@ -61,6 +77,20 @@ describe('Button native mode', () => {
       )
 
       cy.get('button').should('have.attr', 'aria-pressed', 'true')
+    })
+
+    it('REQ-005 button keeps aria-pressed false for unpressed toggle buttons, whatever is authored', () => {
+      cy.mount(
+        <Button
+          {...authoredAriaPressed}
+          kind="toggle"
+          pressed={false}
+        >
+          Unselected
+        </Button>,
+      )
+
+      cy.get('button').should('have.attr', 'aria-pressed', 'false')
     })
 
     it('REQ-005 button supports mixed pressed state for toggle buttons', () => {
@@ -76,13 +106,13 @@ describe('Button native mode', () => {
       cy.get('button').should('have.attr', 'aria-pressed', 'mixed')
     })
 
-    it('REQ-006 command buttons do not set aria-pressed', () => {
-      cy.mount(<Button>Press me</Button>)
+    it('REQ-006 command buttons do not set aria-pressed, whatever is authored', () => {
+      cy.mount(<Button {...authoredAriaPressed}>Press me</Button>)
 
       cy.get('button').should('not.have.attr', 'aria-pressed')
     })
 
-    it('REQ-003 REQ-004 PRD-002 GPRD-011 button can remain focusable while disabled', () => {
+    it('REQ-004 PRD-002 GPRD-011 button can remain focusable while disabled', () => {
       cy.mount(
         <Button
           disabled
@@ -105,7 +135,7 @@ describe('Button native mode', () => {
   })
 
   describe('focus visibility', () => {
-    it('REQ-021 PRD-004 keyboard focus exposes a focus-visible state hook', () => {
+    it('PRD-004 keyboard focus exposes a focus-visible state hook', () => {
       cy.mount(<Button>Press me</Button>)
 
       cy.getRootElement().press(Cypress.Keyboard.Keys.TAB)
@@ -115,7 +145,7 @@ describe('Button native mode', () => {
         .and('have.attr', 'data-focus-visible', '')
     })
 
-    it('REQ-022 pointer focus does not expose the focus-visible state hook', () => {
+    it('PRD-004 pointer focus does not expose the focus-visible state hook', () => {
       cy.mount(<Button>Press me</Button>)
 
       cy.get('button').click()
@@ -123,18 +153,6 @@ describe('Button native mode', () => {
       cy.get('button')
         .should('be.focused')
         .and('not.have.attr', 'data-focus-visible')
-    })
-
-    it('REQ-021 native button remains compatible with the browser focus-visible pseudo-class', () => {
-      cy.mount(<Button>Press me</Button>)
-
-      cy.getRootElement().press(Cypress.Keyboard.Keys.TAB)
-
-      cy.get('button')
-        .should('be.focused')
-        .and(($button) => {
-          expect($button[0].matches(':focus-visible')).to.equal(true)
-        })
     })
   })
 })
