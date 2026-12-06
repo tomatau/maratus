@@ -54,14 +54,28 @@ describe('Button loading ARIA', () => {
     ariaDisabled,
   } of roots) {
     it(`PRD-001 PRD-015 ${isNativeDisabled ? 'REQ-031' : 'PRD-016'}${nativeId} REQ-004 REQ-008 GPRD-008 exposes loading semantics only while loading on a ${name}`, () => {
+      const onClick = cy.stub().as('onClick')
       const view = (isLoading: boolean) => (
         <Button
           {...props}
           isLoading={isLoading}
+          onClick={onClick}
         >
           Save
         </Button>
       )
+      // Each input adds one call while idle and none while loading.
+      let calls = 0
+      const activate = (isLoading: boolean) => {
+        cy.get(tag).realClick()
+        if (!isLoading) calls += 1
+        cy.get('@onClick').should('have.callCount', calls)
+        // A natively disabled button takes no focus.
+        if (isLoading && isNativeDisabled) return
+        cy.get(tag).focus().realPress('Enter')
+        if (!isLoading) calls += 1
+        cy.get('@onClick').should('have.callCount', calls)
+      }
       const assertState = (isLoading: boolean) => {
         cy.get(tag)
           .parent()
@@ -87,12 +101,15 @@ describe('Button loading ARIA', () => {
 
       cy.mount(view(false)).then(({ rerender }) => {
         assertState(false)
+        activate(false)
         cy.then(() => rerender(view(true)))
         assertState(true)
+        activate(true)
         cy.injectAxeAtRoot()
         cy.auditA11y()
         cy.then(() => rerender(view(false)))
         assertState(false)
+        activate(false)
       })
     })
 
