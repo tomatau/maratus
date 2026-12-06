@@ -105,5 +105,6 @@ describe(suppressActivation, () => {
     const props = { onClick: mock() }
 
     expect(suppressActivation(props, false)).toBe(props)
+    expect(suppressActivation(props, false, { guardKeys: true })).toBe(props)
   })
 })
