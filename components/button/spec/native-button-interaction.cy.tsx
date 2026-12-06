@@ -1,13 +1,13 @@
 import { Button } from '../src'
 
+const FOCUSABLE_DISABLED = {
+  disabled: true,
+  disabledBehavior: 'focusable',
+} as const
+
 const FOCUSABLE_DISABLED_CASES = [
+  { props: FOCUSABLE_DISABLED, state: 'focusable disabled' },
   {
-    ids: { keyboard: 'REQ-020', pointer: 'REQ-019' },
-    props: { disabled: true, disabledBehavior: 'focusable' },
-    state: 'focusable disabled',
-  },
-  {
-    ids: { keyboard: 'GPRD-008', pointer: 'GPRD-008' },
     props: { disabledBehavior: 'focusable', isLoading: true },
     state: 'focusable loading',
   },
@@ -42,48 +42,75 @@ describe('Button native mode', () => {
       cy.get('@onSpace').should('have.been.calledOnce')
     })
 
-    for (const { ids, props, state } of FOCUSABLE_DISABLED_CASES) {
-      it(`${ids.pointer} a ${state} button does not activate through pointer interaction`, () => {
-        const onClick = cy.stub().as('onClick')
+    it('REQ-019 a focusable disabled button does not activate through pointer interaction', () => {
+      const onClick = cy.stub().as('onClick')
 
-        cy.mount(
+      cy.mount(
+        <Button
+          {...FOCUSABLE_DISABLED}
+          onClick={onClick}
+        >
+          Press me
+        </Button>,
+      )
+
+      cy.get('button').realClick()
+      cy.get('@onClick').should('not.have.been.called')
+    })
+
+    it('REQ-020 a focusable disabled button does not activate through keyboard interaction', () => {
+      const onClick = cy.stub().as('onClick')
+      const onKeyDown = cy.stub().as('onKeyDown')
+      const onKeyUp = cy.stub().as('onKeyUp')
+
+      cy.mount(
+        <Button
+          {...FOCUSABLE_DISABLED}
+          onClick={onClick}
+          onKeyDown={onKeyDown}
+          onKeyUp={onKeyUp}
+        >
+          Press me
+        </Button>,
+      )
+
+      cy.get('button').focus().realPress('Enter').realPress('Space')
+      cy.get('@onClick').should('not.have.been.called')
+      cy.get('@onKeyDown').should('not.have.been.called')
+      cy.get('@onKeyUp').should('not.have.been.called')
+
+      // Other keys still reach the handlers, so the silence above is suppression.
+      cy.realPress('Escape')
+      cy.get('@onKeyDown').should('have.been.calledOnce')
+      cy.get('@onKeyUp').should('have.been.calledOnce')
+    })
+
+    for (const { root, button } of [
+      {
+        root: 'native root',
+        button: <Button {...FOCUSABLE_DISABLED}>Press me</Button>,
+      },
+      {
+        root: 'custom root',
+        button: (
           <Button
-            {...props}
-            onClick={onClick}
+            {...FOCUSABLE_DISABLED}
+            as="div"
           >
             Press me
-          </Button>,
-        )
-
-        cy.get('button').realClick()
-        cy.get('@onClick').should('not.have.been.called')
-      })
-
-      it(`${ids.keyboard} a ${state} button does not activate through keyboard interaction`, () => {
-        const onClick = cy.stub().as('onClick')
-
-        cy.mount(
-          <Button
-            {...props}
-            onClick={onClick}
-          >
-            Press me
-          </Button>,
-        )
-
-        cy.get('button').focus().realPress('Enter').realPress('Space')
-        cy.get('@onClick').should('not.have.been.called')
-      })
-
-      it(`REQ-029 lets Tab leave a ${state} button`, () => {
+          </Button>
+        ),
+      },
+    ]) {
+      it(`REQ-029 lets Tab leave a focusable disabled ${root}`, () => {
         cy.mount(
           <>
-            <Button {...props}>Press me</Button>
+            {button}
             <button data-testid="after">After</button>
           </>,
         )
 
-        cy.contains('button', 'Press me').focus().realPress('Tab')
+        cy.contains('Press me').focus().realPress('Tab')
 
         cy.getByTestId('after').should('have.focus')
       })
@@ -181,7 +208,8 @@ describe('Button native mode', () => {
       })
     }
 
-    it('REQ-013 buttons without a type use the HTML missing-value default', () => {
+    it('REQ-017 a type="button" button activates without submitting its form', () => {
+      const onClick = cy.stub().as('onClick')
       const onSubmit = cy.stub().as('onSubmit')
 
       cy.mount(
@@ -191,15 +219,58 @@ describe('Button native mode', () => {
             onSubmit(event)
           }}
         >
-          <Button>Submit</Button>
+          <Button
+            type="button"
+            onClick={onClick}
+          >
+            Press me
+          </Button>
         </form>,
       )
 
       cy.get('button').click()
-      cy.get('@onSubmit').should('have.been.calledOnce')
+      cy.get('@onClick').should('have.been.calledOnce')
+      cy.get('@onSubmit').should('not.have.been.called')
     })
 
-    it('REQ-014 submit buttons support HTML form submission attributes', () => {
+    for (const { name, fallback, input, type } of [
+      {
+        name: 'without a type',
+        fallback: 'missing-value',
+        input: {},
+        type: undefined,
+      },
+      {
+        name: 'with an invalid type',
+        fallback: 'invalid-value',
+        input: { type: 'invalid' },
+        type: 'invalid',
+      },
+    ]) {
+      it(`REQ-013 buttons ${name} use the HTML ${fallback} default`, () => {
+        const onSubmit = cy.stub().as('onSubmit')
+        const fromJavaScript: object = input
+
+        cy.mount(
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              onSubmit(event)
+            }}
+          >
+            <Button {...fromJavaScript}>Submit</Button>
+          </form>,
+        )
+
+        cy.get('button').should(($button) => {
+          expect($button.attr('type')).to.equal(type)
+        })
+        cy.get('button').click()
+        cy.get('@onSubmit').should('have.been.calledOnce')
+      })
+    }
+
+    it('PRD-024 submit buttons support HTML form submission attributes', () => {
       cy.mount(
         <Button
           form="settings-form"
