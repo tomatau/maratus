@@ -24,6 +24,15 @@ export function unionProps(item: ItemProps, isSuppressed: boolean) {
   const _guardedHref: string = guarded.kind === 'link' ? guarded.href : ''
 }
 
+// PRD-010 props without handlers keep their other props and gain both guards.
+export function plainProps(event: KeyboardEvent<HTMLButtonElement>) {
+  const guarded = suppressActivation({ id: 'save' }, true, { guardKeys: true })
+
+  const _id: string = guarded.id
+  guarded.onKeyDown(event)
+  guarded.onKeyUp(event)
+}
+
 // PRD-010 wrapped handlers keep their event type, and added guards take any.
 export function keyHandlers(
   authored: { onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void },

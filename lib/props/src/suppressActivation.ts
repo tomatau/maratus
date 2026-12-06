@@ -60,7 +60,8 @@ export function suppressActivation<TProps extends ActivationHandlers>(
   isSuppressed: false,
   options?: SuppressionOptions,
 ): TProps
-export function suppressActivation<TProps extends ActivationHandlers>(
+// `& object` stops the all-optional handlers type from rejecting props without handlers.
+export function suppressActivation<TProps extends ActivationHandlers & object>(
   props: TProps,
   isSuppressed: true,
   options: { guardKeys: true },
