@@ -16,6 +16,7 @@ Read the docs that cover the area you change before changing it.
 - Package layout: [`docs/PACKAGES.md`](docs/PACKAGES.md)
 - Component conventions: [`docs/COMPONENTS.md`](docs/COMPONENTS.md)
 - Testing conventions: [`docs/TESTING.md`](docs/TESTING.md)
+- Type conventions: [`docs/TYPES.md`](docs/TYPES.md)
 - Package decision logs: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 - Releases and changesets: [`docs/RELEASES.md`](docs/RELEASES.md)
 - Distribution and installation: [`docs/PRODUCTIONISATION.md`](docs/PRODUCTIONISATION.md)
