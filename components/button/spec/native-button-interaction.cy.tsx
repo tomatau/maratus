@@ -74,18 +74,36 @@ describe('Button native mode', () => {
       cy.get('@onClick').should('not.have.been.called')
     })
 
-    it('REQ-029 lets Tab leave a focusable disabled button', () => {
-      cy.mount(
-        <>
-          <Button {...FOCUSABLE_DISABLED}>Press me</Button>
-          <button data-testid="after">After</button>
-        </>,
-      )
+    for (const { root, button } of [
+      {
+        root: 'native root',
+        button: <Button {...FOCUSABLE_DISABLED}>Press me</Button>,
+      },
+      {
+        root: 'custom root',
+        button: (
+          <Button
+            {...FOCUSABLE_DISABLED}
+            as="div"
+          >
+            Press me
+          </Button>
+        ),
+      },
+    ]) {
+      it(`REQ-029 lets Tab leave a focusable disabled ${root}`, () => {
+        cy.mount(
+          <>
+            {button}
+            <button data-testid="after">After</button>
+          </>,
+        )
 
-      cy.contains('button', 'Press me').focus().realPress('Tab')
+        cy.contains('Press me').focus().realPress('Tab')
 
-      cy.getByTestId('after').should('have.focus')
-    })
+        cy.getByTestId('after').should('have.focus')
+      })
+    }
   })
 
   describe('form behaviour', () => {
