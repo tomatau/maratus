@@ -26,13 +26,13 @@ export type ButtonStateOptions = {
   isLoading?: boolean
 } & (CommandButtonProps | ToggleButtonProps)
 
-type NativeElementProps = Omit<
+export type NativeElementProps = Omit<
   ComponentPropsWithRef<'button'>,
   'aria-pressed' | 'role'
 >
 
 // A custom root takes global attributes only, so it suits any element.
-type CustomElementProps = Omit<
+export type CustomElementProps = Omit<
   HTMLAttributes<HTMLElement>,
   'aria-pressed' | 'role'
 > & {
@@ -143,7 +143,11 @@ export type ButtonState = {
   disabledState: ButtonDisabledState
   isFocusVisible: boolean
   isLoading: boolean
+  // Set only for a toggle button.
+  pressed: ToggleButtonProps['pressed'] | undefined
 }
+
+export type NativeButtonState = ButtonState & { isReactRoot: boolean }
 
 export type ButtonStateProps = Pick<
   HTMLAttributes<HTMLElement>,

@@ -2,7 +2,7 @@ import { Button } from '../src'
 
 describe('Button native mode', () => {
   describe('accessibility', () => {
-    it('REQ-001 REQ-002 PRD-003 button renders native button semantics and has no automatic axe violations', () => {
+    it('REQ-002 PRD-003 button renders native button semantics and has no automatic axe violations', () => {
       cy.mount(<Button>Press me</Button>)
 
       cy.get('button').should('have.text', 'Press me')
@@ -13,12 +13,6 @@ describe('Button native mode', () => {
   })
 
   describe('native states and semantics', () => {
-    it('REQ-013 button forwards an explicit type value', () => {
-      cy.mount(<Button type="button">Press me</Button>)
-
-      cy.get('button').should('have.attr', 'type', 'button')
-    })
-
     it('REQ-003 button uses native disabled behaviour by default', () => {
       cy.mount(<Button disabled>Disabled</Button>)
 

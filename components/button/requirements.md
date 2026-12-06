@@ -31,7 +31,6 @@
 
 | ID      | Level  | Requirement                                                                                                                                                                                  | Source                                                                              | Surfaces | Applicability |
 | ------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- | ------------- |
-| REQ-001 | MUST   | When the button uses the default variant, render a native `<button>` element.                                                                                                                | HTML Standard `button` element; WCAG 2.2 SC 4.1.2                                   | Button   | Current       |
 | REQ-002 | MUST   | Expose button semantics with a programmatically determinable button role and accessible name.                                                                                                | WAI-ARIA 1.2 `button`; WCAG 2.2 SC 4.1.2                                            | Button   | Current       |
 | REQ-003 | MUST   | When the button uses the HTML `disabled` attribute, prevent user activation.                                                                                                                 | HTML Standard `button` activation behaviour                                         | Button   | Current       |
 | REQ-004 | MUST   | When the button is disabled, expose disabled semantics with HTML `disabled`, `aria-disabled`, or both as appropriate to the rendered variant.                                                | HTML Standard `disabled` attribute; WAI-ARIA 1.2 `aria-disabled`; WCAG 2.2 SC 4.1.2 | Button   | Current       |
@@ -57,7 +56,7 @@
 | ------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------- | ------------- |
 | REQ-023 | MUST  | When the button renders a non-native element, expose button semantics with a programmatically determinable `button` role and accessible name.                                       | WAI-ARIA 1.2 `button`; WCAG 2.2 SC 4.1.2                         | Button   | Current       |
 | REQ-024 | MUST  | When the button renders a non-native element that is enabled, make it keyboard focusable.                                                                                           | WAI-ARIA 1.2 `button`; WCAG 2.2 SC 2.1.1; WCAG 2.2 SC 4.1.2      | Button   | Current       |
-| REQ-025 | MUST  | When the enabled non-native button has keyboard focus, support activation with `Enter` and `Space`.                                                                                 | WAI-ARIA 1.2 `button`; WCAG 2.2 SC 2.1.1                         | Button   | Current       |
+| REQ-025 | MUST  | When the enabled non-native button has keyboard focus, support activation from the keyboard without requiring specific timings for individual keystrokes.                           | WAI-ARIA 1.2 `button`; WCAG 2.2 SC 2.1.1                         | Button   | Current       |
 | REQ-026 | MUST  | When the disabled non-native button remains rendered, expose disabled semantics with `aria-disabled="true"` and do not activate it through pointer, click, or keyboard interaction. | WAI-ARIA 1.2 `aria-disabled`; WCAG 2.2 SC 4.1.2                  | Button   | Current       |
 | REQ-027 | MUST  | When the button renders a non-native element, do not use the HTML `disabled` attribute to convey the disabled state.                                                                | HTML Standard `disabled` attribute; WAI-ARIA 1.2 `aria-disabled` | Button   | Current       |
 
@@ -93,6 +92,7 @@
 | PRD-020 | While loading, custom roots and native roots with `disabledBehavior: "focusable"` cancel primary click, including a direct [`click()`](https://html.spec.whatwg.org/multipage/interaction.html#dom-click), without calling the consumer's `onClick`.                                                                                                                                                                                                                                                                 | Button            | Current       |
 | PRD-021 | While loading, skip the consumer's `onPointerDown`, `onMouseDown`, and `onTouchStart`, and a cooperating React root's fallbacks for them, without cancelling the events' focus defaults.                                                                                                                                                                                                                                                                                                                             | Button            | Current       |
 | PRD-022 | While loading, custom roots and native roots with `disabledBehavior: "focusable"` cancel Enter and Space on keydown and keyup when delivered, skip the consumer's handlers and a React root's fallbacks for them, and emit no click. Other keys pass through. HTML `disabled` handles native disabled activation.                                                                                                                                                                                                    | Button            | Current       |
+| PRD-023 | Activate an enabled, focused non-native button with `Enter` and `Space`, adopting the [APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/#keyboard_interaction) keyboard interaction.                                                                                                                                                                                                                                                                                                                      | Button            | Current       |
 
 ## Global Requirements
 
@@ -143,9 +143,7 @@ Open question:
 
 Follow-ups on current rows:
 
-- REQ-001's default element is library policy that PRD-003 already covers.
 - REQ-008 is broader than the user-settable-state clause of [WCAG SC 4.1.2](https://www.w3.org/TR/WCAG22/#name-role-value).
-- REQ-025's exact key pair is adopted [APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/#keyboard_interaction) policy.
 
 On promotion, tests need to:
 

@@ -1,4 +1,5 @@
 import type { ButtonProps } from '../src'
+import type { ComponentPropsWithRef } from 'react'
 import { Button } from '../src'
 
 const roots = [
@@ -24,7 +25,98 @@ const roots = [
   tabIndex: string | undefined
 }[]
 
+// An adapter that leaves the tab order unless it is given a tab stop.
+function UntabbableRoot(props: ComponentPropsWithRef<'button'>) {
+  return (
+    <button
+      tabIndex={-1}
+      {...props}
+    />
+  )
+}
+
+const focusableDisabled = {
+  children: 'Save',
+  disabled: true,
+  disabledBehavior: 'focusable',
+} as const
+
 describe('Button loading focus', () => {
+  for (const { name, tag, render } of [
+    {
+      name: 'native button with a negative tabIndex',
+      tag: 'button',
+      render: (isLoading: boolean) => (
+        <Button
+          {...focusableDisabled}
+          isLoading={isLoading}
+          tabIndex={-1}
+        />
+      ),
+    },
+    {
+      name: 'custom root with a negative tabIndex',
+      tag: 'span',
+      render: (isLoading: boolean) => (
+        <Button
+          {...focusableDisabled}
+          as="span"
+          isLoading={isLoading}
+          tabIndex={-1}
+        />
+      ),
+    },
+    {
+      name: 'native React root without a tabIndex',
+      tag: 'button',
+      render: (isLoading: boolean) => (
+        <Button
+          {...focusableDisabled}
+          as={UntabbableRoot}
+          mode="native"
+          isLoading={isLoading}
+        />
+      ),
+    },
+  ]) {
+    it(`GPRD-011 Tab reaches a focusable disabled ${name} before, during, and after loading`, () => {
+      const view = (isLoading: boolean) => (
+        <>
+          <input aria-label="Before" />
+          {render(isLoading)}
+        </>
+      )
+      const assertTabReaches = () => {
+        cy.get('[aria-label="Before"]').focus()
+        cy.realPress('Tab')
+        cy.get(tag).should('be.focused')
+      }
+
+      cy.mount(view(false)).then(({ rerender }) => {
+        assertTabReaches()
+        cy.then(() => rerender(view(true)))
+        cy.get(tag).should('have.attr', 'data-loading')
+        assertTabReaches()
+        cy.then(() => rerender(view(false)))
+        cy.get(tag).should('not.have.attr', 'data-loading')
+        assertTabReaches()
+      })
+    })
+  }
+
+  it('GPRD-011 keeps an authored non-negative tabIndex on a focusable disabled native React root', () => {
+    cy.mount(
+      <Button
+        {...focusableDisabled}
+        as={UntabbableRoot}
+        mode="native"
+        tabIndex={1}
+      />,
+    )
+
+    cy.get('button').should('have.attr', 'tabindex', '1')
+  })
+
   for (const { id, name, tag, props, tabIndex } of roots) {
     it(`REQ-029 ${id} GPRD-011 Tab and Shift+Tab reach and leave a focusable loading ${name}`, () => {
       cy.mount(

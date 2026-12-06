@@ -1,28 +1,21 @@
 import type {
   ButtonState,
-  CustomButtonOptions,
+  CustomElementProps,
   UseButtonResult,
 } from './Button.types'
-import type { ElementType } from 'react'
-import { activateAsButton, mergeRefs, omitProps } from '@maratus-lib/props'
+import { activateAsButton, mergeRefs } from '@maratus-lib/props'
 import { getLoadingButtonProps } from './getLoadingButtonProps'
 import { getSharedButtonProps } from './getSharedButtonProps'
-import { NATIVE_BUTTON_ONLY_PROPS } from './nativeButtonOnlyProps'
 
 export function getCustomButton(
-  options: CustomButtonOptions & { as?: ElementType },
+  options: CustomElementProps,
   state: ButtonState,
 ): UseButtonResult<'custom'> {
   const { disabledState, isLoading } = state
   const isDisabled = disabledState !== 'enabled'
-  const elementProps = getSharedButtonProps(options, state)
-  // A React root keeps these names, since it may declare them itself.
-  const { ref, ...sharedProps } =
-    typeof options.as === 'string'
-      ? omitProps(elementProps, NATIVE_BUTTON_ONLY_PROPS)
-      : elementProps
+  const { ref, ...sharedProps } = getSharedButtonProps(options, state)
   const activationProps = isLoading
-    ? getLoadingButtonProps(sharedProps, disabledState)
+    ? getLoadingButtonProps(sharedProps)
     : activateAsButton(sharedProps, { isSuppressed: isDisabled })
 
   return {

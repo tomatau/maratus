@@ -179,7 +179,8 @@ describe('Button native mode', () => {
       })
     }
 
-    it('REQ-013 buttons without a type use the HTML missing-value default', () => {
+    it('REQ-017 a type="button" button activates without submitting its form', () => {
+      const onClick = cy.stub().as('onClick')
       const onSubmit = cy.stub().as('onSubmit')
 
       cy.mount(
@@ -189,13 +190,56 @@ describe('Button native mode', () => {
             onSubmit(event)
           }}
         >
-          <Button>Submit</Button>
+          <Button
+            type="button"
+            onClick={onClick}
+          >
+            Press me
+          </Button>
         </form>,
       )
 
       cy.get('button').click()
-      cy.get('@onSubmit').should('have.been.calledOnce')
+      cy.get('@onClick').should('have.been.calledOnce')
+      cy.get('@onSubmit').should('not.have.been.called')
     })
+
+    for (const { name, fallback, input, type } of [
+      {
+        name: 'without a type',
+        fallback: 'missing-value',
+        input: {},
+        type: undefined,
+      },
+      {
+        name: 'with an invalid type',
+        fallback: 'invalid-value',
+        input: { type: 'invalid' },
+        type: 'invalid',
+      },
+    ]) {
+      it(`REQ-013 buttons ${name} use the HTML ${fallback} default`, () => {
+        const onSubmit = cy.stub().as('onSubmit')
+        const fromJavaScript: object = input
+
+        cy.mount(
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              onSubmit(event)
+            }}
+          >
+            <Button {...fromJavaScript}>Submit</Button>
+          </form>,
+        )
+
+        cy.get('button').should(($button) => {
+          expect($button.attr('type')).to.equal(type)
+        })
+        cy.get('button').click()
+        cy.get('@onSubmit').should('have.been.calledOnce')
+      })
+    }
 
     it('REQ-014 submit buttons support HTML form submission attributes', () => {
       cy.mount(

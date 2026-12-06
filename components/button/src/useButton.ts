@@ -10,9 +10,10 @@ import type {
 } from './Button.types'
 import type { ElementType, JSX } from 'react'
 import { useIsFocusVisible } from '@maratus-lib/focus-modality'
-import { getDisabledState } from '@maratus-lib/props'
+import { getDisabledState, omitProps } from '@maratus-lib/props'
 import { getCustomButton } from './getCustomButton'
 import { getNativeButton } from './getNativeButton'
+import { NATIVE_BUTTON_ONLY_PROPS } from './nativeButtonOnlyProps'
 
 type ButtonInput = {
   as?: ElementType
@@ -42,28 +43,38 @@ export function useButton(options: ButtonInput): UseButtonResult<ButtonMode> {
 }
 
 // Button calls this directly: its own overloads already check its props.
-export function useButtonProps(
-  options: ButtonInput,
-): UseButtonResult<ButtonMode> {
-  const {
-    as = 'button',
-    mode: declaredMode,
-    disabled,
-    disabledBehavior = 'native',
-    isLoading = false,
-  } = options
+export function useButtonProps({
+  as = 'button',
+  mode: declaredMode,
+  disabled,
+  disabledBehavior = 'native',
+  isLoading = false,
+  kind,
+  pressed,
+  ...options
+}: ButtonInput): UseButtonResult<ButtonMode> {
   const mode = getButtonMode(as, declaredMode)
   const state: ButtonState = {
     disabledState: getDisabledState({ disabled, disabledBehavior, isLoading }),
     isFocusVisible: useIsFocusVisible(),
     isLoading,
+    pressed: kind === 'toggle' ? pressed : undefined,
   }
 
   switch (mode) {
     case 'custom':
-      return getCustomButton(options, state)
+      // A React root keeps these names, since it may declare them itself.
+      return getCustomButton(
+        typeof as === 'string'
+          ? omitProps(options, NATIVE_BUTTON_ONLY_PROPS)
+          : options,
+        state,
+      )
     case 'native':
-      return getNativeButton(options, state)
+      return getNativeButton(options, {
+        ...state,
+        isReactRoot: typeof as !== 'string',
+      })
   }
 }
 
