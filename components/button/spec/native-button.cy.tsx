@@ -1,6 +1,9 @@
 import { getByRole } from '@testing-library/react'
 import { Button } from '../src'
 
+// The types forbid aria-pressed, so a consumer can only reach it untyped.
+const authoredAriaPressed = { 'aria-pressed': 'true' }
+
 describe('Button native mode', () => {
   describe('accessibility', () => {
     it('REQ-002 PRD-003 buttons named by text content, aria-label, and aria-labelledby have no automatic axe violations', () => {
@@ -76,9 +79,10 @@ describe('Button native mode', () => {
       cy.get('button').should('have.attr', 'aria-pressed', 'true')
     })
 
-    it('REQ-005 button keeps aria-pressed false for unpressed toggle buttons', () => {
+    it('REQ-005 button keeps aria-pressed false for unpressed toggle buttons, whatever is authored', () => {
       cy.mount(
         <Button
+          {...authoredAriaPressed}
           kind="toggle"
           pressed={false}
         >
@@ -102,8 +106,8 @@ describe('Button native mode', () => {
       cy.get('button').should('have.attr', 'aria-pressed', 'mixed')
     })
 
-    it('REQ-006 command buttons do not set aria-pressed', () => {
-      cy.mount(<Button>Press me</Button>)
+    it('REQ-006 command buttons do not set aria-pressed, whatever is authored', () => {
+      cy.mount(<Button {...authoredAriaPressed}>Press me</Button>)
 
       cy.get('button').should('not.have.attr', 'aria-pressed')
     })
