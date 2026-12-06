@@ -142,12 +142,12 @@ describe('Button default styles', () => {
     })
 
     it(`REQ-021 PRD-004 PRD-027 scopes keyboard focus styles to the focused ${root}`, () => {
-      const view = (state: ButtonProps) => (
+      cy.mount(
         <>
           <style>{THEME}</style>
           <button type="button">Before</button>
           <Button
-            {...({ ...props, ...state } as ButtonProps)}
+            {...props}
             data-testid="focused"
           >
             Settings
@@ -158,50 +158,67 @@ describe('Button default styles', () => {
           >
             Profile
           </Button>
+        </>,
+      )
+
+      cy.contains('button', 'Before').realClick()
+      cy.get('[data-testid="focused"], [data-testid="unfocused"]').should(
+        ($roots) =>
+          expect($roots.filter('[data-focus-visible]')).to.have.lengthOf(0),
+      )
+      cy.realPress('Tab')
+      cy.get('[data-testid="focused"]').should(($subject) => {
+        const element = $subject[0]
+
+        expect(element.ownerDocument.activeElement).to.equal(element)
+        expect(element.getAttribute('data-focus-visible')).to.equal('')
+        expect(element.matches(':focus-visible')).to.equal(true)
+        assertRingVisible(element)
+      })
+
+      // The shared hook marks every root, so the selector needs focus too.
+      cy.get('[data-testid="unfocused"]').should(($subject) => {
+        const element = $subject[0]
+
+        expect(element.getAttribute('data-focus-visible')).to.equal('')
+        expect(element.ownerDocument.activeElement).not.to.equal(element)
+        assertStateTokens(element, '')
+        expect(getComputedStyle(element).outlineStyle).to.equal('none')
+        element.style.setProperty('--ara-button-focus', HOOK_COLOUR)
+        element.style.setProperty(
+          '--ara-button-focus-style',
+          HOOK_OUTLINE_STYLE,
+        )
+        expect(getComputedStyle(element).outlineStyle).to.equal('none')
+        expect(getComputedStyle(element).outlineColor).not.to.equal(HOOK_COLOUR)
+      })
+    })
+
+    it(`REQ-021 PRD-027 applies the focus, pressed, disabled, and loading tokens to the focused ${root}`, () => {
+      const view = (state: ButtonProps) => (
+        <>
+          <style>{THEME}</style>
+          <button type="button">Before</button>
+          <Button
+            {...({ ...props, ...state } as ButtonProps)}
+            data-testid="focused"
+          >
+            Settings
+          </Button>
         </>
       )
 
       cy.mount(view({})).then(({ rerender }) => {
         cy.contains('button', 'Before').realClick()
-        cy.get('[data-testid="focused"], [data-testid="unfocused"]').should(
-          ($roots) =>
-            expect($roots.filter('[data-focus-visible]')).to.have.lengthOf(0),
-        )
         cy.realPress('Tab')
         cy.get('[data-testid="focused"]').should(($subject) => {
           const element = $subject[0]
 
           expect(element.ownerDocument.activeElement).to.equal(element)
-          expect(element.getAttribute('data-focus-visible')).to.equal('')
-          expect(element.matches(':focus-visible')).to.equal(true)
           assertRingVisible(element)
           assertStateTokens(element, '--focus')
         })
         assertStateHooks('[data-testid="focused"]', '--focus')
-        cy.get('[data-testid="focused"]').assertStyleHook({
-          property: 'outline-color',
-          value: HOOK_COLOUR,
-          variable: '--ara-button-focus',
-        })
-
-        // The shared hook marks every root, so the selector needs focus too.
-        cy.get('[data-testid="unfocused"]').should(($subject) => {
-          const element = $subject[0]
-
-          expect(element.getAttribute('data-focus-visible')).to.equal('')
-          expect(element.ownerDocument.activeElement).not.to.equal(element)
-          assertStateTokens(element, '')
-          expect(getComputedStyle(element).outlineStyle).to.equal('none')
-          element.style.setProperty('--ara-button-focus', HOOK_COLOUR)
-          element.style.setProperty(
-            '--ara-button-focus-style',
-            HOOK_OUTLINE_STYLE,
-          )
-          expect(getComputedStyle(element).outlineStyle).to.equal('none')
-          expect(getComputedStyle(element).outlineColor).not.to.equal(
-            HOOK_COLOUR,
-          )
-        })
 
         for (const { props: stateProps, state } of STATE_CASES) {
           cy.then(() => rerender(view(stateProps)))
@@ -220,18 +237,39 @@ describe('Button default styles', () => {
           })
           assertStateHooks('[data-testid="focused"]', state)
         }
+      })
+    })
 
-        // The browser pseudo-class alone keeps the ring, without the hook.
-        cy.get('[data-testid="focused"]').then(($subject) =>
-          $subject[0].removeAttribute('data-focus-visible'),
-        )
-        cy.get('[data-testid="focused"]').should(($subject) => {
-          const element = $subject[0]
+    it(`PRD-027 keeps the focus ring on the ${root} from :focus-visible alone, without the state hook`, () => {
+      cy.mount(
+        <>
+          <style>{THEME}</style>
+          <button type="button">Before</button>
+          <Button
+            {...props}
+            data-testid="root"
+          >
+            Settings
+          </Button>
+        </>,
+      )
 
-          expect(element.matches(':focus-visible')).to.equal(true)
-          expect(getComputedStyle(element).outlineColor).to.equal(HOOK_COLOUR)
-          assertRingVisible(element)
-        })
+      cy.contains('button', 'Before').realClick()
+      cy.realPress('Tab')
+      cy.get('[data-testid="root"]').should('have.attr', 'data-focus-visible')
+      cy.get('[data-testid="root"]').then(($subject) =>
+        $subject[0].removeAttribute('data-focus-visible'),
+      )
+      cy.get('[data-testid="root"]').should(($subject) => {
+        const element = $subject[0]
+
+        expect(element.matches(':focus-visible')).to.equal(true)
+        assertRingVisible(element)
+      })
+      cy.get('[data-testid="root"]').assertStyleHook({
+        property: 'outline-color',
+        value: HOOK_COLOUR,
+        variable: '--ara-button-focus',
       })
     })
 
