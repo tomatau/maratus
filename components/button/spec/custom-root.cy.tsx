@@ -91,6 +91,34 @@ describe('Button custom mode', () => {
     cy.auditA11y()
   })
 
+  it('REQ-023 keeps the button role over an authored role while idle and loading', () => {
+    // The types forbid role, so a consumer can only reach it untyped.
+    const authoredRole = { role: 'heading' }
+    const view = (isLoading: boolean) => (
+      <main>
+        <Button
+          as="span"
+          {...authoredRole}
+          isLoading={isLoading}
+        >
+          Save
+        </Button>
+      </main>
+    )
+    const assertButton = () =>
+      cy.get('main').should(($main) => {
+        expect(
+          getByRole($main[0], 'button', { name: 'Save' }).getAttribute('role'),
+        ).to.equal('button')
+      })
+
+    cy.mount(view(false)).then(({ rerender }) => {
+      assertButton()
+      cy.then(() => rerender(view(true)))
+      assertButton()
+    })
+  })
+
   it('REQ-025 PRD-023 non-native roots activate through Enter and Space', () => {
     const onClick = cy.stub().as('onClick')
 
