@@ -245,17 +245,23 @@ describe('Button loading focus', () => {
     })
   })
 
-  it('PRD-018 preserves an authored tabIndex on a custom root with native loading behaviour', () => {
+  it('PRD-018 preserves an authored tab stop on a custom root with native loading behaviour', () => {
     cy.mount(
-      <Button
-        as="span"
-        isLoading
-        tabIndex={0}
-      >
-        Save
-      </Button>,
+      <>
+        <Button
+          as="span"
+          isLoading
+          tabIndex={1}
+        >
+          Save
+        </Button>
+        <button type="button">After</button>
+      </>,
     )
 
-    cy.get('span').should('have.attr', 'tabindex', '0')
+    // A positive tabindex comes before every tabindex 0 element.
+    cy.contains('button', 'After').focus()
+    cy.realPress(['Shift', 'Tab'])
+    cy.get('span').should('be.focused').and('have.attr', 'tabindex', '1')
   })
 })

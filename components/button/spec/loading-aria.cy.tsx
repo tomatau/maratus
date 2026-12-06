@@ -72,9 +72,11 @@ describe('Button loading ARIA', () => {
         cy.get('@onClick').should('have.callCount', calls)
         // A natively disabled button takes no focus.
         if (isLoading && isNativeDisabled) return
-        cy.get(tag).focus().realPress('Enter')
-        if (!isLoading) calls += 1
-        cy.get('@onClick').should('have.callCount', calls)
+        for (const key of ['Enter', 'Space'] as const) {
+          cy.get(tag).focus().realPress(key)
+          if (!isLoading) calls += 1
+          cy.get('@onClick').should('have.callCount', calls)
+        }
       }
       const assertState = (isLoading: boolean) => {
         cy.get(tag)
