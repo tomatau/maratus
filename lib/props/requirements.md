@@ -62,11 +62,11 @@
 
 ### suppressActivation
 
-| ID      | Requirement                                                                                                                                                | Surfaces           | Applicability |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------- |
-| PRD-009 | When suppressed, `suppressActivation` must drop the pointer activation handlers: `onClick`, `onMouseDown`, `onPointerDown`, and `onTouchStart`.            | suppressActivation | Current       |
-| PRD-010 | When suppressed, `suppressActivation` must keep `onKeyDown` and `onKeyUp` but skip Enter and Space, preventing their default, and pass every other key on. | suppressActivation | Current       |
-| PRD-011 | When not suppressed, `suppressActivation` must return the same props object.                                                                               | suppressActivation | Current       |
+| ID      | Requirement                                                                                                                                                                                                                                                                            | Surfaces           | Applicability |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------- |
+| PRD-009 | When suppressed, `suppressActivation` must drop the pointer activation handlers: `onClick`, `onMouseDown`, `onPointerDown`, and `onTouchStart`.                                                                                                                                        | suppressActivation | Current       |
+| PRD-010 | When suppressed, `suppressActivation` must wrap each given `onKeyDown` and `onKeyUp`, and add each missing one when `guardKeys` is `true`, but not otherwise. Each wrapper must skip Enter and Space, preventing their default, and pass every other key to the given handler, if any. | suppressActivation | Current       |
+| PRD-011 | When not suppressed, `suppressActivation` must return the same props object.                                                                                                                                                                                                           | suppressActivation | Current       |
 
 ### preventActivationBehavior
 
@@ -149,10 +149,77 @@ function omitPropWithWarning<TProps extends object, TKey extends string>(
   message: string,
 ): Omit<TProps, TKey>
 
-function suppressActivation<TProps extends ActivationHandlers>(
+// `& object` stops the all-optional handlers type from rejecting props without handlers.
+function suppressActivation<TProps extends ActivationHandlers & object>(
+  props: TProps,
+  isSuppressed: false,
+  options?: { guardKeys?: boolean },
+): TProps
+function suppressActivation<TProps extends ActivationHandlers & object>(
+  props: TProps,
+  isSuppressed: true,
+  options: { guardKeys: true },
+): Guarded<TProps>
+function suppressActivation<TProps extends ActivationHandlers & object>(
   props: TProps,
   isSuppressed: boolean,
-): TProps
+  options?: { guardKeys?: boolean },
+): MaybeSuppressed<TProps>
+
+// Both results distribute over TProps, so each union member keeps its own props.
+type Guarded<TProps> = TProps extends unknown
+  ? Omit<TProps, keyof ActivationHandlers> & KeyHandlers<TProps>
+  : never
+
+// A wrapped handler takes a React keyboard event, narrowed to the supplied
+// handler's event type. A guard added without a handler takes any such event.
+type KeyHandlers<TProps> = {
+  [Name in 'onKeyDown' | 'onKeyUp']: (
+    event: HandlerEvent<TProps, Name, React.KeyboardEvent<Element>>,
+  ) => void
+}
+
+// TFallback, narrowed to the supplied handler's event when that says more.
+type HandlerEvent<TProps, TName, TFallback> =
+  HandlerIn<TProps, TName> extends never
+    ? TFallback
+    : HandlerIn<TProps, TName> extends (event: infer TEvent) => void
+      ? unknown extends TEvent
+        ? TFallback
+        : TEvent & TFallback
+      : TFallback
+
+type HandlerIn<TProps, TName> = NonNullable<TProps[TName & keyof TProps]>
+
+// Pointer handlers may be gone. A supplied key handler stays required, and any other may be a guard or absent.
+type MaybeSuppressed<TProps> = TProps extends unknown
+  ? Omit<TProps, keyof ActivationHandlers> &
+      Partial<
+        Pick<
+          TProps,
+          Extract<
+            keyof TProps,
+            'onClick' | 'onMouseDown' | 'onPointerDown' | 'onTouchStart'
+          >
+        >
+      > &
+      Pick<KeyHandlers<TProps>, SuppliedKeyHandlerName<TProps>> &
+      Partial<Omit<KeyHandlers<TProps>, SuppliedKeyHandlerName<TProps>>>
+  : never
+
+// Key handlers the props always carry as a callable. An index signature declares none.
+type SuppliedKeyHandlerName<TProps> = {
+  [Name in DeclaredKeyHandlerName<TProps>]: [TProps] extends [
+    Record<Name, NonNullable<ActivationHandlers[Name]>>,
+  ]
+    ? Name
+    : never
+}[DeclaredKeyHandlerName<TProps>]
+
+type DeclaredKeyHandlerName<TProps> = Extract<
+  keyof { [Key in keyof TProps as string extends Key ? never : Key]: never },
+  'onKeyDown' | 'onKeyUp'
+>
 ```
 
 - `mergeRefs` caches callbacks in `WeakMap`s keyed by ref, so a cached callback lasts no longer than its refs.
