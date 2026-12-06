@@ -152,7 +152,7 @@ describe('Button custom mode', () => {
     })
   }
 
-  it('REQ-028 non-native roots do not expose native button-only attributes', () => {
+  it('PRD-013 custom intrinsic roots drop native Button props', () => {
     const nativeProps: object = {
       form: 'settings-form',
       formAction: '/save',

@@ -43,6 +43,28 @@ export function RootModes() {
   )
 }
 
+// PRD-013 PRD-014 only intrinsic custom roots exclude native Button props.
+export function NativeNamedProps() {
+  function FormRoot(_props: { formAction: number }) {
+    return null
+  }
+
+  return (
+    <>
+      <Button
+        as={FormRoot}
+        mode="custom"
+        formAction={42}
+      />
+      <Button
+        as="div"
+        // @ts-expect-error Intrinsic custom roots exclude native Button props.
+        formAction="/save"
+      />
+    </>
+  )
+}
+
 function RouterButton(_props: { to: string }) {
   return null
 }

@@ -104,7 +104,7 @@ export function useButtonWithMixedRoots(
   useButton(options)
 }
 
-// REQ-028 custom roots take global props and exclude native button attributes.
+// PRD-013 custom intrinsic roots take global props and exclude native Button props.
 export function useCustomRootProps() {
   useButton({
     as: 'div',
@@ -116,14 +116,43 @@ export function useCustomRootProps() {
     },
   })
 
-  // @ts-expect-error Intrinsic custom roots exclude native button attributes.
+  // @ts-expect-error Intrinsic custom roots exclude native Button props.
   useButton({ as: 'div', type: 'submit' })
-  const adapter = {
-    as: Router,
+
+  type NativeOnlyProp =
+    | 'form'
+    | 'formAction'
+    | 'formEncType'
+    | 'formMethod'
+    | 'formNoValidate'
+    | 'formTarget'
+    | 'type'
+  expectTypeOf<
+    Pick<UseButtonOptions<'custom'>, NativeOnlyProp>
+  >().toEqualTypeOf<Partial<Record<NativeOnlyProp, never>>>()
+}
+
+// PRD-014 React roots keep declared props that intrinsic roots exclude.
+export function useAdapterRootProps() {
+  const { buttonProps } = useButton({
+    as: FormRouter,
     mode: 'custom',
-    to: '/settings',
+    formAction: 42,
+    type: 'route',
+  })
+  expectTypeOf(buttonProps.formAction).toEqualTypeOf<number>()
+  expectTypeOf(buttonProps.type).toEqualTypeOf<'route'>()
+
+  const wrongFormAction = {
+    as: FormRouter,
+    mode: 'custom',
     formAction: '/save',
+    type: 'route',
   } as const
-  // @ts-expect-error Custom adapters exclude native button attributes.
-  useButton(adapter)
+  // @ts-expect-error React roots keep their declared prop types.
+  useButton(wrongFormAction)
+}
+
+function FormRouter(_props: { formAction: number; type: 'route' }) {
+  return null
 }

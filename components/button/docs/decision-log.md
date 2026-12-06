@@ -28,7 +28,7 @@ anything a requirement or doc already states stay out; link to them instead.
 
 - **Decision:** a custom intrinsic root rejects and drops a fixed set of
   native Button props, such as `type` and `form`, and a React root keeps the
-  props it declares ([awaiting rows](../requirements.md#prospective)).
+  props it declares (PRD-013, PRD-014).
 - **Why:** intrinsic custom roots use a fixed prop contract, while React
   adapters can declare props with the same names.
 - **Ruled out:** native Button props on every root, and filtering by mode,

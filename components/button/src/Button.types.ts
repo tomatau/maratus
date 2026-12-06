@@ -41,9 +41,7 @@ type CustomElementProps = Omit<
 
 export type ButtonBaseProps = NativeElementProps & ButtonStateOptions
 
-export type CustomButtonOptions = CustomElementProps &
-  ButtonStateOptions &
-  Partial<Record<(typeof NATIVE_BUTTON_ONLY_PROPS)[number], never>>
+export type CustomButtonOptions = CustomElementProps & ButtonStateOptions
 
 type ButtonStateHooks = {
   'data-focus-visible'?: ''
@@ -84,10 +82,12 @@ export type ButtonComponentRoot = Exclude<ElementType, IntrinsicRoot>
 
 type IntrinsicOptions = {
   native: ButtonBaseProps & { as?: 'button'; mode?: never }
-  custom: CustomButtonOptions & {
-    as: Exclude<IntrinsicRoot, 'button'>
-    mode?: never
-  }
+  // A React root may declare these names itself, so only tags exclude them.
+  custom: CustomButtonOptions &
+    Partial<Record<(typeof NATIVE_BUTTON_ONLY_PROPS)[number], never>> & {
+      as: Exclude<IntrinsicRoot, 'button'>
+      mode?: never
+    }
 }
 
 type AdapterProps<TRoot extends ButtonComponentRoot> = Omit<
