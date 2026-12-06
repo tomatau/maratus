@@ -274,7 +274,7 @@
     },
     "lib/props": {
       "name": "@maratus-lib/props",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "dependencies": {
         "@maratus-lib/development": "0.1.0",
       },
@@ -356,17 +356,17 @@
     },
     "packages/maratus-manifest": {
       "name": "@maratus/manifest",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "devDependencies": {
         "@maratus/utils": "workspace:*",
       },
     },
     "registry/boolean-control": {
       "name": "@maratus-registry/boolean-control",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
-        "@maratus-lib/props": "0.4.1",
-        "@maratus-registry/field": "0.4.4",
+        "@maratus-lib/props": "0.5.0",
+        "@maratus-registry/field": "0.4.5",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",
@@ -376,10 +376,10 @@
     },
     "registry/button": {
       "name": "@maratus-registry/button",
-      "version": "0.8.2",
+      "version": "0.9.0",
       "dependencies": {
         "@maratus-lib/focus-modality": "0.3.0",
-        "@maratus-lib/props": "0.4.1",
+        "@maratus-lib/props": "0.5.0",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",
@@ -389,11 +389,11 @@
     },
     "registry/choice-control": {
       "name": "@maratus-registry/choice-control",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
-        "@maratus-lib/props": "0.4.1",
+        "@maratus-lib/props": "0.5.0",
         "@maratus-lib/roving-focus": "0.1.0",
-        "@maratus-registry/field": "0.4.4",
+        "@maratus-registry/field": "0.4.5",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",
@@ -403,11 +403,11 @@
     },
     "registry/choices-control": {
       "name": "@maratus-registry/choices-control",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
-        "@maratus-lib/props": "0.4.1",
+        "@maratus-lib/props": "0.5.0",
         "@maratus-lib/roving-focus": "0.1.0",
-        "@maratus-registry/field": "0.4.4",
+        "@maratus-registry/field": "0.4.5",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",
@@ -417,9 +417,9 @@
     },
     "registry/field": {
       "name": "@maratus-registry/field",
-      "version": "0.4.4",
+      "version": "0.4.5",
       "dependencies": {
-        "@maratus-lib/props": "0.4.1",
+        "@maratus-lib/props": "0.5.0",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",
@@ -429,10 +429,10 @@
     },
     "registry/link": {
       "name": "@maratus-registry/link",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "dependencies": {
         "@maratus-lib/focus-modality": "0.3.0",
-        "@maratus-lib/props": "0.4.1",
+        "@maratus-lib/props": "0.5.0",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",
@@ -451,10 +451,10 @@
     },
     "registry/text-control": {
       "name": "@maratus-registry/text-control",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "dependencies": {
-        "@maratus-lib/props": "0.4.1",
-        "@maratus-registry/field": "0.4.4",
+        "@maratus-lib/props": "0.5.0",
+        "@maratus-registry/field": "0.4.5",
       },
       "peerDependencies": {
         "clsx": "^2.1.1",

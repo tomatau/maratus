@@ -1,6 +1,6 @@
 {
   "name": "@maratus-registry/text-control",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": false,
   "files": [
     "css-files",
@@ -10,8 +10,8 @@
   ],
   "type": "module",
   "dependencies": {
-    "@maratus-lib/props": "0.4.1",
-    "@maratus-registry/field": "0.4.4"
+    "@maratus-lib/props": "0.5.0",
+    "@maratus-registry/field": "0.4.5"
   },
   "peerDependencies": {
     "clsx": "^2.1.1",
