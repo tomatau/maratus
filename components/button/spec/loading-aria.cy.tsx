@@ -53,7 +53,7 @@ describe('Button loading ARIA', () => {
     isNativeDisabled,
     ariaDisabled,
   } of roots) {
-    it(`PRD-001 PRD-015 PRD-016${nativeId} REQ-004 REQ-008 GPRD-008 exposes loading semantics only while loading on a ${name}`, () => {
+    it(`PRD-001 PRD-015 ${isNativeDisabled ? 'REQ-031' : 'PRD-016'}${nativeId} REQ-004 REQ-008 GPRD-008 exposes loading semantics only while loading on a ${name}`, () => {
       const view = (isLoading: boolean) => (
         <Button
           {...props}
@@ -96,21 +96,28 @@ describe('Button loading ARIA', () => {
       })
     })
 
-    it(`PRD-016 GPRD-006 owns aria-disabled over a supplied false while loading on a ${name}`, () => {
-      cy.mount(
-        <Button
-          {...props}
-          aria-disabled={false}
-          isLoading
-        >
-          Save
-        </Button>,
-      )
+    for (const { supplied, nativeDisabledId } of [
+      { supplied: false, nativeDisabledId: 'REQ-030' },
+      { supplied: true, nativeDisabledId: 'REQ-031' },
+    ]) {
+      it(`${isNativeDisabled ? nativeDisabledId : 'PRD-016'} GPRD-006 owns aria-disabled over a supplied ${supplied} while loading on a ${name}`, () => {
+        cy.mount(
+          <Button
+            {...props}
+            aria-disabled={supplied}
+            isLoading
+          >
+            Save
+          </Button>,
+        )
 
-      cy.get(tag).should(($button) => {
-        expect($button[0].getAttribute('aria-disabled')).to.equal(ariaDisabled)
+        cy.get(tag).should(($button) => {
+          expect($button[0].getAttribute('aria-disabled')).to.equal(
+            ariaDisabled,
+          )
+        })
       })
-    })
+    }
 
     it(`PRD-005 keeps an authored false aria-busy in either state and still suppresses activation on a ${name}`, () => {
       const onClick = cy.stub().as('onClick')

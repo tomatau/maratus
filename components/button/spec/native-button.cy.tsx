@@ -13,11 +13,20 @@ describe('Button native mode', () => {
   })
 
   describe('native states and semantics', () => {
-    for (const { scenario, props } of [
-      { scenario: 'omitted', props: {} },
-      { scenario: 'supplied as false', props: { 'aria-disabled': false } },
+    for (const { scenario, id, props } of [
+      { scenario: 'omitted', id: 'REQ-031', props: {} },
+      {
+        scenario: 'supplied as false',
+        id: 'REQ-030',
+        props: { 'aria-disabled': false },
+      },
+      {
+        scenario: 'supplied as true',
+        id: 'REQ-031',
+        props: { 'aria-disabled': true },
+      },
     ]) {
-      it(`REQ-003 REQ-004 PRD-016 button uses native disabled behaviour by default, with aria-disabled ${scenario}`, () => {
+      it(`REQ-003 REQ-004 ${id} button uses native disabled behaviour by default, with aria-disabled ${scenario}`, () => {
         cy.mount(
           <Button
             {...props}
