@@ -14,7 +14,7 @@
     "format:check": "oxfmt --check ."
   },
   "dependencies": {
-    "@maratus-lib/development": "workspace:*"
+    "@maratus-lib/development": "0.1.0"
   },
   "devDependencies": {
     "@maratus/bun": "workspace:*",
