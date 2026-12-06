@@ -1,6 +1,6 @@
 {
   "name": "@maratus-registry/link",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": false,
   "files": [
     "css-files",
@@ -11,7 +11,7 @@
   "type": "module",
   "dependencies": {
     "@maratus-lib/focus-modality": "0.3.0",
-    "@maratus-lib/props": "0.4.0"
+    "@maratus-lib/props": "0.4.1"
   },
   "peerDependencies": {
     "clsx": "^2.1.1",

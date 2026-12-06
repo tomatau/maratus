@@ -1,5 +1,11 @@
 # @maratus-lib/props
 
+## 0.4.1
+
+### Patch Changes
+
+- e92b693: `@maratus-lib/props` depends on `@maratus-lib/development` at an exact version instead of `workspace:*`, which npm could not install.
+
 ## 0.4.0
 
 ### Minor Changes
