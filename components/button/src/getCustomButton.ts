@@ -1,7 +1,6 @@
 import type {
-  ButtonComponentRoot,
   ButtonState,
-  UseButtonOptions,
+  CustomButtonOptions,
   UseButtonResult,
 } from './Button.types'
 import { activateAsButton, mergeRefs, omitProps } from '@maratus-lib/props'
@@ -9,9 +8,7 @@ import { getSharedButtonProps } from './getSharedButtonProps'
 import { NATIVE_BUTTON_ONLY_PROPS } from './nativeButtonOnlyProps'
 
 export function getCustomButton(
-  options:
-    | UseButtonOptions<'custom'>
-    | UseButtonOptions<'custom', ButtonComponentRoot>,
+  options: CustomButtonOptions,
   state: ButtonState,
 ): UseButtonResult<'custom'> {
   const { disabledState } = state

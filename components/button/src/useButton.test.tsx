@@ -51,17 +51,89 @@ describe(useButton, () => {
       />,
     )
     expect(viaComponent).toContain('data-to="/settings"')
+    expect(viaComponent).toContain('role="button"')
     expect(renderToString(<HookRouterButton />)).toBe(viaComponent)
   })
 
-  test('PRD-009 requires a mode for React roots at runtime', () => {
-    const Root = () => <button />
-    expect(() =>
-      // @ts-expect-error Simulate props arriving from JavaScript.
-      renderToString(<Button as={Root} />),
-    ).toThrow('Button requires a mode when as is a React component.')
+  test('PRD-009 GPRD-004 returns only the named prop bag and omits as and mode from it', () => {
+    function PropBags() {
+      const intrinsic = useButton({ as: 'button' })
+      const native = useButton({ as: AdapterButton, mode: 'native', to: '/a' })
+      const custom = useButton({ as: AdapterButton, mode: 'custom', to: '/a' })
+
+      const keys = [intrinsic, native, custom].map((result) =>
+        [
+          ...Object.keys(result),
+          ...['as', 'mode'].filter((key) => key in result.buttonProps),
+        ].join(','),
+      )
+      return <output>{keys.join(' | ')}</output>
+    }
+
+    expect(renderToString(<PropBags />)).toBe(
+      '<output>buttonProps | buttonProps | buttonProps</output>',
+    )
+  })
+
+  test('PRD-012 defaults to a native button and gives other intrinsic roots custom semantics', () => {
+    function IntrinsicRoots() {
+      const fallback = useButton({ disabled: true }).buttonProps
+      const custom = useButton({ as: 'span', disabled: true }).buttonProps
+
+      return (
+        <>
+          <button {...fallback} />
+          <span {...custom} />
+        </>
+      )
+    }
+
+    const markup = renderToString(<IntrinsicRoots />)
+    expect(markup).toMatch(/<button[^>]* disabled=""/)
+    expect(markup).not.toMatch(/<button[^>]* role=/)
+    expect(markup).toMatch(/<span[^>]* role="button"/)
+    expect(markup).not.toMatch(/<span[^>]* disabled=/)
+  })
+
+  test('PRD-012 treats a React root without a mode as native at runtime', () => {
+    function DefaultModeHookButton() {
+      const { buttonProps } = useButton({
+        // @ts-expect-error Simulate options arriving from JavaScript.
+        as: AdapterButton,
+        to: '/settings',
+        disabled: true,
+      })
+      return <button {...buttonProps} />
+    }
+
+    function NativeModeHookButton() {
+      const { buttonProps } = useButton({
+        as: AdapterButton,
+        mode: 'native',
+        to: '/settings',
+        disabled: true,
+      })
+      return <button {...buttonProps} />
+    }
+
+    const viaDefault = renderToString(<DefaultModeHookButton />)
+
+    expect(viaDefault).toBe(renderToString(<NativeModeHookButton />))
+    expect(viaDefault).toContain('disabled=""')
   })
 })
+
+function AdapterButton({
+  to,
+  ...props
+}: ComponentPropsWithoutRef<'button'> & { to: string }) {
+  return (
+    <button
+      {...props}
+      data-to={to}
+    />
+  )
+}
 
 function NativeHookButton() {
   const { buttonProps } = useButton({ children: 'Save' })

@@ -1,7 +1,6 @@
 import type {
-  ButtonComponentRoot,
+  ButtonBaseProps,
   ButtonState,
-  UseButtonOptions,
   UseButtonResult,
 } from './Button.types'
 import type { MouseEvent } from 'react'
@@ -9,9 +8,7 @@ import { suppressActivation } from '@maratus-lib/props'
 import { getSharedButtonProps } from './getSharedButtonProps'
 
 export function getNativeButton(
-  options:
-    | UseButtonOptions<'native'>
-    | UseButtonOptions<'native', ButtonComponentRoot>,
+  options: ButtonBaseProps,
   state: ButtonState,
 ): UseButtonResult<'native'> {
   const { disabledState } = state

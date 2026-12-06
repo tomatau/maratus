@@ -38,7 +38,7 @@ anything a requirement or doc already states stay out; link to them instead.
 
 - **Decision:** `useButton` takes the same `as` as `Button`, defaulting to
   `button`, and accepts `mode` only for React component roots (PRD-007,
-  PRD-009, [awaiting rows](../requirements.md#prospective)).
+  PRD-009, PRD-012).
 - **Why:** an intrinsic root and a React adapter can share a mode but filter
   props differently, so the hook needs the root, not just the mode.
 - **Ruled out:** `mode` without `as` for intrinsic roots, a second way to say
@@ -48,7 +48,7 @@ anything a requirement or doc already states stay out; link to them instead.
 
 - **Decision:** infer the mode for intrinsic roots, and require `mode` in the
   types for React component roots. At runtime, a React root without one is
-  native (PRD-009, [awaiting rows](../requirements.md#prospective)).
+  native (PRD-012).
 - **Why:** an adapter can render a native button, which Button cannot see from
   the component. The types already catch a missing mode, so JavaScript
   callers get the common case instead of a crash.

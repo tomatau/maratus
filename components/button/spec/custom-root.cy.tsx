@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react'
-import { Button, useButton } from '../src'
+import { Button } from '../src'
 
 describe('Button custom mode', () => {
   it('GPRD-001 GPRD-002 REQ-023 REQ-024 REQ-027 non-native intrinsic roots expose button semantics when rendered with as', () => {
@@ -36,45 +36,6 @@ describe('Button custom mode', () => {
       .and('have.attr', 'role', 'button')
       .and('have.attr', 'tabindex', '0')
       .and('not.have.attr', 'disabled')
-  })
-
-  it('PRD-009 resolves hook roots and omits root selection options from the prop bag', () => {
-    function NativeRoot(props: ComponentPropsWithoutRef<'button'>) {
-      return <button {...props} />
-    }
-
-    function HookRoots() {
-      const { buttonProps: native } = useButton({
-        as: NativeRoot,
-        mode: 'native',
-        type: 'submit',
-        disabled: true,
-        children: 'Save',
-      })
-      const { buttonProps: custom } = useButton({
-        as: 'div',
-        children: 'Settings',
-      })
-
-      return (
-        <>
-          <NativeRoot {...native} />
-          <div {...custom} />
-          <output>
-            {['as', 'mode']
-              .filter((key) => key in native || key in custom)
-              .join(',')}
-          </output>
-        </>
-      )
-    }
-
-    cy.mount(<HookRoots />)
-    cy.contains('button', 'Save')
-      .should('be.disabled')
-      .and('have.attr', 'type', 'submit')
-    cy.contains('div', 'Settings').should('have.attr', 'role', 'button')
-    cy.get('output').should('have.text', '')
   })
 
   it('REQ-025 non-native roots activate through keyboard interaction', () => {

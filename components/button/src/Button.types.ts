@@ -41,14 +41,9 @@ type CustomElementProps = Omit<
 
 export type ButtonBaseProps = NativeElementProps & ButtonStateOptions
 
-type CustomButtonOptions = CustomElementProps &
+export type CustomButtonOptions = CustomElementProps &
   ButtonStateOptions &
   Partial<Record<(typeof NATIVE_BUTTON_ONLY_PROPS)[number], never>>
-
-type ButtonModeOptions = {
-  native: ButtonBaseProps
-  custom: CustomButtonOptions
-}
 
 type ButtonStateHooks = {
   'data-focus-visible'?: ''
@@ -71,11 +66,11 @@ export type CustomButtonRootProps = Omit<
 
 type ButtonModes = {
   custom: {
-    options: CustomButtonOptions & { mode: 'custom' }
+    options: CustomButtonOptions
     result: { buttonProps: CustomButtonRootProps }
   }
   native: {
-    options: ButtonBaseProps & { mode?: 'native' }
+    options: ButtonBaseProps
     result: { buttonProps: NativeButtonRootProps }
   }
 }
@@ -105,7 +100,7 @@ type ReactRootProps<
   TMode extends ButtonMode,
 > = TRoot extends ButtonComponentRoot
   ? AdapterProps<TRoot> & { as: TRoot } & {
-        [Mode in TMode]: ButtonModeOptions[Mode] & { mode: Mode }
+        [Mode in TMode]: ButtonModes[Mode]['options'] & { mode: Mode }
       }[TMode]
   : never
 
@@ -113,7 +108,7 @@ export type UseButtonOptions<
   TMode extends ButtonMode = 'native',
   TRoot extends ButtonComponentRoot = never,
 > = [TRoot] extends [never]
-  ? IntrinsicOptions[TMode] | (ButtonModes[TMode]['options'] & { as?: never })
+  ? IntrinsicOptions[TMode]
   : ReactRootProps<TRoot, TMode>
 
 export type UseButtonResult<
@@ -123,14 +118,23 @@ export type UseButtonResult<
   ? ButtonModes[TMode]['result']
   : {
       buttonProps: ButtonModes[TMode]['result']['buttonProps'] &
-        Omit<AdapterProps<TRoot>, keyof ButtonModeOptions[TMode]>
+        Omit<AdapterProps<TRoot>, keyof ButtonModes[TMode]['options']>
     }
 
-export type ButtonProps<TRoot extends ButtonComponentRoot = never> = [
-  TRoot,
-] extends [never]
-  ? IntrinsicOptions[ButtonMode]
-  : ReactRootProps<TRoot, ButtonMode>
+export type IntrinsicButtonMode<TRoot extends IntrinsicRoot> =
+  TRoot extends 'button' ? 'native' : 'custom'
+
+// Custom tags share one branch, so a choice between them stays assignable.
+type CustomTagProps<TTag extends IntrinsicRoot> = [TTag] extends [never]
+  ? never
+  : IntrinsicOptions['custom'] & { as: TTag }
+
+export type ButtonProps<TRoot extends ElementType = IntrinsicRoot> =
+  | ('button' extends TRoot ? IntrinsicOptions['native'] : never)
+  | CustomTagProps<Exclude<Extract<TRoot, IntrinsicRoot>, 'button'>>
+  | (TRoot extends ButtonComponentRoot
+      ? ReactRootProps<TRoot, ButtonMode>
+      : never)
 
 // The disabled option and loading, resolved against disabledBehavior.
 export type ButtonDisabledState = DisabledState
