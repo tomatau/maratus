@@ -357,7 +357,7 @@
     },
     "packages/maratus-manifest": {
       "name": "@maratus/manifest",
-      "version": "0.8.3",
+      "version": "0.8.4",
       "devDependencies": {
         "@maratus/utils": "workspace:*",
       },
