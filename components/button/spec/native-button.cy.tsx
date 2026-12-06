@@ -1,12 +1,25 @@
+import { getByRole } from '@testing-library/react'
 import { Button } from '../src'
 
 describe('Button native mode', () => {
   describe('accessibility', () => {
-    it('REQ-002 PRD-003 button renders native button semantics and has no automatic axe violations', () => {
-      cy.mount(<Button>Press me</Button>)
+    it('REQ-002 PRD-003 buttons named by text content, aria-label, and aria-labelledby have no automatic axe violations', () => {
+      cy.mount(
+        <main>
+          <Button>Press me</Button>
+          <Button aria-label="Open profile" />
+          <span id="help-label">Open help</span>
+          <Button aria-labelledby="help-label" />
+        </main>,
+      )
 
-      cy.get('button').should('have.text', 'Press me')
-
+      cy.get('main').should(($main) => {
+        for (const name of ['Press me', 'Open profile', 'Open help']) {
+          expect(getByRole($main[0], 'button', { name }).tagName).to.equal(
+            'BUTTON',
+          )
+        }
+      })
       cy.injectAxeAtRoot()
       cy.auditA11y()
     })
