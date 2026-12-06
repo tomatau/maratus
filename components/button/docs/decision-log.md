@@ -26,11 +26,10 @@ anything a requirement or doc already states stay out; link to them instead.
 ## The focus ring follows the focused root (2026-12-05)
 
 - **Decision:** focus styles need focus as well as the shared hook, with a
-  style token and a solid fallback (PRD-004,
-  [awaiting rows](../requirements.md#prospective),
+  style token and a solid fallback (REQ-021, PRD-027, PRD-028,
   [State Tokens](../../../docs/COMPONENTS.md#state-tokens)).
-- **Why:** the hook is set on every root at once, and a custom root under it
-  may get no ring from the browser.
+- **Why:** the hook marks every root at once, so it alone styled an unfocused
+  sibling, and a custom root may get no browser ring.
 - **Ruled out:** styling every root with the hook, and no fallback.
 
 ## Only intrinsic custom roots filter native Button props (2026-12-05)

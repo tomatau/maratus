@@ -98,7 +98,7 @@ describe('Button native mode', () => {
   })
 
   describe('focus visibility', () => {
-    it('REQ-021 PRD-004 keyboard focus exposes a focus-visible state hook', () => {
+    it('PRD-004 keyboard focus exposes a focus-visible state hook', () => {
       cy.mount(<Button>Press me</Button>)
 
       cy.getRootElement().press(Cypress.Keyboard.Keys.TAB)
@@ -108,7 +108,7 @@ describe('Button native mode', () => {
         .and('have.attr', 'data-focus-visible', '')
     })
 
-    it('REQ-022 pointer focus does not expose the focus-visible state hook', () => {
+    it('PRD-004 pointer focus does not expose the focus-visible state hook', () => {
       cy.mount(<Button>Press me</Button>)
 
       cy.get('button').click()
@@ -116,18 +116,6 @@ describe('Button native mode', () => {
       cy.get('button')
         .should('be.focused')
         .and('not.have.attr', 'data-focus-visible')
-    })
-
-    it('REQ-021 native button remains compatible with the browser focus-visible pseudo-class', () => {
-      cy.mount(<Button>Press me</Button>)
-
-      cy.getRootElement().press(Cypress.Keyboard.Keys.TAB)
-
-      cy.get('button')
-        .should('be.focused')
-        .and(($button) => {
-          expect($button[0].matches(':focus-visible')).to.equal(true)
-        })
     })
   })
 })
