@@ -62,11 +62,11 @@
 
 ### suppressActivation
 
-| ID      | Requirement                                                                                                                                                                                                                                           | Surfaces           | Applicability |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------- |
-| PRD-009 | When suppressed, `suppressActivation` must drop the pointer activation handlers: `onClick`, `onMouseDown`, `onPointerDown`, and `onTouchStart`.                                                                                                       | suppressActivation | Current       |
-| PRD-010 | When suppressed, `suppressActivation` must keep `onKeyDown` and `onKeyUp` but skip Enter and Space, preventing their default, and pass every other key on. When suppressed with neither `onKeyDown` nor `onKeyUp` given, it must add neither handler. | suppressActivation | Current       |
-| PRD-011 | When not suppressed, `suppressActivation` must return the same props object.                                                                                                                                                                          | suppressActivation | Current       |
+| ID      | Requirement                                                                                                                                                                                                                                                                            | Surfaces           | Applicability |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------- |
+| PRD-009 | When suppressed, `suppressActivation` must drop the pointer activation handlers: `onClick`, `onMouseDown`, `onPointerDown`, and `onTouchStart`.                                                                                                                                        | suppressActivation | Current       |
+| PRD-010 | When suppressed, `suppressActivation` must wrap each given `onKeyDown` and `onKeyUp`, and add each missing one when `guardKeys` is `true`, but not otherwise. Each wrapper must skip Enter and Space, preventing their default, and pass every other key to the given handler, if any. | suppressActivation | Current       |
+| PRD-011 | When not suppressed, `suppressActivation` must return the same props object.                                                                                                                                                                                                           | suppressActivation | Current       |
 
 ### preventActivationBehavior
 
@@ -151,7 +151,14 @@ function omitPropWithWarning<TProps extends object, TKey extends string>(
 
 function suppressActivation<TProps extends ActivationHandlers>(
   props: TProps,
+  isSuppressed: true,
+  options: { guardKeys: true },
+): Omit<TProps, keyof ActivationHandlers> &
+  Required<Pick<ActivationHandlers, 'onKeyDown' | 'onKeyUp'>>
+function suppressActivation<TProps extends ActivationHandlers>(
+  props: TProps,
   isSuppressed: boolean,
+  options?: { guardKeys?: boolean },
 ): TProps
 ```
 

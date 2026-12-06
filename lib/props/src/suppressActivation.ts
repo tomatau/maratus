@@ -9,16 +9,37 @@ export type ActivationHandlers = {
   onTouchStart?: unknown
 }
 
+export type SuppressionOptions = {
+  guardKeys?: boolean
+}
+
 const ACTIVATION_KEYS = new Set(['Enter', ' '])
 
 // Lets a component suppress consumer activation, for example while it is
 // loading or disabled. Pointer handlers are dropped, and key handlers skip
-// Enter and Space, so other keys can still move focus.
+// Enter and Space, so other keys can still move focus. `guardKeys` adds both key
+// handlers even without consumer ones, so a React root's own never run.
+export function suppressActivation<TProps extends ActivationHandlers>(
+  props: TProps,
+  isSuppressed: true,
+  options: { guardKeys: true },
+): Omit<TProps, keyof ActivationHandlers> &
+  Required<Pick<ActivationHandlers, 'onKeyDown' | 'onKeyUp'>>
 export function suppressActivation<TProps extends ActivationHandlers>(
   props: TProps,
   isSuppressed: boolean,
+  options?: SuppressionOptions,
+): TProps
+export function suppressActivation<TProps extends ActivationHandlers>(
+  props: TProps,
+  isSuppressed: boolean,
+  { guardKeys = false }: SuppressionOptions = {},
 ): TProps {
-  return isSuppressed ? suppressActivationForKeys(props) : props
+  if (!isSuppressed) return props
+  return suppressActivationForKeys(
+    props,
+    guardKeys ? ACTIVATION_KEYS : undefined,
+  )
 }
 
 // Supplied keys are cancelled even without a consumer handler; omitted keys need one.

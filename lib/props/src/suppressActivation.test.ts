@@ -35,6 +35,26 @@ describe(suppressActivation, () => {
     expect(props).not.toHaveProperty('onKeyUp')
   })
 
+  for (const { key, cancels } of [
+    { key: 'Enter', cancels: 1 },
+    { key: ' ', cancels: 1 },
+    { key: 'Tab', cancels: 0 },
+  ]) {
+    test(`PRD-010 adds both missing key handlers with guardKeys and cancels "${key}" ${cancels} times in each`, () => {
+      const props = suppressActivation({ onKeyDown: undefined }, true, {
+        guardKeys: true,
+      })
+      const keyDown = createKeyEvent(key)
+      const keyUp = createKeyEvent(key)
+
+      props.onKeyDown(keyDown)
+      props.onKeyUp(keyUp)
+
+      expect(keyDown.preventDefault).toHaveBeenCalledTimes(cancels)
+      expect(keyUp.preventDefault).toHaveBeenCalledTimes(cancels)
+    })
+  }
+
   test('PRD-010 passes other keys to key handlers when suppressed', () => {
     const onKeyDown = mock()
     const props = suppressActivation({ onKeyDown }, true)
