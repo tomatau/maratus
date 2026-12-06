@@ -117,21 +117,27 @@ describe('Button loading ARIA', () => {
       { supplied: false, nativeDisabledId: 'REQ-030' },
       { supplied: true, nativeDisabledId: 'REQ-031' },
     ]) {
-      it(`${isNativeDisabled ? nativeDisabledId : 'PRD-016'} GPRD-006 owns aria-disabled over a supplied ${supplied} while loading on a ${name}`, () => {
-        cy.mount(
+      it(`${isNativeDisabled ? nativeDisabledId : 'PRD-016'} GPRD-006 keeps a supplied ${supplied} aria-disabled while idle and owns it while loading on a ${name}`, () => {
+        const view = (isLoading: boolean) => (
           <Button
             {...props}
             aria-disabled={supplied}
-            isLoading
+            isLoading={isLoading}
           >
             Save
-          </Button>,
+          </Button>
         )
+        const assertAriaDisabled = (expected: string | null) =>
+          cy.get(tag).should(($button) => {
+            expect($button[0].getAttribute('aria-disabled')).to.equal(expected)
+          })
 
-        cy.get(tag).should(($button) => {
-          expect($button[0].getAttribute('aria-disabled')).to.equal(
-            ariaDisabled,
-          )
+        cy.mount(view(false)).then(({ rerender }) => {
+          assertAriaDisabled(String(supplied))
+          cy.then(() => rerender(view(true)))
+          assertAriaDisabled(ariaDisabled)
+          cy.then(() => rerender(view(false)))
+          assertAriaDisabled(String(supplied))
         })
       })
     }
