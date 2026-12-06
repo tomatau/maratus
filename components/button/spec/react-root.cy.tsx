@@ -112,6 +112,38 @@ describe('Button React roots', () => {
     })
   }
 
+  for (const { scenario, id, ariaDisabled } of [
+    { scenario: 'false', id: 'REQ-030', ariaDisabled: false },
+    { scenario: 'true', id: 'REQ-031', ariaDisabled: true },
+  ]) {
+    for (const props of [{ disabled: true }, { isLoading: true }]) {
+      const [state] = Object.keys(props)
+
+      it(`REQ-004 ${id} drops an adapter's aria-disabled ${scenario} from a native React root that is ${state}`, () => {
+        const DefaultingRoot = (rootProps: ComponentPropsWithRef<'button'>) => (
+          <button
+            aria-disabled={ariaDisabled}
+            {...rootProps}
+          />
+        )
+
+        cy.mount(
+          <Button
+            {...props}
+            as={DefaultingRoot}
+            mode="native"
+          >
+            Save
+          </Button>,
+        )
+
+        cy.get('button')
+          .should('have.attr', 'disabled', 'disabled')
+          .and('not.have.attr', 'aria-disabled')
+      })
+    }
+  }
+
   for (const { mode, Tag } of [
     { mode: 'native', Tag: 'button' },
     { mode: 'custom', Tag: 'span' },
