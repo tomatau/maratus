@@ -190,22 +190,29 @@ describe('Button custom mode', () => {
     })
 
     it(`REQ-025 GPRD-010 does not activate with ${key} when the consumer prevents default`, () => {
-      const onClick = cy.stub().as('onClick')
+      const onElementClick = cy.stub().as('onElementClick')
+      const onKeyHandler = cy
+        .stub()
+        .as(handler)
+        .callsFake((event) => event.preventDefault())
+      const keyHandlers = { [handler]: onKeyHandler }
 
       cy.mount(
         <Button
           as="div"
-          onClick={onClick}
-          onKeyDown={(event) => event.preventDefault()}
-          onKeyUp={(event) => event.preventDefault()}
+          {...keyHandlers}
         >
           Press me
         </Button>,
       )
 
-      cy.getRootElement().focus().realPress(key)
+      cy.getRootElement()
+        .then(($root) => $root[0]?.addEventListener('click', onElementClick))
+        .focus()
+        .realPress(key)
 
-      cy.get('@onClick').should('not.have.been.called')
+      cy.get(`@${handler}`).should('have.been.calledOnce')
+      cy.get('@onElementClick').should('not.have.been.called')
     })
   }
 
