@@ -7,13 +7,29 @@ function createKeyEvent(key: string) {
 }
 
 describe(suppressActivation, () => {
-  test('PRD-009 drops pointer activation handlers when suppressed', () => {
-    const itemProps = { onClick: mock(), onPointerDown: mock(), title: 'Item' }
+  for (const guardKeys of [false, true]) {
+    test(`PRD-009 removes every pointer activation handler when suppressed, given guardKeys ${guardKeys}`, () => {
+      const itemProps = {
+        onClick: mock(),
+        onMouseDown: mock(),
+        onPointerDown: mock(),
+        onTouchStart: mock(),
+        title: 'Item',
+      }
 
-    const props: object = suppressActivation(itemProps, true)
+      const props = suppressActivation(itemProps, true, { guardKeys })
 
-    expect(props).toEqual({ title: 'Item' })
-  })
+      for (const name of [
+        'onClick',
+        'onMouseDown',
+        'onPointerDown',
+        'onTouchStart',
+      ]) {
+        expect(props).not.toHaveProperty(name)
+      }
+      expect(props).toHaveProperty('title', 'Item')
+    })
+  }
 
   for (const key of ['Enter', ' ']) {
     test(`PRD-010 skips "${key}" in key handlers and prevents its default when suppressed`, () => {
