@@ -32,11 +32,22 @@ describe(suppressActivation, () => {
     { scenario: 'omitted options', options: undefined },
     { scenario: 'guardKeys false', options: { guardKeys: false } },
   ]) {
-    test(`PRD-010 adds no key handlers without consumer ones, given ${scenario}`, () => {
-      const props: object = suppressActivation({}, true, options)
+    test(`PRD-010 adds no missing key handler, given ${scenario}`, () => {
+      const onKeyDown = mock()
+      const onKeyUp = mock()
 
-      expect(props).not.toHaveProperty('onKeyDown')
-      expect(props).not.toHaveProperty('onKeyUp')
+      expect(suppressActivation({}, true, options)).not.toHaveProperty(
+        'onKeyDown',
+      )
+      expect(suppressActivation({}, true, options)).not.toHaveProperty(
+        'onKeyUp',
+      )
+      expect(
+        suppressActivation({ onKeyDown }, true, options),
+      ).not.toHaveProperty('onKeyUp')
+      expect(suppressActivation({ onKeyUp }, true, options)).not.toHaveProperty(
+        'onKeyDown',
+      )
     })
   }
 
