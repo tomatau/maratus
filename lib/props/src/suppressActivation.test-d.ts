@@ -33,6 +33,30 @@ export function plainProps(event: KeyboardEvent<HTMLButtonElement>) {
   guarded.onKeyUp(event)
 }
 
+// PRD-009 PRD-010 plain props keep their other props, and gain optional guards when suppression is a runtime boolean.
+export function plainRuntimeProps(
+  isSuppressed: boolean,
+  event: KeyboardEvent<HTMLButtonElement>,
+) {
+  const maybe = suppressActivation({ id: 'save' }, isSuppressed, {
+    guardKeys: true,
+  })
+  const unsuppressed = suppressActivation({ id: 'save' }, false, {
+    guardKeys: true,
+  })
+
+  const _id: string = maybe.id
+  const _unsuppressedId: string = unsuppressed.id
+  maybe.onKeyDown?.(event)
+  maybe.onKeyUp?.(event)
+  // @ts-expect-error Either guard may be absent.
+  maybe.onKeyDown(event)
+  // @ts-expect-error Either guard may be absent.
+  maybe.onKeyUp(event)
+  // @ts-expect-error Literal false adds no guards.
+  const _unsuppressedOnKeyDown = unsuppressed.onKeyDown
+}
+
 // PRD-010 wrapped handlers keep their event type, and added guards take any.
 export function keyHandlers(
   authored: { onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void },

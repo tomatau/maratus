@@ -149,17 +149,18 @@ function omitPropWithWarning<TProps extends object, TKey extends string>(
   message: string,
 ): Omit<TProps, TKey>
 
-function suppressActivation<TProps extends ActivationHandlers>(
+// `& object` stops the all-optional handlers type from rejecting props without handlers.
+function suppressActivation<TProps extends ActivationHandlers & object>(
   props: TProps,
   isSuppressed: false,
   options?: { guardKeys?: boolean },
 ): TProps
-function suppressActivation<TProps extends ActivationHandlers>(
+function suppressActivation<TProps extends ActivationHandlers & object>(
   props: TProps,
   isSuppressed: true,
   options: { guardKeys: true },
 ): Guarded<TProps>
-function suppressActivation<TProps extends ActivationHandlers>(
+function suppressActivation<TProps extends ActivationHandlers & object>(
   props: TProps,
   isSuppressed: boolean,
   options?: { guardKeys?: boolean },

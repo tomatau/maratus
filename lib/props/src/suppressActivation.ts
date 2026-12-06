@@ -55,18 +55,18 @@ const ACTIVATION_KEYS = new Set(['Enter', ' '])
 // loading or disabled. Pointer handlers are dropped, and key handlers skip
 // Enter and Space, so other keys can still move focus. `guardKeys` adds both key
 // handlers even without consumer ones, so a React root's own never run.
-export function suppressActivation<TProps extends ActivationHandlers>(
+// `& object` stops the all-optional handlers type from rejecting props without handlers.
+export function suppressActivation<TProps extends ActivationHandlers & object>(
   props: TProps,
   isSuppressed: false,
   options?: SuppressionOptions,
 ): TProps
-// `& object` stops the all-optional handlers type from rejecting props without handlers.
 export function suppressActivation<TProps extends ActivationHandlers & object>(
   props: TProps,
   isSuppressed: true,
   options: { guardKeys: true },
 ): Guarded<TProps>
-export function suppressActivation<TProps extends ActivationHandlers>(
+export function suppressActivation<TProps extends ActivationHandlers & object>(
   props: TProps,
   isSuppressed: boolean,
   options?: SuppressionOptions,
