@@ -60,11 +60,15 @@ describe('Button native mode', () => {
 
     it('REQ-020 a focusable disabled button does not activate through keyboard interaction', () => {
       const onClick = cy.stub().as('onClick')
+      const onKeyDown = cy.stub().as('onKeyDown')
+      const onKeyUp = cy.stub().as('onKeyUp')
 
       cy.mount(
         <Button
           {...FOCUSABLE_DISABLED}
           onClick={onClick}
+          onKeyDown={onKeyDown}
+          onKeyUp={onKeyUp}
         >
           Press me
         </Button>,
@@ -72,6 +76,13 @@ describe('Button native mode', () => {
 
       cy.get('button').focus().realPress('Enter').realPress('Space')
       cy.get('@onClick').should('not.have.been.called')
+      cy.get('@onKeyDown').should('not.have.been.called')
+      cy.get('@onKeyUp').should('not.have.been.called')
+
+      // Other keys still reach the handlers, so the silence above is suppression.
+      cy.realPress('Escape')
+      cy.get('@onKeyDown').should('have.been.calledOnce')
+      cy.get('@onKeyUp').should('have.been.calledOnce')
     })
 
     for (const { root, button } of [
