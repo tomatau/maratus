@@ -40,6 +40,8 @@ describe('Button native mode', () => {
       },
     ]) {
       it(`REQ-003 REQ-004 ${id} button uses native disabled behaviour by default, with aria-disabled ${scenario}`, () => {
+        const click = cy.stub().as('click')
+
         cy.mount(
           <Button
             {...props}
@@ -53,6 +55,11 @@ describe('Button native mode', () => {
           .should('have.attr', 'disabled', 'disabled')
           .and('be.disabled')
           .and('not.have.attr', 'aria-disabled')
+        // Button strips its consumer handler while disabled, so listen on the DOM.
+        cy.get('button')
+          .then(($button) => $button[0]?.addEventListener('click', click, true))
+          .realClick()
+        cy.get('@click').should('not.have.been.called')
       })
     }
 
@@ -88,7 +95,7 @@ describe('Button native mode', () => {
       cy.get('button').should('not.have.attr', 'aria-pressed')
     })
 
-    it('REQ-003 REQ-004 PRD-002 GPRD-011 button can remain focusable while disabled', () => {
+    it('REQ-004 PRD-002 GPRD-011 button can remain focusable while disabled', () => {
       cy.mount(
         <Button
           disabled

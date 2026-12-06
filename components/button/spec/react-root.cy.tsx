@@ -132,6 +132,7 @@ describe('Button React roots', () => {
         />
       )
       const cancelled: boolean[] = []
+      const keys: Record<string, boolean[]> = { keydown: [], keyup: [] }
       const loading = {
         children: 'Save',
         disabledBehavior: 'focusable',
@@ -139,7 +140,11 @@ describe('Button React roots', () => {
       } as const
 
       cy.mount(
-        <div onClick={(event) => cancelled.push(event.defaultPrevented)}>
+        <div
+          onClick={(event) => cancelled.push(event.defaultPrevented)}
+          onKeyDown={(event) => keys.keydown?.push(event.defaultPrevented)}
+          onKeyUp={(event) => keys.keyup?.push(event.defaultPrevented)}
+        >
           {mode === 'native' ? (
             <Button
               as={FallbackRoot}
@@ -167,6 +172,11 @@ describe('Button React roots', () => {
         .realPress('Enter')
         .realPress('Space')
       cy.get('@keyClick').should('not.have.been.called')
+      // Enter and Space each reach the parent once per event, cancelled.
+      cy.wrap(keys).should('deep.equal', {
+        keydown: [true, true],
+        keyup: [true, true],
+      })
       for (const name of [
         'click',
         'keyDown',
