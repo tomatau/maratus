@@ -1,5 +1,6 @@
 import type { LinkProps } from '.'
-import type { ElementType, JSX } from 'react'
+import type { ElementType, JSX, Ref } from 'react'
+import { forwardRef } from 'react'
 import { Link } from '.'
 
 // PRD-002 GPRD-001 GPRD-002 PRD-008 intrinsic roots select their mode and React roots declare it.
@@ -266,5 +267,152 @@ export function StyledLink<TRoot extends ElementType = 'a'>(
       {...props}
       className="settings-link"
     />
+  )
+}
+
+function EitherRouter(
+  _props: { to: string; url?: never } | { to?: never; url: string },
+) {
+  return null
+}
+
+// PRD-002 PRD-009 React roots keep their prop variants.
+export function RootPropVariants({
+  root,
+}: {
+  root: 'a' | typeof EitherRouter
+}) {
+  return (
+    <>
+      <Link
+        as={EitherRouter}
+        mode="native"
+        to="/settings"
+      />
+      {/* @ts-expect-error A React root keeps its required destination. */}
+      <Link
+        as={EitherRouter}
+        mode="native"
+      />
+      <Link
+        as={root}
+        mode="native"
+        to="/settings"
+      />
+      <Link
+        as={root}
+        mode="native"
+        url="/settings"
+      />
+      {/* @ts-expect-error A possible React root keeps its required destination. */}
+      <Link
+        as={root}
+        mode="native"
+      />
+      {/* @ts-expect-error A possible React root keeps its exclusive props. */}
+      <Link
+        as={root}
+        mode="native"
+        to="/settings"
+        url="/settings"
+      />
+    </>
+  )
+}
+
+// PRD-002 PRD-005 PRD-009 handlers accept every element a mixed root can render.
+export function MixedRootHandlers({
+  root,
+}: {
+  root: 'span' | typeof RouterAnchor
+}) {
+  return (
+    <Link
+      as={root}
+      mode="native"
+      to="/settings"
+      onClick={(event) => {
+        // @ts-expect-error The event could come from a span.
+        void event.currentTarget.href
+      }}
+    />
+  )
+}
+
+// PRD-002 PRD-005 PRD-009 refs accept every element a mixed root can render.
+export function MixedRootRefs({
+  root,
+}: {
+  root: 'span' | typeof RouterAnchor
+}) {
+  return (
+    <Link
+      as={root}
+      mode="native"
+      to="/settings"
+      ref={(element) => {
+        // @ts-expect-error The element could be a span.
+        void element?.href
+      }}
+    />
+  )
+}
+
+const RefRouter = forwardRef<HTMLAnchorElement, { to: string }>(
+  function RefRouter() {
+    return null
+  },
+)
+
+// PRD-002 PRD-005 PRD-009 refs accept every element a forwarding mixed root can render.
+export function MixedForwardRefRoots({
+  root,
+}: {
+  root: 'span' | typeof RefRouter
+}) {
+  return (
+    <Link
+      as={root}
+      mode="native"
+      to="/settings"
+      ref={(element) => {
+        // @ts-expect-error The element could be a span.
+        void element?.href
+      }}
+    />
+  )
+}
+
+function RequiredRefRouter(_props: {
+  to: string
+  ref: Ref<HTMLAnchorElement>
+}) {
+  return null
+}
+
+// PRD-002 PRD-009 mixed roots keep a React root's required ref.
+export function MixedRequiredRefRoots({
+  root,
+}: {
+  root: 'span' | typeof RequiredRefRouter
+}) {
+  return (
+    <>
+      <Link
+        as={root}
+        mode="native"
+        to="/settings"
+        ref={(element) => {
+          // @ts-expect-error The element could be a span.
+          void element?.href
+        }}
+      />
+      {/* @ts-expect-error The React root requires a ref. */}
+      <Link
+        as={root}
+        mode="native"
+        to="/settings"
+      />
+    </>
   )
 }
