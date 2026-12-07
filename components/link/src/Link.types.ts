@@ -2,6 +2,8 @@ import type { NATIVE_LINK_ONLY_PROPS } from './nativeLinkOnlyProps'
 import type { DisabledBehavior, DisabledState } from '@maratus-lib/props'
 import type {
   ComponentPropsWithRef,
+  ComponentRef,
+  DOMAttributes,
   ElementType,
   HTMLAttributes,
   JSX,
@@ -92,9 +94,17 @@ type IntrinsicOptions<TMode extends LinkMode> = {
       : { as: RootByMode[Mode] })
 }[TMode]
 
-type AdapterProps<TRoot extends ReactLinkRoot> = Omit<
+type LinkOwnProp = 'as' | 'mode' | 'isLoading' | 'disabledBehavior'
+
+// Omit from each props variant separately so their differences survive.
+type OmitFromEachVariant<
+  TProps,
+  TKey extends PropertyKey,
+> = TProps extends unknown ? Omit<TProps, TKey> : never
+
+type AdapterProps<TRoot extends ReactLinkRoot> = OmitFromEachVariant<
   ComponentPropsWithRef<TRoot>,
-  'as' | 'mode' | 'isLoading' | 'disabledBehavior'
+  LinkOwnProp
 >
 
 type AdapterOptions = {
@@ -163,21 +173,64 @@ type MixedIntrinsicRestrictions<TRoot extends ElementType> = ([
         | 'isLoading'
       >)
 
+// Link ignores mode on intrinsic roots, so their elements reach handlers and refs.
+type MixedRootElementProps<TElement> = DOMAttributes<TElement> & {
+  ref?: Ref<TElement>
+}
+
+// Each root contributes the element it exposes; a function component adds none.
+type MixedRootElement<TRoot extends ElementType> = TRoot extends ElementType
+  ? ComponentRef<TRoot>
+  : never
+
+type MixedModeOptions<TOptions, TRoot extends ElementType, TElement> = Omit<
+  TOptions,
+  keyof MixedRootElementProps<TElement>
+> &
+  MixedRootElementProps<TElement | MixedRootElement<TRoot>>
+
+// Keeps whether a props variant requires ref, without its type.
+type RefPresence<TProps> = {
+  [Key in keyof TProps as Key extends 'ref' ? Key : never]: unknown
+}
+
+// Intersecting two Ref unions leaves callbacks without a contextual type,
+// so the React roots' ref types move into the mixed ref.
+type MixedReactRootProps<TRoot extends ElementType> =
+  ReactRootPropsIntersection<TRoot> extends infer TProps
+    ? TProps extends unknown
+      ? Omit<TProps, 'ref'> & RefPresence<TProps>
+      : never
+    : never
+
 // The general React root type erases the adapter's required props.
 // The [] checks ask about the whole union, not each member.
-type MixedRootProps<TRoot extends ElementType> = ReactLinkRoot extends TRoot
-  ? never
-  : [Extract<TRoot, IntrinsicRoot>] extends [never]
+export type MixedRootProps<TRoot extends ElementType> =
+  ReactLinkRoot extends TRoot
     ? never
-    : [Extract<TRoot, ReactLinkRoot>] extends [never]
+    : [Extract<TRoot, IntrinsicRoot>] extends [never]
       ? never
-      : ReactRootPropsIntersection<TRoot> &
-          MixedIntrinsicRestrictions<TRoot> &
-          (
-            | (AdapterOptions['native'] & { mode: 'native' })
-            | (AdapterOptions['custom'] & { mode: 'custom' })
-            | (AdapterOptions['area'] & { mode: 'area' })
-          ) & { as: TRoot }
+      : [Extract<TRoot, ReactLinkRoot>] extends [never]
+        ? never
+        : MixedReactRootProps<TRoot> &
+            MixedIntrinsicRestrictions<TRoot> &
+            (
+              | (MixedModeOptions<
+                  AdapterOptions['native'],
+                  TRoot,
+                  HTMLAnchorElement
+                > & { mode: 'native' })
+              | (MixedModeOptions<
+                  AdapterOptions['custom'],
+                  TRoot,
+                  HTMLElement
+                > & { mode: 'custom' })
+              | (MixedModeOptions<
+                  AdapterOptions['area'],
+                  TRoot,
+                  HTMLAreaElement
+                > & { mode: 'area' })
+            ) & { as: TRoot }
 
 // Generic wrappers forward the props for each root as a distributive union.
 export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
@@ -186,11 +239,6 @@ export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
     : TRoot extends ReactLinkRoot
       ? ReactRootProps<TRoot, LinkMode>
       : never
-
-// An uncorrelated root value needs the mixed case as well.
-export type LinkInvocationProps<TRoot extends ElementType> =
-  | LinkProps<TRoot>
-  | MixedRootProps<TRoot>
 
 export type LinkState = {
   disabledState: DisabledState
