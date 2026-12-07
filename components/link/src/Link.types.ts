@@ -135,12 +135,60 @@ export type IntrinsicLinkMode<TRoot extends IntrinsicRoot> = TRoot extends 'a'
     ? 'area'
     : 'custom'
 
+// A union-valued root must satisfy every React root it could select.
+type ReactRootPropsIntersection<TRoot extends ElementType> = (
+  Extract<TRoot, ReactLinkRoot> extends infer TRoots
+    ? TRoots extends ReactLinkRoot
+      ? (props: AdapterProps<TRoots>) => void
+      : never
+    : never
+) extends (props: infer TProps) => void
+  ? TProps
+  : never
+
+// Preserve the restrictions of every intrinsic root in a mixed union.
+type MixedIntrinsicRestrictions<TRoot extends ElementType> = ([
+  Extract<TRoot, RootByMode['custom']>,
+] extends [never]
+  ? unknown
+  : Partial<Record<NativeLinkOnlyProp, never>>) &
+  ([Extract<TRoot, 'area'>] extends [never]
+    ? unknown
+    : Pick<
+        AreaOptions,
+        | 'children'
+        | 'dangerouslySetInnerHTML'
+        | 'disabledBehavior'
+        | 'isLoading'
+      >)
+
+// The general React root type erases the adapter's required props.
+type MixedRootProps<TRoot extends ElementType> = ReactLinkRoot extends TRoot
+  ? never
+  : ReactRootPropsIntersection<TRoot> &
+      MixedIntrinsicRestrictions<TRoot> &
+      (
+        | (AdapterOptions['native'] & { mode: 'native' })
+        | (AdapterOptions['custom'] & { mode: 'custom' })
+        | (AdapterOptions['area'] & { mode: 'area' })
+      ) & { as: TRoot }
+
+// Generic wrappers forward the props for each root as a distributive union.
 export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
   TRoot extends IntrinsicRoot
     ? IntrinsicOptions<IntrinsicLinkMode<TRoot>> & { as?: TRoot }
     : TRoot extends ReactLinkRoot
       ? ReactRootProps<TRoot, LinkMode>
       : never
+
+// Only mixed unions need the extra case for an uncorrelated root value.
+export type LinkInvocationProps<TRoot extends ElementType> = [TRoot] extends [
+  IntrinsicRoot,
+]
+  ? IntrinsicOptions<IntrinsicLinkMode<TRoot>> & { as?: TRoot }
+  : [TRoot] extends [ReactLinkRoot]
+    ? ReactRootProps<TRoot, LinkMode>
+    : LinkProps<TRoot> | MixedRootProps<TRoot>
 
 export type LinkState = {
   disabledState: DisabledState
