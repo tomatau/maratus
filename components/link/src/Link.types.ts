@@ -136,6 +136,7 @@ export type IntrinsicLinkMode<TRoot extends IntrinsicRoot> = TRoot extends 'a'
     : 'custom'
 
 // A union-valued root must satisfy every React root it could select.
+// Inferring one parameter from a union of functions intersects their props.
 type ReactRootPropsIntersection<TRoot extends ElementType> = (
   Extract<TRoot, ReactLinkRoot> extends infer TRoots
     ? TRoots extends ReactLinkRoot
@@ -163,15 +164,20 @@ type MixedIntrinsicRestrictions<TRoot extends ElementType> = ([
       >)
 
 // The general React root type erases the adapter's required props.
+// The [] checks ask about the whole union, not each member.
 type MixedRootProps<TRoot extends ElementType> = ReactLinkRoot extends TRoot
   ? never
-  : ReactRootPropsIntersection<TRoot> &
-      MixedIntrinsicRestrictions<TRoot> &
-      (
-        | (AdapterOptions['native'] & { mode: 'native' })
-        | (AdapterOptions['custom'] & { mode: 'custom' })
-        | (AdapterOptions['area'] & { mode: 'area' })
-      ) & { as: TRoot }
+  : [Extract<TRoot, IntrinsicRoot>] extends [never]
+    ? never
+    : [Extract<TRoot, ReactLinkRoot>] extends [never]
+      ? never
+      : ReactRootPropsIntersection<TRoot> &
+          MixedIntrinsicRestrictions<TRoot> &
+          (
+            | (AdapterOptions['native'] & { mode: 'native' })
+            | (AdapterOptions['custom'] & { mode: 'custom' })
+            | (AdapterOptions['area'] & { mode: 'area' })
+          ) & { as: TRoot }
 
 // Generic wrappers forward the props for each root as a distributive union.
 export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
@@ -181,14 +187,10 @@ export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
       ? ReactRootProps<TRoot, LinkMode>
       : never
 
-// Only mixed unions need the extra case for an uncorrelated root value.
-export type LinkInvocationProps<TRoot extends ElementType> = [TRoot] extends [
-  IntrinsicRoot,
-]
-  ? IntrinsicOptions<IntrinsicLinkMode<TRoot>> & { as?: TRoot }
-  : [TRoot] extends [ReactLinkRoot]
-    ? ReactRootProps<TRoot, LinkMode>
-    : LinkProps<TRoot> | MixedRootProps<TRoot>
+// An uncorrelated root value needs the mixed case as well.
+export type LinkInvocationProps<TRoot extends ElementType> =
+  | LinkProps<TRoot>
+  | MixedRootProps<TRoot>
 
 export type LinkState = {
   disabledState: DisabledState
