@@ -1,9 +1,8 @@
 import type { NATIVE_LINK_ONLY_PROPS } from './nativeLinkOnlyProps'
 import type { DisabledBehavior, DisabledState } from '@maratus-lib/props'
 import type {
+  ComponentProps,
   ComponentPropsWithRef,
-  ComponentRef,
-  DOMAttributes,
   ElementType,
   HTMLAttributes,
   JSX,
@@ -102,10 +101,14 @@ type OmitFromEachVariant<
   TKey extends PropertyKey,
 > = TProps extends unknown ? Omit<TProps, TKey> : never
 
-type AdapterProps<TRoot extends ReactLinkRoot> = OmitFromEachVariant<
-  ComponentPropsWithRef<TRoot>,
-  LinkOwnProp
->
+// True only for any: 1 & any is any, but 1 & T is never for other props types.
+type IsAny<T> = 0 extends 1 & T ? true : false
+
+// A root typed only as a component has any props, so it accepts none.
+type AdapterProps<TRoot extends ReactLinkRoot> =
+  IsAny<ComponentProps<TRoot>> extends true
+    ? never
+    : OmitFromEachVariant<ComponentPropsWithRef<TRoot>, LinkOwnProp>
 
 type AdapterOptions = {
   native: LinkBaseProps
@@ -145,100 +148,19 @@ export type IntrinsicLinkMode<TRoot extends IntrinsicRoot> = TRoot extends 'a'
     ? 'area'
     : 'custom'
 
-// A union-valued root must satisfy every React root it could select.
-// Inferring one parameter from a union of functions intersects their props.
-type ReactRootPropsIntersection<TRoot extends ElementType> = (
-  Extract<TRoot, ReactLinkRoot> extends infer TRoots
-    ? TRoots extends ReactLinkRoot
-      ? (props: AdapterProps<TRoots>) => void
-      : never
-    : never
-) extends (props: infer TProps) => void
-  ? TProps
-  : never
-
-// Preserve the restrictions of every intrinsic root in a mixed union.
-type MixedIntrinsicRestrictions<TRoot extends ElementType> = ([
-  Extract<TRoot, RootByMode['custom']>,
-] extends [never]
-  ? unknown
-  : Partial<Record<NativeLinkOnlyProp, never>>) &
-  ([Extract<TRoot, 'area'>] extends [never]
-    ? unknown
-    : Pick<
-        AreaOptions,
-        | 'children'
-        | 'dangerouslySetInnerHTML'
-        | 'disabledBehavior'
-        | 'isLoading'
-      >)
-
-// Link ignores mode on intrinsic roots, so their elements reach handlers and refs.
-type MixedRootElementProps<TElement> = DOMAttributes<TElement> & {
-  ref?: Ref<TElement>
-}
-
-// Each root contributes the element it exposes; a function component adds none.
-type MixedRootElement<TRoot extends ElementType> = TRoot extends ElementType
-  ? ComponentRef<TRoot>
-  : never
-
-type MixedModeOptions<TOptions, TRoot extends ElementType, TElement> = Omit<
-  TOptions,
-  keyof MixedRootElementProps<TElement>
-> &
-  MixedRootElementProps<TElement | MixedRootElement<TRoot>>
-
-// Keeps whether a props variant requires ref, without its type.
-type RefPresence<TProps> = {
-  [Key in keyof TProps as Key extends 'ref' ? Key : never]: unknown
-}
-
-// Intersecting two Ref unions leaves callbacks without a contextual type,
-// so the React roots' ref types move into the mixed ref.
-type MixedReactRootProps<TRoot extends ElementType> =
-  ReactRootPropsIntersection<TRoot> extends infer TProps
-    ? TProps extends unknown
-      ? Omit<TProps, 'ref'> & RefPresence<TProps>
-      : never
-    : never
-
-// The general React root type erases the adapter's required props.
-// The [] checks ask about the whole union, not each member.
-export type MixedRootProps<TRoot extends ElementType> =
-  ReactLinkRoot extends TRoot
-    ? never
-    : [Extract<TRoot, IntrinsicRoot>] extends [never]
-      ? never
-      : [Extract<TRoot, ReactLinkRoot>] extends [never]
-        ? never
-        : MixedReactRootProps<TRoot> &
-            MixedIntrinsicRestrictions<TRoot> &
-            (
-              | (MixedModeOptions<
-                  AdapterOptions['native'],
-                  TRoot,
-                  HTMLAnchorElement
-                > & { mode: 'native' })
-              | (MixedModeOptions<
-                  AdapterOptions['custom'],
-                  TRoot,
-                  HTMLElement
-                > & { mode: 'custom' })
-              | (MixedModeOptions<
-                  AdapterOptions['area'],
-                  TRoot,
-                  HTMLAreaElement
-                > & { mode: 'area' })
-            ) & { as: TRoot }
-
-// Generic wrappers forward the props for each root as a distributive union.
 export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
   TRoot extends IntrinsicRoot
     ? IntrinsicOptions<IntrinsicLinkMode<TRoot>> & { as?: TRoot }
     : TRoot extends ReactLinkRoot
       ? ReactRootProps<TRoot, LinkMode>
       : never
+
+// The root each member of a props union renders.
+export type LinkPropsRoot<TProps> = TProps extends { as: infer TRoot }
+  ? TRoot extends ElementType
+    ? TRoot
+    : never
+  : 'a'
 
 export type LinkState = {
   disabledState: DisabledState
