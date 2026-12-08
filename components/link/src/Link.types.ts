@@ -105,17 +105,11 @@ type AdapterProps<TRoot extends ReactLinkRoot> =
     ? never
     : OmitFromEachVariant<ComponentPropsWithRef<TRoot>, LinkOwnProp>
 
-type AdapterOptions = {
-  native: LinkBaseProps
-  custom: CustomElementProps & LinkLoadingOptions
-  area: AreaOptions
-}
-
 // React roots declare their mode.
 type AdapterOptionsByMode = {
-  native: AdapterOptions['native'] & { mode: 'native' }
-  custom: AdapterOptions['custom'] & { mode: 'custom' }
-  area: AdapterOptions['area'] & { mode: 'area' }
+  native: LinkBaseProps & { mode: 'native' }
+  custom: CustomElementProps & LinkLoadingOptions & { mode: 'custom' }
+  area: AreaOptions & { mode: 'area' }
 }
 
 type ReactRootProps<
@@ -139,7 +133,7 @@ export type UseLinkResult<
   ? ResultByMode[TMode]
   : {
       linkProps: ResultByMode[TMode]['linkProps'] &
-        Omit<AdapterProps<TRoot>, keyof AdapterOptions[TMode]>
+        Omit<AdapterProps<TRoot>, keyof AdapterOptionsByMode[TMode]>
     }
 
 export type IntrinsicLinkMode<TRoot extends IntrinsicRoot> = TRoot extends 'a'
