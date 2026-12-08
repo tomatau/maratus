@@ -59,22 +59,13 @@ type CustomOptions = CustomElementProps &
   LinkLoadingOptions &
   Partial<Record<NativeLinkOnlyProp, never>>
 
-type LinkModes = {
-  area: {
-    options: AreaOptions
-    result: { linkProps: AreaLinkRootProps }
-  }
-  custom: {
-    options: CustomOptions
-    result: { linkProps: CustomLinkRootProps }
-  }
-  native: {
-    options: LinkBaseProps
-    result: { linkProps: NativeLinkRootProps }
-  }
+type ResultByMode = {
+  area: { linkProps: AreaLinkRootProps }
+  custom: { linkProps: CustomLinkRootProps }
+  native: { linkProps: NativeLinkRootProps }
 }
 
-export type LinkMode = keyof LinkModes
+export type LinkMode = keyof ResultByMode
 
 type IntrinsicRoot = keyof JSX.IntrinsicElements
 export type ReactLinkRoot = Exclude<ElementType, IntrinsicRoot>
@@ -85,12 +76,16 @@ type RootByMode = {
   custom: Exclude<IntrinsicRoot, 'a' | 'area'>
 }
 
+// Intrinsic roots imply their mode, so they take no mode prop.
+type IntrinsicOptionsByMode = {
+  native: LinkBaseProps & { as?: 'a'; mode?: never }
+  area: AreaOptions & { as: 'area'; mode?: never }
+  custom: CustomOptions & { as: RootByMode['custom']; mode?: never }
+}
+
+// A mapped type, not a plain lookup, so useLink can infer TMode from options.
 type IntrinsicOptions<TMode extends LinkMode> = {
-  [Mode in TMode]: LinkModes[Mode]['options'] & {
-    mode?: never
-  } & (Mode extends 'native'
-      ? { as?: RootByMode[Mode] }
-      : { as: RootByMode[Mode] })
+  [Mode in TMode]: IntrinsicOptionsByMode[Mode]
 }[TMode]
 
 type LinkOwnProp = 'as' | 'mode' | 'isLoading' | 'disabledBehavior'
@@ -116,13 +111,18 @@ type AdapterOptions = {
   area: AreaOptions
 }
 
+// React roots declare their mode.
+type AdapterOptionsByMode = {
+  native: AdapterOptions['native'] & { mode: 'native' }
+  custom: AdapterOptions['custom'] & { mode: 'custom' }
+  area: AdapterOptions['area'] & { mode: 'area' }
+}
+
 type ReactRootProps<
   TRoot extends ReactLinkRoot,
   TMode extends LinkMode,
 > = TRoot extends ReactLinkRoot
-  ? AdapterProps<TRoot> & { as: TRoot } & {
-        [Mode in TMode]: AdapterOptions[Mode] & { mode: Mode }
-      }[TMode]
+  ? AdapterProps<TRoot> & { as: TRoot } & AdapterOptionsByMode[TMode]
   : never
 
 export type UseLinkOptions<
@@ -136,9 +136,9 @@ export type UseLinkResult<
   TMode extends LinkMode = 'native',
   TRoot extends ReactLinkRoot = never,
 > = [TRoot] extends [never]
-  ? LinkModes[TMode]['result']
+  ? ResultByMode[TMode]
   : {
-      linkProps: LinkModes[TMode]['result']['linkProps'] &
+      linkProps: ResultByMode[TMode]['linkProps'] &
         Omit<AdapterProps<TRoot>, keyof AdapterOptions[TMode]>
     }
 
@@ -150,7 +150,7 @@ export type IntrinsicLinkMode<TRoot extends IntrinsicRoot> = TRoot extends 'a'
 
 export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
   TRoot extends IntrinsicRoot
-    ? IntrinsicOptions<IntrinsicLinkMode<TRoot>> & { as?: TRoot }
+    ? IntrinsicOptionsByMode[IntrinsicLinkMode<TRoot>] & { as?: TRoot }
     : TRoot extends ReactLinkRoot
       ? ReactRootProps<TRoot, LinkMode>
       : never
