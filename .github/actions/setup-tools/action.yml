@@ -5,7 +5,7 @@ inputs:
   yq-version:
     description: yq release to install
     # renovate: datasource=github-releases depName=mikefarah/yq extractVersion=^v(?<version>.+)$
-    default: '4.54.3'
+    default: '4.55.1'
   just-version:
     description: just release to install
     # renovate: datasource=github-releases depName=casey/just
