@@ -1,17 +1,10 @@
-import type { ComponentPropsWithRef, ElementType } from 'react'
+import type { SeparatorProps } from './Separator.types'
 import { useSeparator } from './useSeparator'
-
-export type SeparatorProps = ComponentPropsWithRef<'hr'> & {
-  as?: ElementType
-  isDecorative?: boolean
-  orientation?: 'horizontal' | 'vertical'
-}
 
 export function Separator(props: SeparatorProps) {
   const { as, ...hookProps } = props
-  const { orientation = 'horizontal' } = hookProps
-  const defaultTag = orientation === 'vertical' ? 'div' : 'hr'
-  const Root = as ?? defaultTag
+  const defaultRoot = hookProps.orientation === 'vertical' ? 'div' : 'hr'
+  const Root = as ?? defaultRoot
   const { separatorProps } = useSeparator({
     ...hookProps,
     mode: Root === 'hr' ? 'native' : 'custom',
