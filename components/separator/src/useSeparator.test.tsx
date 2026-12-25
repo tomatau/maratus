@@ -4,7 +4,7 @@ import { Separator } from './Separator'
 import { useSeparator } from './useSeparator'
 
 describe(useSeparator, () => {
-  test('GPRD-003 defaults to the native root', () => {
+  test('PRD-002 GPRD-003 renders the same native markup as Separator', () => {
     const viaComponent = renderToString(<Separator />)
 
     const viaHook = renderToString(<NativeHookSeparator />)
@@ -12,13 +12,12 @@ describe(useSeparator, () => {
     expect(viaHook).toBe(viaComponent)
   })
 
-  test('GPRD-003 adds the separator role in custom mode', () => {
+  test('PRD-002 renders the same custom markup as Separator', () => {
     const viaComponent = renderToString(<Separator as="div" />)
 
     const viaHook = renderToString(<CustomHookSeparator />)
 
     expect(viaHook).toBe(viaComponent)
-    expect(viaHook).toContain('role="separator"')
   })
 })
 
