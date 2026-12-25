@@ -314,7 +314,7 @@
     },
     "packages/maratus-cli": {
       "name": "@maratus/cli",
-      "version": "0.3.8",
+      "version": "0.3.9",
       "bin": {
         "maratus": "./bin/maratus.mjs",
       },
@@ -322,27 +322,27 @@
         "@maratus/codemod-runner": "0.1.1",
       },
       "optionalDependencies": {
-        "@maratus/cli-darwin-arm64": "0.2.8",
-        "@maratus/cli-darwin-x64": "0.2.8",
-        "@maratus/cli-linux-x64": "0.2.8",
-        "@maratus/cli-win32-x64": "0.2.8",
+        "@maratus/cli-darwin-arm64": "0.2.9",
+        "@maratus/cli-darwin-x64": "0.2.9",
+        "@maratus/cli-linux-x64": "0.2.9",
+        "@maratus/cli-win32-x64": "0.2.9",
       },
     },
     "packages/maratus-cli-darwin-arm64": {
       "name": "@maratus/cli-darwin-arm64",
-      "version": "0.2.8",
+      "version": "0.2.9",
     },
     "packages/maratus-cli-darwin-x64": {
       "name": "@maratus/cli-darwin-x64",
-      "version": "0.2.8",
+      "version": "0.2.9",
     },
     "packages/maratus-cli-linux-x64": {
       "name": "@maratus/cli-linux-x64",
-      "version": "0.2.8",
+      "version": "0.2.9",
     },
     "packages/maratus-cli-win32-x64": {
       "name": "@maratus/cli-win32-x64",
-      "version": "0.2.8",
+      "version": "0.2.9",
     },
     "packages/maratus-codemod-runner": {
       "name": "@maratus/codemod-runner",

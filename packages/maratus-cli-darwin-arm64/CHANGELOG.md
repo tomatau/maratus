@@ -1,5 +1,11 @@
 # @maratus/cli-darwin-arm64
 
+## 0.2.9
+
+### Patch Changes
+
+- a62c179: `maratus add` now installs the latest component versions every time, instead of reusing a manifest left by an earlier run. It also no longer fails on every second run in npm projects.
+
 ## 0.2.8
 
 ### Patch Changes
