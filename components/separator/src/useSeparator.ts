@@ -28,23 +28,17 @@ export function useSeparator(props: UseSeparatorProps): UseSeparatorResult {
   const isNative = mode === 'native'
   const isVertical = orientation === 'vertical'
 
-  const semanticProps = isNative
-    ? {}
-    : {
-        role: 'separator' as const,
-        ...(isVertical ? { 'aria-orientation': 'vertical' as const } : {}),
-      }
-
   return {
     separatorProps: {
       ...rest,
       'aria-hidden': isDecorative ? true : rest['aria-hidden'],
+      'aria-orientation': isVertical ? 'vertical' : undefined,
       className: clsx(
         styles.separator,
         isVertical && styles.vertical,
         className,
       ),
-      ...semanticProps,
+      ...(isNative ? {} : { role: 'separator' }),
     },
   }
 }
