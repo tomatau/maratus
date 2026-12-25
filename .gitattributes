@@ -1,0 +1,2 @@
+# Windows builds and release tools write these with different line endings.
+packages/maratus-cli-win32-x64/** text=auto eol=crlf
