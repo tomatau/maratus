@@ -78,7 +78,9 @@ jobs:
           APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
         run: |
           cd "$APP_DIR"
-          npx -- maratus --debug add button link separator
+          npx -- maratus --debug add button link
+          # npm prunes packages left by the first add, so a second must also work.
+          npx -- maratus --debug add separator
 
       - name: Assert generated files
         env:
