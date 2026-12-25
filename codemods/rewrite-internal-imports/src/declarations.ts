@@ -3,6 +3,7 @@ import type { ImportDeclaration } from 'ts-morph'
 
 export type InternalImportDeclaration = {
   moduleSpecifier: string
+  isTypeOnly: boolean
   defaultImport?: string
   namespaceImport?: string
   namedImports?: string[]
@@ -28,12 +29,14 @@ export function buildInternalImportDeclarations(
     namedImportsByPath.set(modulePath, existing)
   }
 
+  const isTypeOnly = importDeclaration.isTypeOnly()
   const nextDeclarations: InternalImportDeclaration[] = []
 
   const defaultImport = importDeclaration.getDefaultImport()?.getText()
   if (defaultImport && target.defaultPath) {
     nextDeclarations.push({
       moduleSpecifier: target.defaultPath,
+      isTypeOnly,
       defaultImport,
     })
   }
@@ -42,6 +45,7 @@ export function buildInternalImportDeclarations(
   if (namespaceImport && target.namespacePath) {
     nextDeclarations.push({
       moduleSpecifier: target.namespacePath,
+      isTypeOnly,
       namespaceImport,
     })
   }
@@ -49,6 +53,7 @@ export function buildInternalImportDeclarations(
   for (const [moduleSpecifier, groupedNamedImports] of namedImportsByPath) {
     nextDeclarations.push({
       moduleSpecifier,
+      isTypeOnly,
       namedImports: groupedNamedImports,
     })
   }
@@ -59,6 +64,7 @@ export function buildInternalImportDeclarations(
   ) {
     nextDeclarations.push({
       moduleSpecifier: target.sideEffectPath,
+      isTypeOnly,
     })
   }
 
@@ -70,24 +76,26 @@ export function renderInternalImportDeclarations(
 ) {
   return declarations
     .map((declaration) => {
+      const keyword = declaration.isTypeOnly ? 'import type' : 'import'
+
       if (
         declaration.defaultImport &&
         declaration.namedImports &&
         declaration.namedImports.length > 0
       ) {
-        return `import ${declaration.defaultImport}, { ${declaration.namedImports.join(', ')} } from '${declaration.moduleSpecifier}'`
+        return `${keyword} ${declaration.defaultImport}, { ${declaration.namedImports.join(', ')} } from '${declaration.moduleSpecifier}'`
       }
 
       if (declaration.namespaceImport) {
-        return `import * as ${declaration.namespaceImport} from '${declaration.moduleSpecifier}'`
+        return `${keyword} * as ${declaration.namespaceImport} from '${declaration.moduleSpecifier}'`
       }
 
       if (declaration.defaultImport) {
-        return `import ${declaration.defaultImport} from '${declaration.moduleSpecifier}'`
+        return `${keyword} ${declaration.defaultImport} from '${declaration.moduleSpecifier}'`
       }
 
       if (declaration.namedImports && declaration.namedImports.length > 0) {
-        return `import { ${declaration.namedImports.join(', ')} } from '${declaration.moduleSpecifier}'`
+        return `${keyword} { ${declaration.namedImports.join(', ')} } from '${declaration.moduleSpecifier}'`
       }
 
       return `import '${declaration.moduleSpecifier}'`
