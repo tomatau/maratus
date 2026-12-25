@@ -3,7 +3,6 @@ package addcmd
 import (
 	"maratus/cli/internal/codemods"
 	"maratus/cli/internal/project"
-	"maratus/cli/internal/source"
 	"path/filepath"
 )
 
@@ -18,21 +17,7 @@ func rewriteLibSources(
 	rewritten := cloneSourceTextMap(rewrittenSources)
 
 	internalRewriteOptions := codemods.RewriteInternalImportsOptions{
-		Packages: make([]codemods.RewriteInternalImportsPackage, 0, len(internalDeps)),
-	}
-	for _, dependency := range internalDeps {
-		internalRewriteOptions.Packages = append(
-			internalRewriteOptions.Packages,
-			codemods.RewriteInternalImportsPackage{
-				PackageName:    dependency,
-				SourceDir:      source.ResolveSourceDir(filepath.Join(proj.RootDir, "lib", dependency)),
-				DestinationDir: project.ResolveLibPackageDir(proj, dependency),
-				Barrel:         proj.Config.Layout.Barrel,
-				FileNames: codemods.RewriteImportsFileNames{
-					Lib: string(proj.Config.FileNames.Lib),
-				},
-			},
-		)
+		Packages: libRewritePackages(proj, internalDeps),
 	}
 
 	internalRewriteFiles := make([]codemods.File, 0, len(rewriteablePaths))

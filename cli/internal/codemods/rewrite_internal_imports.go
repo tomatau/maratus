@@ -21,40 +21,6 @@ type RewriteInternalImportsPackage struct {
 	FileNames         RewriteImportsFileNames `json:"fileNames"`
 }
 
-func RewriteInternalImports(
-	runnerCommand RunnerCommand,
-	codemodPackageName string,
-	codemodExportName string,
-	destinationPath string,
-	source []byte,
-	options RewriteInternalImportsOptions,
-) (string, error) {
-	if len(options.Packages) == 0 {
-		return string(source), nil
-	}
-
-	output, err := rewriteInternalImportsOutput(
-		runnerCommand,
-		codemodPackageName,
-		codemodExportName,
-		[]File{
-			{
-				Path:       destinationPath,
-				SourceText: string(source),
-			},
-		},
-		options,
-	)
-	if err != nil {
-		return "", err
-	}
-	if len(output.Files) == 0 {
-		return string(source), nil
-	}
-
-	return output.Files[0].SourceText, nil
-}
-
 func RewriteInternalImportsBatch(
 	runnerCommand RunnerCommand,
 	codemodPackageName string,

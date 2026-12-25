@@ -328,6 +328,66 @@ func TestAddInConsumerModeInstallsRequiredPackagesAndCopiesComponent(t *testing.
 	assertFileExists(t, filepath.Join(wd, "tmp", "src", "components", componentTypeName(componentOnlyName)+".css"))
 }
 
+func TestAddInConsumerModeRewritesLibImportsWithoutBarrels(t *testing.T) {
+	wd := t.TempDir()
+	componentSource := "import { dependencyFeature } from '@maratus-lib/" + singleLevelLibDependencyName + "'\nexport function " + componentTypeName(componentOnlyName) + "() { dependencyFeature(); return null }\n"
+	fixture := componentOnlyFixture(componentOnlyName)
+	fixture.dependencies = map[string]string{"@maratus-lib/" + singleLevelLibDependencyName: "0.1.0"}
+	fixture.cssFiles[componentTypeName(componentOnlyName)+".tsx"] = componentSource
+	writeInstalledRegistryFixture(t, wd, fixture)
+	libSourceDir := filepath.Join(wd, "node_modules", "@maratus-lib", singleLevelLibDependencyName, "src")
+	writeFile(t, filepath.Join(libSourceDir, "index.ts"), "export { dependencyFeature } from './dependencyFeature'\n")
+	writeFile(t, filepath.Join(libSourceDir, "dependencyFeature.ts"), "export function dependencyFeature() { return null }\n")
+	writeInstalledManifest(
+		t,
+		wd,
+		componentOnlyName,
+		"@maratus-registry/"+componentOnlyName,
+		"0.3.0",
+	)
+	writeInstalledCodemodRunnerFixture(t, wd)
+	writeConfig(t, wd, `{
+  "srcDir": "./tmp/src",
+  "componentsDir": "components",
+  "libDir": "lib",
+  "layout": {
+    "kind": "flat",
+    "barrel": false
+  }
+}`)
+
+	restore := project.SetPackageInstallExecutorForTesting(
+		func(string, []string) error { return nil },
+	)
+	t.Cleanup(restore)
+
+	root := NewRootCmd()
+	root.SetArgs([]string{"add", componentOnlyName, "--style", "css-files"})
+	root.SetOut(&bytes.Buffer{})
+	root.SetErr(&bytes.Buffer{})
+
+	previous, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("getwd: %v", err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(previous) })
+
+	if err := os.Chdir(wd); err != nil {
+		t.Fatalf("chdir temp dir: %v", err)
+	}
+
+	if err := root.Execute(); err != nil {
+		t.Fatalf("execute add in consumer mode: %v", err)
+	}
+
+	assertFileExists(t, filepath.Join(wd, "tmp", "src", "lib", singleLevelLibDependencyName, "dependency-feature.ts"))
+	assertFileContains(
+		t,
+		filepath.Join(wd, "tmp", "src", "components", componentTypeName(componentOnlyName)+".tsx"),
+		`from '../lib/`+singleLevelLibDependencyName+`/dependency-feature'`,
+	)
+}
+
 func TestAddInConsumerModeRestoresPackageManagerFiles(t *testing.T) {
 	wd := t.TempDir()
 	writeInstalledRegistryFixture(t, wd, componentOnlyFixture(componentOnlyName))
