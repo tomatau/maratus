@@ -33,6 +33,12 @@
 | REQ-009 | SHOULD | When the separator is focusable and the current value is not user-friendly, set `aria-valuetext`.                                               | WAI-ARIA 1.2 `separator`                      | N/A           |
 | REQ-010 | MUST   | When the separator is horizontal and does not use `<hr>`, expose separator semantics with `role="separator"` and do not set `aria-orientation`. | WAI-ARIA 1.2 `separator`; WCAG 2.2 SC 4.1.2   | Current       |
 
+## Product Requirements
+
+| ID      | Requirement                                                                                                                                                                                               | Surfaces  | Applicability |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------- |
+| PRD-001 | Draw the rule of horizontal and vertical separators through the thickness, style, and detail tokens. Keep the rule visible when any of them is unset, and use a solid rule when the style token is unset. | Separator | Current       |
+
 ## Global Requirements
 
 How the root [`requirements.md`](../../requirements.md) applies to this package.
