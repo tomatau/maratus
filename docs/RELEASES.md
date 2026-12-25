@@ -35,7 +35,7 @@
 ## Changesets
 
 - Release the registry (`@maratus-registry/*`), lib (`@maratus-lib/*`), and `@maratus/manifest` packages. Changesets ignores the `@maratus-component/*` source packages.
-- A change to registry metadata (`registry/*/package.json` or `meta.json`) must also release `@maratus/manifest`. CI's changeset check enforces this.
+- A changeset that releases a component or codemod, or a change to registry metadata (`registry/*/package.json` or `meta.json`), must also release `@maratus/manifest`. The manifest pins each version that `maratus add` installs. CI's changeset check enforces this, including for packages released only because a dependency changed.
 - A new package starts at `0.0.0`, and its first changeset is `minor`, which releases `0.1.0`.
 - Before `1.0.0`, breaking changes are `minor`.
 - Commit changesets in their own `changeset:` commit.

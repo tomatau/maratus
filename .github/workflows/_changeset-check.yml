@@ -32,7 +32,6 @@ jobs:
 
       # These checks need no lifecycle scripts.
       - name: Install workspace dependencies
-        if: ${{ inputs.manifest-changed == 'true' }}
         run: bun install --frozen-lockfile --ignore-scripts
 
       # Input changes such as devDependencies may leave the manifest unchanged.
@@ -56,27 +55,34 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Verify changeset for manifest changes
+      # The manifest pins the version of every component and codemod.
+      - name: Verify changeset releases the manifest
         env:
+          BASE_SHA: ${{ inputs.base-sha }}
           MANIFEST_CHANGED: ${{ steps.manifest_output.outputs.changed }}
         run: |
-          if [ "$MANIFEST_CHANGED" != "true" ]; then
-            exit 0
-          fi
-
           status_path='tmp/changeset-status.json'
           release_query='.releases[] | select(.name == "@maratus/manifest")'
+          listed_query='.releases[]
+            | select(.type != "none")
+            | select(.name | test("^@maratus-(registry|codemod)/"))
+            | .name'
 
           mkdir -p tmp
           set +e
-          bun run changeset status \
-            --since=${{ inputs.base-sha }} \
-            --output="$status_path"
+          bun run changeset status --since="$BASE_SHA" --output="$status_path"
           set -e
 
-          if [ -f "$status_path" ] && jq -e "$release_query" "$status_path" >/dev/null; then
-            exit 0
+          listed_releases=''
+          if [ -f "$status_path" ]; then
+            if jq -e "$release_query" "$status_path" >/dev/null; then
+              exit 0
+            fi
+            listed_releases=$(jq -r "$listed_query" "$status_path")
           fi
 
-          echo "Manifest changes require a changeset that releases @maratus/manifest." >&2
-          exit 1
+          if [ "$MANIFEST_CHANGED" = "true" ] || [ -n "$listed_releases" ]; then
+            echo "This change requires a changeset that releases @maratus/manifest." >&2
+            echo "Released packages it lists: ${listed_releases:-none}" >&2
+            exit 1
+          fi

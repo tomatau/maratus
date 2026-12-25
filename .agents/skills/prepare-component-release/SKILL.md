@@ -37,13 +37,14 @@ stage or unstage files the user manages.
   matching `@maratus-registry/*` and `@maratus-lib/*` packages.
 - A new package starts at `0.0.0`, so its first `minor` changeset releases
   `0.1.0`. Check that a package created from a template still says `0.0.0`.
-- Any change to registry metadata needs a changeset that releases
-  `@maratus/manifest`. CI's changeset check fails without one.
+- Any component or codemod release, or change to registry metadata, needs a
+  changeset that releases `@maratus/manifest`. CI's changeset check fails
+  without one.
 - Write one changeset per logical change, naming what a consumer sees, such as
   a new component or a changed hook option.
 - Check the result with `just changeset status`. Once committed, confirm with
   `bun run changeset status --since=main` that the release plan includes
-  `@maratus/manifest` whenever registry metadata changed.
+  `@maratus/manifest` whenever it includes a component or codemod.
 
 ## 3. Propose the commit stack
 
