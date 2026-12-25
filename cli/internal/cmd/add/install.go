@@ -128,7 +128,7 @@ func InstallDependencies(
 		}
 
 		sourceBaseDir, err := source.ResolveExistingPackageSourceDir(
-			project.ResolveInstalledLibSourceRoot(proj),
+			project.ResolveInstalledLibPackageRoot(proj, packageName),
 			packageName,
 		)
 		if err != nil {

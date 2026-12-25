@@ -32,14 +32,14 @@ func ResolveSourceDir(packageDir string) string {
 	return filepath.Join(packageDir, sourceDirName)
 }
 
-func ResolveExistingPackageSourceDir(rootDir string, packageName string) (string, error) {
-	sourceDir := ResolveSourceDir(filepath.Join(rootDir, packageName))
+func ResolveExistingPackageSourceDir(packageRoot string, packageName string) (string, error) {
+	sourceDir := ResolveSourceDir(packageRoot)
 	if _, err := os.Stat(sourceDir); err != nil {
 		if os.IsNotExist(err) {
 			return "", fmt.Errorf(
 				"lib package %q not found. expected %s",
 				packageName,
-				filepath.Join("lib", packageName, sourceDirName),
+				sourceDir,
 			)
 		}
 		return "", err

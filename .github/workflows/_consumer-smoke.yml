@@ -15,7 +15,12 @@ on:
 
 jobs:
   consumer-smoke:
+    name: ${{ matrix.package-manager }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package-manager: [npm, pnpm]
 
     defaults:
       run:
@@ -34,6 +39,10 @@ jobs:
       - name: Set up workflow tools
         uses: ./.github/actions/setup-tools
 
+      - name: Set up pnpm
+        if: ${{ matrix.package-manager == 'pnpm' }}
+        run: npm install --global pnpm@10
+
       - name: Create consumer fixture
         env:
           APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
@@ -49,7 +58,7 @@ jobs:
           CLI_VERSION: ${{ inputs.cli-version }}
         run: |
           cd "$APP_DIR"
-          npm install "@maratus/cli@$CLI_VERSION"
+          ${{ matrix.package-manager }} install "@maratus/cli@$CLI_VERSION"
 
       - name: Initialise consumer project
         env:
