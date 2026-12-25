@@ -81,4 +81,29 @@ describe(rewriteInternalImports, () => {
       "import { A, B } from '../../lib/example-lib/a'",
     )
   })
+
+  it('keeps type-only imports type-only', async () => {
+    const [result] = await runCodemod(
+      rewriteInternalImports,
+      [
+        {
+          path: '/consumer/components/example/example.ts',
+          sourceText: "import type { A } from '@maratus/example-lib'\n",
+        },
+      ],
+      {
+        targets: {
+          '@maratus/example-lib': {
+            namedPaths: {
+              A: '../../lib/example-lib/a',
+            },
+          },
+        },
+      },
+    )
+
+    expect(result.sourceText).toContain(
+      "import type { A } from '../../lib/example-lib/a'",
+    )
+  })
 })
