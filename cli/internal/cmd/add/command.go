@@ -36,7 +36,7 @@ func New(configFilePath func() string) *cobra.Command {
 					err = restoreErr
 				}
 			}()
-			if err := project.EnsureConsumerManifest(proj); err != nil {
+			if err := project.InstallConsumerManifest(proj); err != nil {
 				return err
 			}
 			if proj.IsMaratusRepo {
