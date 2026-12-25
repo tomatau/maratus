@@ -2,7 +2,7 @@
   --ara-separator-detail: var(--ara-color-content-detail);
   --ara-separator-margin-cap: var(--ara-spacing-x1);
   --ara-separator-margin-side: auto;
-  --ara-separator-style: inset;
+  --ara-separator-style: solid;
   --ara-separator-thickness: var(--ara-border-width-x1);
 }
 
