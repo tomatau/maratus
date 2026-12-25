@@ -1,5 +1,12 @@
 # @maratus/manifest
 
+## 0.8.6
+
+### Patch Changes
+
+- b229168: - Separators stay visible when `--ara-separator-thickness`, `--ara-separator-style`, or `--ara-separator-detail` is unset. Previously, an unset token hid the separator. Separator uses a solid rule when the style token is unset.
+  - `--ara-separator-style` now styles vertical separators too. Previously, they were always solid.
+
 ## 0.8.5
 
 ### Patch Changes
