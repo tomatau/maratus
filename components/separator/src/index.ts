@@ -1,4 +1,8 @@
-export type { SeparatorProps } from './Separator'
-export type { UseSeparatorProps, UseSeparatorResult } from './useSeparator'
+export type {
+  SeparatorMode,
+  SeparatorProps,
+  UseSeparatorOptions,
+  UseSeparatorResult,
+} from './Separator.types'
 export { Separator } from './Separator'
 export { useSeparator } from './useSeparator'

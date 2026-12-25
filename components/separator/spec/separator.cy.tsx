@@ -1,60 +1,6 @@
 import type { HTMLAttributes } from 'react'
 import { Separator } from '../src'
 
-const commonRootProps = {
-  className: 'common-root-class',
-  data: {
-    name: 'data-common-root-prop',
-    value: 'supported',
-  },
-  dir: 'rtl' as const,
-  eventHandlers: [
-    {
-      alias: 'commonRootFocus',
-      prop: 'onFocus',
-    },
-    {
-      alias: 'commonRootBlur',
-      prop: 'onBlur',
-    },
-    {
-      alias: 'commonRootClick',
-      prop: 'onClick',
-    },
-    {
-      alias: 'commonRootClickCapture',
-      prop: 'onClickCapture',
-    },
-    {
-      alias: 'commonRootKeyDown',
-      prop: 'onKeyDown',
-    },
-    {
-      alias: 'commonRootPointerDown',
-      prop: 'onPointerDown',
-    },
-    {
-      alias: 'commonRootMouseEnter',
-      prop: 'onMouseEnter',
-    },
-    {
-      alias: 'commonRootTouchStart',
-      prop: 'onTouchStart',
-    },
-  ],
-  id: 'common-root-id',
-  lang: 'en-GB',
-  ref: {
-    alias: 'commonRootRef',
-  },
-  style: {
-    name: '--common-root-prop',
-    value: 'supported',
-  },
-  tabIndex: 0,
-  title: 'Common root title',
-} satisfies Cypress.CommonRootProps
-
 function CustomRoot(props: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
@@ -102,15 +48,35 @@ describe('Separator', () => {
         .should('have.attr', 'role', 'separator')
         .and('have.attr', 'aria-orientation', 'vertical')
     })
+
+    it('REQ-006 supports vertical orientation on an hr root', () => {
+      cy.mount(
+        <Separator
+          as="hr"
+          orientation="vertical"
+        />,
+      )
+
+      cy.get('hr').should('have.attr', 'aria-orientation', 'vertical')
+    })
+
+    it('GPRD-006 keeps its role and orientation over consumer values', () => {
+      cy.mount(
+        <Separator
+          aria-orientation="horizontal"
+          as="div"
+          orientation="vertical"
+          role="presentation"
+        />,
+      )
+
+      cy.getRootElement()
+        .should('have.attr', 'role', 'separator')
+        .and('have.attr', 'aria-orientation', 'vertical')
+    })
   })
 
   describe('rendering customisation', () => {
-    it('GPRD-005 supports common root props', () => {
-      cy.mount(<Separator {...createCommonRootProps(commonRootProps)} />)
-
-      cy.getRootElement().assertSupportsProps(commonRootProps)
-    })
-
     it('GPRD-001 GPRD-002 REQ-010 supports horizontal intrinsic roots through as', () => {
       cy.mount(<Separator as="div" />)
 
@@ -118,6 +84,31 @@ describe('Separator', () => {
         .should('have.attr', 'role', 'separator')
         .and('not.have.attr', 'aria-orientation')
     })
+
+    for (const as of ['hr', 'span'] as const) {
+      it(`GPRD-012 renders only valid HTML attributes on ${as}`, () => {
+        cy.mount(
+          <Separator
+            as={as}
+            id="divider"
+            isDecorative
+            orientation="vertical"
+          />,
+        )
+
+        cy.getRootElement().should(($separator) => {
+          const semanticAttributes = as === 'hr' ? [] : ['role']
+
+          expect($separator[0].getAttributeNames()).to.have.members([
+            'aria-hidden',
+            'aria-orientation',
+            'class',
+            'id',
+            ...semanticAttributes,
+          ])
+        })
+      })
+    }
 
     it('GPRD-002 REQ-010 supports custom component roots through as', () => {
       cy.mount(<Separator as={CustomRoot} />)

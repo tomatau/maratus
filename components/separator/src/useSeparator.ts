@@ -1,50 +1,23 @@
-import type { ComponentPropsWithRef, HTMLAttributes } from 'react'
-import clsx from 'clsx'
-import styles from './Separator.module.css'
+import type {
+  SeparatorState,
+  UseSeparatorOptions,
+  UseSeparatorResult,
+} from './Separator.types'
+import { getCustomSeparator } from './getCustomSeparator'
+import { getNativeSeparator } from './getNativeSeparator'
 
-// `native` renders the native <hr>; `custom` adds the
-// semantics a non-native root needs.
-export type SeparatorMode = 'custom' | 'native'
-
-export type UseSeparatorProps = ComponentPropsWithRef<'hr'> & {
-  isDecorative?: boolean
-  mode?: SeparatorMode
-  orientation?: 'horizontal' | 'vertical'
-}
-
-export type UseSeparatorResult = {
-  separatorProps: HTMLAttributes<HTMLDivElement | HTMLHRElement> &
-    Pick<ComponentPropsWithRef<'hr'>, 'ref'>
-}
-
-export function useSeparator(props: UseSeparatorProps): UseSeparatorResult {
-  const {
-    className,
+export function useSeparator({
+  isDecorative = false,
+  mode = 'native',
+  orientation = 'horizontal',
+  ...options
+}: UseSeparatorOptions): UseSeparatorResult {
+  const state: SeparatorState = {
     isDecorative,
-    orientation = 'horizontal',
-    mode = 'native',
-    ...rest
-  } = props
-  const isNative = mode === 'native'
-  const isVertical = orientation === 'vertical'
-
-  const semanticProps = isNative
-    ? {}
-    : {
-        role: 'separator' as const,
-        ...(isVertical ? { 'aria-orientation': 'vertical' as const } : {}),
-      }
-
-  return {
-    separatorProps: {
-      ...rest,
-      'aria-hidden': isDecorative ? true : rest['aria-hidden'],
-      className: clsx(
-        styles.separator,
-        isVertical && styles.vertical,
-        className,
-      ),
-      ...semanticProps,
-    },
+    isVertical: orientation === 'vertical',
   }
+
+  return mode === 'custom'
+    ? getCustomSeparator(options, state)
+    : getNativeSeparator(options, state)
 }
