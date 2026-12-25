@@ -126,3 +126,4 @@ jobs:
     uses: ./.github/workflows/_consumer-smoke.yml
     with:
       cli-version: ${{ needs.publish-stable.outputs.cli-version }}
+      expect-latest-components: true

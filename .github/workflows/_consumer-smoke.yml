@@ -7,6 +7,11 @@ on:
         required: false
         type: string
         default: latest
+      expect-latest-components:
+        description: Whether the CLI must install the latest published components
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   consumer-smoke:
@@ -73,7 +78,7 @@ jobs:
           APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
         run: |
           cd "$APP_DIR"
-          npx -- maratus --debug add button
+          npx -- maratus --debug add button link separator
 
       - name: Assert generated files
         env:
@@ -109,3 +114,18 @@ jobs:
             cat "$APP_DIR/maratus-components.json" >&2
             exit 1
           fi
+
+      - name: Assert latest component versions
+        if: ${{ inputs.expect-latest-components }}
+        env:
+          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
+        run: |
+          jq -r '.components[] | "\(.package) \(.version)"' "$APP_DIR/maratus-components.json" |
+            while read -r package installed; do
+              latest=$(npm view "$package" version)
+
+              if [ "$installed" != "$latest" ]; then
+                echo "maratus add installed $package@$installed, but npm has $latest" >&2
+                exit 1
+              fi
+            done
