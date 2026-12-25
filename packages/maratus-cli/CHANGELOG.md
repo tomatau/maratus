@@ -1,5 +1,11 @@
 # @maratus/cli
 
+## 0.3.10
+
+### Patch Changes
+
+- d2270bb: `maratus add` now rewrites imports of `@maratus-lib/*` to the copied lib files when `layout.barrel` is `false`, which is the default. The rewritten paths follow the configured file names, and type-only imports stay type-only.
+
 ## 0.3.9
 
 ### Patch Changes
