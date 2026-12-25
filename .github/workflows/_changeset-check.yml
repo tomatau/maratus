@@ -55,8 +55,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # The manifest pins the version of every component and codemod.
-      - name: Verify changeset releases the manifest
+      - name: Verify changesets
         env:
           BASE_SHA: ${{ inputs.base-sha }}
           MANIFEST_CHANGED: ${{ steps.manifest_output.outputs.changed }}
@@ -69,18 +68,20 @@ jobs:
             | .name'
 
           mkdir -p tmp
-          set +e
-          bun run changeset status --since="$BASE_SHA" --output="$status_path"
-          set -e
+          changesets=$(git diff --name-only --diff-filter=d "$BASE_SHA"...HEAD -- \
+            '.changeset/*.md' ':!.changeset/README.md')
 
           listed_releases=''
-          if [ -f "$status_path" ]; then
+          # Status fails without changesets, which CI allows.
+          if [ -n "$changesets" ]; then
+            bun run changeset status --since="$BASE_SHA" --output="$status_path"
             if jq -e "$release_query" "$status_path" >/dev/null; then
               exit 0
             fi
             listed_releases=$(jq -r "$listed_query" "$status_path")
           fi
 
+          # The manifest pins the version of every component and codemod.
           if [ "$MANIFEST_CHANGED" = "true" ] || [ -n "$listed_releases" ]; then
             echo "This change requires a changeset that releases @maratus/manifest." >&2
             echo "Released packages it lists: ${listed_releases:-none}" >&2
