@@ -2,6 +2,7 @@ package project
 
 import (
 	"maratus/cli/internal/config"
+	"maratus/cli/internal/debug"
 	"path/filepath"
 	"strings"
 )
@@ -48,24 +49,27 @@ func ResolveInstalledLibPackageRoot(proj Project, packageName string) string {
 		return filepath.Join(proj.RootDir, "lib", packageName)
 	}
 
-	return filepath.Join(
+	return resolveTransitivePath(
 		proj.RootDir,
-		nodeModulesDirName,
-		libScopeDirName,
-		packageName,
+		proj.PackageManager,
+		filepath.Join(libScopeDirName, packageName),
 	)
 }
 
-func ResolveInstalledLibSourceRoot(proj Project) string {
-	if proj.IsMaratusRepo {
-		return filepath.Join(proj.RootDir, "lib")
+// pnpm links only direct dependencies at the top level of node_modules.
+func resolveTransitivePath(
+	rootDir string,
+	packageManager PackageManager,
+	relativePath string,
+) string {
+	path := filepath.Join(rootDir, nodeModulesDirName, relativePath)
+	if packageManager != PackageManagerPnpm || fileExists(path) {
+		return path
 	}
 
-	return filepath.Join(
-		proj.RootDir,
-		nodeModulesDirName,
-		libScopeDirName,
-	)
+	hoistedPath := filepath.Join(rootDir, nodeModulesDirName, pnpmHoistedModulesDir, relativePath)
+	debug.Logf("%s missing; using pnpm's hoisted copy at %s", path, hoistedPath)
+	return hoistedPath
 }
 
 func RewriteComponentRelativePath(relativePath string, componentName string, naming config.FileNameKind) string {
