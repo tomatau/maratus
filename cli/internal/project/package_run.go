@@ -58,10 +58,14 @@ func defaultResolveProjectPackageRunCommand(
 		rootDir = repoRoot
 	}
 
-	binaryPath := filepath.Join(rootDir, nodeModulesDirName, ".bin", binaryName)
 	if runtime.GOOS == "windows" {
-		binaryPath += ".cmd"
+		binaryName += ".cmd"
 	}
+	binaryPath := resolveTransitivePath(
+		rootDir,
+		proj.PackageManager,
+		filepath.Join(".bin", binaryName),
+	)
 
 	return PackageRunCommand{
 		Args: append([]string{binaryPath}, args...),

@@ -5,8 +5,9 @@ const (
 	repoConfigFileName = "repo.yml"
 
 	// Package roots.
-	nodeModulesDirName = "node_modules"
-	packagesDirName    = "packages"
+	nodeModulesDirName    = "node_modules"
+	pnpmHoistedModulesDir = ".pnpm/node_modules"
+	packagesDirName       = "packages"
 
 	// Package scope directories.
 	manifestScopeDirName = "@maratus"
