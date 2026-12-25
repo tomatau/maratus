@@ -107,13 +107,6 @@ jobs:
           name: maratus-codemod-runner
           path: packages/maratus-codemod-runner
 
-      - name: Download manifest artefact
-        if: ${{ inputs.manifest-affected == 'true' }}
-        uses: actions/download-artifact@v8
-        with:
-          name: maratus-manifest
-          path: packages/maratus-manifest
-
       - name: Download registry artefacts
         if: ${{ inputs.manifest-affected == 'true' }}
         uses: actions/download-artifact@v8
@@ -207,6 +200,12 @@ jobs:
       - name: Version non-PR packages
         if: ${{ steps.publish_kind.outputs.value != 'pr' && steps.pending_changesets.outputs.value == 'true' }}
         run: bun run changeset version
+
+      # The manifest lists package versions, so it must be built after versioning.
+      # Its moon task would also rebuild the registry over the versioned packages.
+      - name: Build manifest package
+        if: ${{ inputs.manifest-affected == 'true' }}
+        run: bun run --cwd packages/maratus-manifest build
 
       # changeset version rewrites internal dependency pins but not bun.lock.
       - name: Sync lockfile with new versions
