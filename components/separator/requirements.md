@@ -22,7 +22,7 @@
 
 | ID      | Level  | Requirement                                                                                                                                     | Source                                        | Applicability |
 | ------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------- |
-| REQ-001 | MUST   | When the separator is horizontal, render a native `<hr>` element.                                                                               | HTML Standard `hr` element; WCAG 2.2 SC 4.1.2 | Current       |
+| REQ-001 | MUST   | By default, render a horizontal separator as a native `<hr>` element.                                                                           | HTML Standard `hr` element; WCAG 2.2 SC 4.1.2 | Current       |
 | REQ-002 | MUST   | When the separator is non-decorative, do not set `aria-hidden="true"`.                                                                          | HTML Standard `hr` element; WCAG 2.2 SC 4.1.2 | Current       |
 | REQ-003 | MUST   | When the separator is decorative, set `aria-hidden="true"`.                                                                                     | WAI-ARIA 1.2 `separator`; WCAG 2.2 SC 4.1.2   | Current       |
 | REQ-004 | SHOULD | When the separator is horizontal and uses `<hr>`, do not set an explicit `role="separator"`.                                                    | ARIA in HTML `hr`                             | Current       |
@@ -45,7 +45,13 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 
 | ID       | Surfaces       | Applicability |
 | -------- | -------------- | ------------- |
+| GPRD-001 | `Separator`    | Current       |
+| GPRD-002 | `Separator`    | Current       |
+| GPRD-003 | `useSeparator` | Current       |
 | GPRD-004 | `useSeparator` | Current       |
+| GPRD-005 | `Separator`    | Current       |
+| GPRD-006 | `Separator`    | Current       |
+| GPRD-012 | `Separator`    | Current       |
 
 ## Normative Sources
 

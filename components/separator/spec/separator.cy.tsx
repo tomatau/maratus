@@ -102,6 +102,32 @@ describe('Separator', () => {
         .should('have.attr', 'role', 'separator')
         .and('have.attr', 'aria-orientation', 'vertical')
     })
+
+    it('REQ-006 supports vertical orientation on an hr root', () => {
+      cy.mount(
+        <Separator
+          as="hr"
+          orientation="vertical"
+        />,
+      )
+
+      cy.get('hr').should('have.attr', 'aria-orientation', 'vertical')
+    })
+
+    it('GPRD-006 keeps its role and orientation over consumer values', () => {
+      cy.mount(
+        <Separator
+          aria-orientation="horizontal"
+          as="div"
+          orientation="vertical"
+          role="presentation"
+        />,
+      )
+
+      cy.getRootElement()
+        .should('have.attr', 'role', 'separator')
+        .and('have.attr', 'aria-orientation', 'vertical')
+    })
   })
 
   describe('rendering customisation', () => {
@@ -118,6 +144,31 @@ describe('Separator', () => {
         .should('have.attr', 'role', 'separator')
         .and('not.have.attr', 'aria-orientation')
     })
+
+    for (const as of ['hr', 'span'] as const) {
+      it(`GPRD-012 renders only valid HTML attributes on ${as}`, () => {
+        cy.mount(
+          <Separator
+            as={as}
+            id="divider"
+            isDecorative
+            orientation="vertical"
+          />,
+        )
+
+        cy.getRootElement().should(($separator) => {
+          const semanticAttributes = as === 'hr' ? [] : ['role']
+
+          expect($separator[0].getAttributeNames()).to.have.members([
+            'aria-hidden',
+            'aria-orientation',
+            'class',
+            'id',
+            ...semanticAttributes,
+          ])
+        })
+      })
+    }
 
     it('GPRD-002 REQ-010 supports custom component roots through as', () => {
       cy.mount(<Separator as={CustomRoot} />)
