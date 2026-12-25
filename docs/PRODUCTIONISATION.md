@@ -44,6 +44,7 @@ Publish the manifest package `@maratus/manifest` as the catalogue index for comp
 This package decouples discovery from CLI releases:
 
 - We can publish new catalogue entries without requiring a CLI release
+- `add` installs the latest manifest each time it runs, so consumers never update it themselves
 - The release pipeline rebuilds and publishes the manifest package as part of normal npm publishing
 
 The manifest package exports generated JSON built from `registry/*/meta.json`, `registry/*/package.json`, `codemods/*/meta.json`, and `codemods/*/package.json`.

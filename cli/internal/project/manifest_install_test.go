@@ -1,17 +1,25 @@
 package project
 
 import (
+	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 )
 
-func TestEnsureConsumerManifestInstallsManifestWhenMissing(t *testing.T) {
+func TestInstallConsumerManifestReplacesInstalledManifestWithLatest(t *testing.T) {
 	rootDir := t.TempDir()
+	manifestPath := filepath.Join(rootDir, "node_modules", "@maratus", "manifest", "dist", "index.json")
+	if err := os.MkdirAll(filepath.Dir(manifestPath), 0o755); err != nil {
+		t.Fatalf("create manifest dir: %v", err)
+	}
+	if err := os.WriteFile(manifestPath, []byte("{}"), 0o644); err != nil {
+		t.Fatalf("write installed manifest: %v", err)
+	}
 	proj := Project{
 		RootDir:              rootDir,
 		PackageManager:       PackageManagerNpm,
-		RegistryManifestPath: filepath.Join(rootDir, "node_modules", "@maratus", "manifest", "dist", "index.json"),
+		RegistryManifestPath: manifestPath,
 		IsMaratusRepo:        false,
 	}
 
@@ -26,8 +34,8 @@ func TestEnsureConsumerManifestInstallsManifestWhenMissing(t *testing.T) {
 	)
 	t.Cleanup(restore)
 
-	if err := EnsureConsumerManifest(proj); err != nil {
-		t.Fatalf("EnsureConsumerManifest returned error: %v", err)
+	if err := InstallConsumerManifest(proj); err != nil {
+		t.Fatalf("InstallConsumerManifest returned error: %v", err)
 	}
 
 	if actualRootDir != rootDir {
@@ -37,7 +45,7 @@ func TestEnsureConsumerManifestInstallsManifestWhenMissing(t *testing.T) {
 	expectedCommand := []string{
 		"npm",
 		"install",
-		"@maratus/manifest",
+		"@maratus/manifest@latest",
 	}
 	if !reflect.DeepEqual(actualCommand, expectedCommand) {
 		t.Fatalf("install command = %#v, want %#v", actualCommand, expectedCommand)
