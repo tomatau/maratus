@@ -4,103 +4,28 @@ import (
 	"maratus/cli/internal/codemods"
 	"maratus/cli/internal/manifest"
 	"maratus/cli/internal/project"
-	"path/filepath"
+	"maratus/cli/internal/source"
 )
 
-func rewriteInternalDependencyImports(
+func libRewritePackages(
 	proj project.Project,
-	destinationPath string,
-	source []byte,
 	dependencies []string,
-) (string, error) {
-	if len(dependencies) == 0 {
-		return string(source), nil
-	}
-
-	options := codemods.RewriteInternalImportsOptions{
-		Packages: make([]codemods.RewriteInternalImportsPackage, 0, len(dependencies)),
-	}
-
+) []codemods.RewriteInternalImportsPackage {
+	packages := make([]codemods.RewriteInternalImportsPackage, 0, len(dependencies))
 	for _, dependency := range dependencies {
-		options.Packages = append(
-			options.Packages,
-			codemods.RewriteInternalImportsPackage{
-				PackageName:    dependency,
-				SourceDir:      filepath.Join(proj.RootDir, "lib", dependency, "src"),
-				DestinationDir: project.ResolveLibPackageDir(proj, dependency),
-				Barrel:         proj.Config.Layout.Barrel,
-				FileNames: codemods.RewriteImportsFileNames{
-					Lib: string(proj.Config.FileNames.Lib),
-				},
+		packageRoot := project.ResolveInstalledLibPackageRoot(proj, dependency)
+		packages = append(packages, codemods.RewriteInternalImportsPackage{
+			PackageName:    dependency,
+			SourceDir:      source.ResolveSourceDir(packageRoot),
+			DestinationDir: project.ResolveLibPackageDir(proj, dependency),
+			Barrel:         proj.Config.Layout.Barrel,
+			FileNames: codemods.RewriteImportsFileNames{
+				Lib: string(proj.Config.FileNames.Lib),
 			},
-		)
+		})
 	}
 
-	codemod, err := resolveCodemod(proj, codemods.RewriteInternalImportsName)
-	if err != nil {
-		return "", err
-	}
-
-	runnerCommand, err := resolveCodemodRunnerCommand(proj)
-	if err != nil {
-		return "", err
-	}
-
-	return codemods.RewriteInternalImports(
-		runnerCommand,
-		codemod.Package,
-		codemod.ExportName,
-		destinationPath,
-		source,
-		options,
-	)
-}
-
-func rewriteRelativeImports(
-	proj project.Project,
-	sourcePath string,
-	destinationPath string,
-	source string,
-	sourceGraph map[string]string,
-	fileNameKind string,
-	rewritePath func(string) string,
-) (string, error) {
-	options := codemods.RewriteRelativeImportsOptions{
-		Files: make([]codemods.RewriteRelativeImportsFileOption, 0, len(sourceGraph)),
-	}
-
-	for graphPath := range sourceGraph {
-		normalizedPath := filepath.ToSlash(graphPath)
-		options.Files = append(
-			options.Files,
-			codemods.RewriteRelativeImportsFileOption{
-				Path:          normalizedPath,
-				FileNameKind:  fileNameKind,
-				RewrittenPath: filepath.ToSlash(rewritePath(graphPath)),
-			},
-		)
-	}
-
-	codemod, err := resolveCodemod(proj, codemods.RewriteRelativeImportsName)
-	if err != nil {
-		return "", err
-	}
-
-	runnerCommand, err := resolveCodemodRunnerCommand(proj)
-	if err != nil {
-		return "", err
-	}
-
-	return codemods.RewriteRelativeImports(
-		runnerCommand,
-		codemod.Package,
-		codemod.ExportName,
-		sourcePath,
-		destinationPath,
-		source,
-		sourceGraph,
-		options,
-	)
+	return packages
 }
 
 func resolveCodemod(

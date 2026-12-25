@@ -22,21 +22,7 @@ func rewriteComponentSources(
 	rewritten := cloneSourceTextMap(sourceTextByRelativePath)
 
 	internalRewriteOptions := codemods.RewriteInternalImportsOptions{
-		Packages: make([]codemods.RewriteInternalImportsPackage, 0, len(libDependencies)+len(componentDependencies)),
-	}
-	for _, dependency := range libDependencies {
-		internalRewriteOptions.Packages = append(
-			internalRewriteOptions.Packages,
-			codemods.RewriteInternalImportsPackage{
-				PackageName:    dependency,
-				SourceDir:      filepath.Join(proj.RootDir, "lib", dependency, "src"),
-				DestinationDir: project.ResolveLibPackageDir(proj, dependency),
-				Barrel:         proj.Config.Layout.Barrel,
-				FileNames: codemods.RewriteImportsFileNames{
-					Lib: string(proj.Config.FileNames.Lib),
-				},
-			},
-		)
+		Packages: libRewritePackages(proj, libDependencies),
 	}
 	for _, dependency := range componentDependencies {
 		sourceStyleDir, err := config.SourceStyleDirFor(style)
