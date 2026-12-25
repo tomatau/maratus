@@ -57,7 +57,6 @@ jobs:
         run: |
           cd "$APP_DIR"
           npx -- maratus init --yes
-          yq -i '.layout.barrel = true' maratus.json
 
       - name: Inspect installed Maratus packages
         env:
@@ -89,15 +88,12 @@ jobs:
           files=(
             "$APP_DIR/src/components/button/Button.tsx"
             "$APP_DIR/src/components/button/Button.css"
-            "$APP_DIR/src/components/button/index.ts"
             "$APP_DIR/src/components/button/use-button.ts"
             "$APP_DIR/src/styles/maratus-theme.css"
-            "$APP_DIR/src/lib/focus-modality/index.ts"
             "$APP_DIR/src/lib/focus-modality/use-focus-modality.ts"
             "$APP_DIR/src/lib/focus-modality/use-is-focus-visible.ts"
             "$APP_DIR/src/lib/store-runtime/create-store-runtime.ts"
             "$APP_DIR/src/lib/store-runtime/create-store.ts"
-            "$APP_DIR/src/lib/store-runtime/index.ts"
             "$APP_DIR/src/lib/store-runtime/types.ts"
             "$APP_DIR/src/lib/store-runtime/use-store-runtime.ts"
             "$APP_DIR/src/lib/store-runtime/use-store-selector.ts"
@@ -116,6 +112,26 @@ jobs:
             cat "$APP_DIR/maratus-components.json" >&2
             exit 1
           fi
+
+      # Consumers don't list lib packages, so these imports break on reinstall.
+      - name: Assert lib imports are rewritten
+        env:
+          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
+        run: |
+          if grep -rn "from '@maratus" "$APP_DIR/src"; then
+            echo "Installed files still import Maratus packages." >&2
+            exit 1
+          fi
+
+      # PR runs install the published codemods, so they can't check a codemod fix.
+      - name: Assert installed components bundle
+        if: ${{ inputs.expect-latest-components }}
+        env:
+          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
+        run: |
+          cd "$APP_DIR"
+          npx --yes esbuild@0.28.2 src/components/*/[A-Z]*.tsx \
+            --bundle --packages=external --outdir=dist
 
       - name: Assert latest component versions
         if: ${{ inputs.expect-latest-components }}

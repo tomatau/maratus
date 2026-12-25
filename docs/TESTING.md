@@ -40,6 +40,7 @@
 - `test-functional` runs Moon `:test` tasks and executes Cypress component tests.
 - `test-integration` runs Moon `:test-integration` tasks.
 - `cli-smoke` validates the packaged CLI after CLI artefacts build.
+- `consumer-smoke` adds components to a fresh project with the published CLI.
 
 ## CI Checks
 
@@ -50,3 +51,4 @@
 - `ci-context` computes affected flags before the test workflows start.
 - `test-unit`, `test-functional`, and `test-integration` only run when their task family is affected.
 - `cli-smoke` only runs when CLI changes are affected.
+- `consumer-smoke` runs after every successful publish. Only stable releases check that components bundle and match the latest versions, because PR runs install the stable manifest.
