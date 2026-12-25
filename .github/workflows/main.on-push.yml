@@ -123,6 +123,7 @@ jobs:
 
   consumer-smoke:
     needs: publish-stable
+    if: ${{ always() && needs.publish-stable.result == 'success' }}
     uses: ./.github/workflows/_consumer-smoke.yml
     with:
       cli-version: ${{ needs.publish-stable.outputs.cli-version }}
