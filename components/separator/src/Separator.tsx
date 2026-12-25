@@ -8,11 +8,12 @@ export type SeparatorProps = ComponentPropsWithRef<'hr'> & {
 }
 
 export function Separator(props: SeparatorProps) {
-  const { as, orientation = 'horizontal' } = props
+  const { as, ...hookProps } = props
+  const { orientation = 'horizontal' } = hookProps
   const defaultTag = orientation === 'vertical' ? 'div' : 'hr'
   const Root = as ?? defaultTag
   const { separatorProps } = useSeparator({
-    ...props,
+    ...hookProps,
     mode: Root === 'hr' ? 'native' : 'custom',
   })
 
