@@ -1,6 +1,5 @@
 import type { CustomElementProps, LinkState, UseLinkResult } from './Link.types'
 import { activateOnEnter, mergeRefs } from '@maratus-lib/props'
-import { getLoadingLinkProps } from './getLoadingLinkProps'
 import { getSharedLinkProps } from './getSharedLinkProps'
 
 export function getCustomLink(
@@ -11,14 +10,10 @@ export function getCustomLink(
 
   return {
     linkProps: {
-      ...(state.isLoading
-        ? getLoadingLinkProps(sharedProps)
-        : activateOnEnter(sharedProps, { isSuppressed: false })),
+      ...activateOnEnter(sharedProps, { isSuppressed: false }),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
-      'aria-disabled': state.isLoading ? true : sharedProps['aria-disabled'],
       role: 'link',
-      tabIndex:
-        sharedProps.tabIndex ?? (state.disabledState === 'disabled' ? -1 : 0),
+      tabIndex: sharedProps.tabIndex ?? 0,
     },
   }
 }

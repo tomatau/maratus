@@ -1,7 +1,6 @@
 import type {
   AreaLinkRootProps,
   CustomLinkRootProps,
-  LinkDisabledBehavior,
   LinkMode,
   LinkProps,
   NativeLinkRootProps,
@@ -40,7 +39,6 @@ export function useLinkWithPublicOptions(
 export function useLinkModes() {
   expectTypeOf<LinkMode>().toEqualTypeOf<'native' | 'custom' | 'area'>()
   expectTypeOf<LinkProps<'a'>>().toHaveProperty('href')
-  expectTypeOf<LinkDisabledBehavior>().toEqualTypeOf<'native' | 'focusable'>()
 
   const nativeOptions: UseLinkOptions = { href: '/settings' }
   const native = useLink(nativeOptions)
@@ -72,8 +70,8 @@ export function useLinkModes() {
 
   // @ts-expect-error Area mode has no loading option.
   useLink({ as: 'area', isLoading: true })
-  // @ts-expect-error Area mode has no disabled behavior option.
-  useLink({ as: 'area', disabledBehavior: 'native' })
+  // @ts-expect-error A link has no disabled behaviour option.
+  useLink({ disabledBehavior: 'native' })
   // @ts-expect-error A mode without an adapter root is invalid.
   useLink({ mode: 'native' })
   // @ts-expect-error A mode without an adapter root is invalid.

@@ -6,12 +6,11 @@ describe('Link Space key', () => {
   const cases = [
     { label: 'enabled anchor', root: <Link href="#settings">Settings</Link> },
     {
-      label: 'loading focusable anchor',
+      label: 'loading anchor',
       root: (
         <Link
           href="#settings"
           isLoading
-          disabledBehavior="focusable"
         >
           Settings
         </Link>
@@ -30,6 +29,17 @@ describe('Link Space key', () => {
       ),
     },
     { label: 'placeholder anchor', root: <Link tabIndex={0}>Settings</Link> },
+    {
+      label: 'loading placeholder anchor',
+      root: (
+        <Link
+          isLoading
+          tabIndex={0}
+        >
+          Settings
+        </Link>
+      ),
+    },
   ]
 
   for (const { label, root } of cases) {

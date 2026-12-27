@@ -168,7 +168,6 @@ describe('Link default styles', () => {
           <Link
             {...props}
             data-testid="focused"
-            disabledBehavior="focusable"
             isLoading={isLoading}
           >
             Settings
@@ -277,7 +276,7 @@ describe('Link default styles', () => {
       })
     })
 
-    it(`REQ-020 PRD-044 PRD-045 PRD-046 applies all base, hover, focus, and loading tokens on the ${root}`, () => {
+    it(`PRD-044 PRD-045 PRD-046 applies all base, hover, focus, and loading tokens on the ${root}`, () => {
       const view = (isLoading: boolean) => (
         <>
           <style>{THEME}</style>
@@ -285,7 +284,6 @@ describe('Link default styles', () => {
           <Link
             {...props}
             data-testid="link"
-            disabledBehavior="focusable"
             isLoading={isLoading}
           >
             Settings

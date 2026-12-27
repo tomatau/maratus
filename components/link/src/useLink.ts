@@ -11,10 +11,11 @@ import type {
 } from './Link.types'
 import type { ElementType, JSX } from 'react'
 import { useIsFocusVisible } from '@maratus-lib/focus-modality'
-import { getDisabledState, omitProps } from '@maratus-lib/props'
+import { omitProps } from '@maratus-lib/props'
 import { getAreaLink } from './getAreaLink'
 import { getCustomLink } from './getCustomLink'
 import { getNativeLink } from './getNativeLink'
+import { getPlaceholderLink } from './getPlaceholderLink'
 import {
   NATIVE_LINK_ONLY_PROPS,
   omitPlaceholderLinkProps,
@@ -25,12 +26,7 @@ type LinkInput = {
   mode?: LinkMode
 } & Pick<
   LinkBaseProps,
-  | 'children'
-  | 'dangerouslySetInnerHTML'
-  | 'disabledBehavior'
-  | 'href'
-  | 'isLoading'
-  | 'role'
+  'children' | 'dangerouslySetInnerHTML' | 'href' | 'isLoading' | 'role'
 > &
   Pick<AreaLinkRootProps, 'alt'>
 
@@ -57,18 +53,12 @@ export function useLink(options: LinkInput): UseLinkResult<LinkMode> {
 export function useLinkProps({
   as = 'a',
   mode: declaredMode,
-  disabledBehavior = 'native',
   isLoading = false,
   ...options
 }: LinkInput): UseLinkResult<LinkMode> {
   const mode = getLinkMode(as, declaredMode)
   const isIntrinsicRoot = typeof as === 'string'
   const state: LinkState = {
-    disabledState: getDisabledState({
-      disabled: undefined,
-      disabledBehavior,
-      isLoading,
-    }),
     isFocusVisible: useIsFocusVisible(),
     isLoading,
   }
@@ -89,13 +79,10 @@ export function useLinkProps({
         isIntrinsicRoot ? omitProps(options, NATIVE_LINK_ONLY_PROPS) : options,
         state,
       )
-    case 'native': {
-      const isPlaceholder = isIntrinsicRoot && options.href == null
-      return getNativeLink(
-        isPlaceholder ? omitPlaceholderLinkProps(options) : options,
-        { ...state, isPlaceholder },
-      )
-    }
+    case 'native':
+      return isIntrinsicRoot && options.href == null
+        ? getPlaceholderLink(options, state)
+        : getNativeLink(options, state)
   }
 }
 

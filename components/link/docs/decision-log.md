@@ -4,6 +4,18 @@ Product decisions, including API shape, newest first: the choice made, why,
 and the alternatives ruled out. Implementation details, bug fixes, and
 anything a requirement or doc already states stay out; link to them instead.
 
+## A loading link keeps its destination (2026-12-27)
+
+- **Decision:** a loading link with `href` works as usual, and Link takes no
+  `disabledBehavior` (GPRD-008, PRD-013). An intrinsic anchor loading without
+  `href` reads as a disabled link until one arrives (PRD-034).
+- **Why:** the page can be loading when the destination is already known. When
+  it is not, the missing `href` makes the link unavailable, and loading says
+  that a link is coming.
+- **Ruled out:** dropping a supplied `href` while loading, which blocked a
+  working link, and a generic placeholder, which hid the coming link from
+  assistive technology.
+
 ## useLink takes the root (2026-12-05)
 
 - **Decision:** `useLink` takes the same `as` as `Link`, defaulting to `a`,
@@ -32,24 +44,6 @@ anything a requirement or doc already states stay out; link to them instead.
   Link cannot infer the rendered destination from its input props.
 - **Ruled out:** requiring the adapter to supply its resolved `href` as a
   second destination. The two values could disagree.
-
-## Loading preserves a permitted anchor role (2026-12-03)
-
-- **Decision:** keep a permitted authored role on an anchor, including while
-  loading removes its `href` (PRD-027).
-- **Why:** an anchor may serve as a tab or menu item. The role tells assistive
-  technology how it fits into that widget throughout loading.
-- **Ruled out:** forcing `role="link"` on every loading anchor, which would
-  change the widget role during the transition.
-
-## A loading anchor drops its destination (2026-12-03)
-
-- **Decision:** a loading anchor drops `href`, and `disabledBehavior` decides
-  its tab stop, as on Button (PRD-013, PRD-014).
-- **Why:** a disabled link should offer no destination, and ARIA in HTML
-  advises against `aria-disabled` beside `href` (REQ-017).
-- **Ruled out:** keeping `href` and only cancelling activation, which leaves
-  the browser other ways to follow it.
 
 ## React roots name their mode (2026-12-03)
 

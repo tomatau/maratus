@@ -1,7 +1,6 @@
 export type {
   AreaLinkRootProps,
   CustomLinkRootProps,
-  LinkDisabledBehavior,
   LinkMode,
   LinkProps,
   NativeLinkRootProps,
