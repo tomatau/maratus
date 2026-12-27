@@ -4,7 +4,7 @@ import { getByRole } from '@testing-library/react'
 import { Button } from '../src'
 
 describe('Button custom mode', () => {
-  it('GPRD-001 GPRD-002 REQ-023 REQ-024 REQ-027 non-native intrinsic roots expose button semantics when rendered with as', () => {
+  it('GPRD-001 GPRD-002 REQ-023 REQ-024 non-native intrinsic roots expose button semantics when rendered with as', () => {
     cy.mount(<Button as="div">Press me</Button>)
 
     cy.getRootElement()
@@ -13,7 +13,7 @@ describe('Button custom mode', () => {
       .and('not.have.attr', 'disabled')
   })
 
-  it('GPRD-002 REQ-023 REQ-024 REQ-027 custom component roots are supported through as', () => {
+  it('GPRD-002 REQ-023 REQ-024 custom component roots are supported through as', () => {
     function SpanRoot(props: ComponentPropsWithoutRef<'span'>) {
       return (
         <span

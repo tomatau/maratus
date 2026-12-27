@@ -4,7 +4,6 @@ import type {
   UseButtonResult,
 } from './Button.types'
 import { activateAsButton, mergeRefs } from '@maratus-lib/props'
-import { getButtonTabIndex } from './getButtonTabIndex'
 import { getSharedButtonProps } from './getSharedButtonProps'
 import { getSuppressedButtonProps } from './getSuppressedButtonProps'
 
@@ -24,10 +23,8 @@ export function getCustomButton(
       ...activationProps,
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       role: 'button',
-      tabIndex: getButtonTabIndex(activationProps.tabIndex, {
-        disabledState,
-        fallback: disabledState === 'disabled' ? -1 : 0,
-      }),
+      tabIndex:
+        activationProps.tabIndex ?? (disabledState === 'disabled' ? -1 : 0),
     },
   }
 }

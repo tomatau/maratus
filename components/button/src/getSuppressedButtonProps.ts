@@ -11,7 +11,7 @@ type ButtonHandlers = Pick<
   | 'onTouchStart'
 >
 
-// Blocks activation on a disabled or loading root.
+// Blocks activation on a disabled root.
 export function getSuppressedButtonProps<TProps extends ButtonHandlers>(
   props: TProps,
 ) {

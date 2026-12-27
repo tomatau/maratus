@@ -5,14 +5,6 @@ const FOCUSABLE_DISABLED = {
   disabledBehavior: 'focusable',
 } as const
 
-const FOCUSABLE_DISABLED_CASES = [
-  { props: FOCUSABLE_DISABLED, state: 'focusable disabled' },
-  {
-    props: { disabledBehavior: 'focusable', isLoading: true },
-    state: 'focusable loading',
-  },
-] as const
-
 describe('Button native mode', () => {
   describe('activation', () => {
     it('REQ-017 enabled buttons activate through pointer interaction', () => {
@@ -156,57 +148,55 @@ describe('Button native mode', () => {
       cy.get('@onReset').should('have.been.calledOnce')
     })
 
-    for (const { props, state } of FOCUSABLE_DISABLED_CASES) {
-      for (const type of ['submit', 'reset'] as const) {
-        it(`PRD-006 a ${state} ${type} button does not ${type} its form when clicked`, () => {
-          const onEvent = cy.stub().as('onEvent')
-
-          cy.mount(
-            <form
-              onReset={onEvent}
-              onSubmit={(event) => {
-                event.preventDefault()
-                onEvent(event)
-              }}
-            >
-              <Button
-                {...props}
-                type={type}
-              >
-                Press me
-              </Button>
-            </form>,
-          )
-
-          cy.get('button').realClick()
-          cy.get('@onEvent').should('not.have.been.called')
-        })
-      }
-
-      it(`PRD-006 a ${state} submit button blocks implicit submission`, () => {
-        const onSubmit = cy.stub().as('onSubmit')
+    for (const type of ['submit', 'reset'] as const) {
+      it(`PRD-006 a focusable disabled ${type} button does not ${type} its form when clicked`, () => {
+        const onEvent = cy.stub().as('onEvent')
 
         cy.mount(
           <form
+            onReset={onEvent}
             onSubmit={(event) => {
               event.preventDefault()
-              onSubmit(event)
+              onEvent(event)
             }}
           >
-            <input id="field" />
             <Button
-              {...props}
-              type="submit"
+              {...FOCUSABLE_DISABLED}
+              type={type}
             >
-              Submit
+              Press me
             </Button>
           </form>,
         )
 
-        cy.get('#field').focus().realPress('Enter')
-        cy.get('@onSubmit').should('not.have.been.called')
+        cy.get('button').realClick()
+        cy.get('@onEvent').should('not.have.been.called')
       })
     }
+
+    it('PRD-006 a focusable disabled submit button blocks implicit submission', () => {
+      const onSubmit = cy.stub().as('onSubmit')
+
+      cy.mount(
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSubmit(event)
+          }}
+        >
+          <input id="field" />
+          <Button
+            {...FOCUSABLE_DISABLED}
+            type="submit"
+          >
+            Submit
+          </Button>
+        </form>,
+      )
+
+      cy.get('#field').focus().realPress('Enter')
+      cy.get('@onSubmit').should('not.have.been.called')
+    })
 
     it('REQ-017 a type="button" button activates without submitting its form', () => {
       const onClick = cy.stub().as('onClick')

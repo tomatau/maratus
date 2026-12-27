@@ -4,13 +4,22 @@ Product decisions, including API shape, newest first: the choice made, why,
 and the alternatives ruled out. Implementation details, bug fixes, and
 anything a requirement or doc already states stay out; link to them instead.
 
-## A disabled or loading button suppresses activation (2026-12-06)
+## Loading leaves activation to the consumer (2026-12-27)
 
-- **Decision:** while disabled or loading, every root cancels clicks and
+- **Decision:** `isLoading` sets `aria-busy` and the loading styles, and only
+  `disabled` blocks activation (GPRD-008, PRD-020 to PRD-022).
+- **Why:** no specification says a loading button stops activating, and a
+  repeat can be valid, such as a new search while the last one loads.
+- **Ruled out:** blocking by default, which imposed a rule beyond the specs,
+  and an option to turn that off, a second way to say `disabled`.
+
+## A disabled button suppresses activation (2026-12-06)
+
+- **Decision:** while disabled, every root cancels clicks and
   activation keys, and skips pointer-down handlers without cancelling them.
   `disabledBehavior` decides the tab stop (PRD-017, PRD-018, PRD-020 to
   PRD-022).
-- **Why:** a disabled or loading button must not act, whatever its root, and
+- **Why:** a disabled button must not act, whatever its root, and
   one path does that for both. Cancelling pointer-down would also take away
   the browser's focus default.
 - **Ruled out:** a lighter disabled path that only dropped the consumer's
@@ -58,7 +67,7 @@ anything a requirement or doc already states stay out; link to them instead.
 
 ## A focusable disabled button leaves its form alone (2026-11-29)
 
-- **Decision:** a focusable disabled or loading submit or reset button does
+- **Decision:** a focusable disabled submit or reset button does
   not submit or reset its form, and blocks implicit submission (PRD-006).
 - **Why:** `aria-disabled` keeps the button focusable but changes nothing
   about its form behaviour, so it should still act as a disabled button
