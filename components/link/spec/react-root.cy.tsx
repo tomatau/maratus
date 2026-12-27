@@ -6,7 +6,7 @@ function RouterAnchor({ to, ...props }: NativeLinkRootProps & { to: string }) {
   return (
     <a
       {...props}
-      href={props['data-loading'] === undefined ? to : undefined}
+      href={to}
     />
   )
 }
@@ -57,48 +57,41 @@ describe('Link React roots', () => {
     })
   })
 
-  it('PRD-035 forwards hyperlink and naming props to a native React root without href', () => {
+  it('PRD-035 GPRD-008 leaves a native React root without href usable while idle and loading', () => {
     const click = cy.stub().as('adapterClick')
-    const cancelled: boolean[] = []
     const view = (isLoading: boolean) => (
-      <div onClick={(event) => cancelled.push(event.defaultPrevented)}>
-        <Link
-          aria-disabled={false}
-          aria-label="Open settings"
-          as={RouterAnchor}
-          isLoading={isLoading}
-          mode="native"
-          onClick={click}
-          rel="noopener"
-          target="_blank"
-          to="/settings"
-        >
-          Settings
-        </Link>
-      </div>
+      <Link
+        aria-disabled={false}
+        aria-label="Open settings"
+        as={RouterAnchor}
+        isLoading={isLoading}
+        mode="native"
+        onClick={click}
+        rel="noopener"
+        target="_self"
+        to="#settings"
+      >
+        Settings
+      </Link>
     )
-
-    const assertAdapterProps = ($anchor: JQuery<HTMLAnchorElement>) => {
-      expect($anchor.attr('target')).to.equal('_blank')
-      expect($anchor.attr('rel')).to.equal('noopener')
-      expect($anchor.attr('aria-label')).to.equal('Open settings')
-    }
+    const assertAdapterProps = () =>
+      cy.get('a').should(($anchor) => {
+        expect($anchor).to.have.attr('href', '#settings')
+        expect($anchor).to.have.attr('target', '_self')
+        expect($anchor).to.have.attr('rel', 'noopener')
+        expect($anchor).to.have.attr('aria-label', 'Open settings')
+        expect($anchor).to.have.attr('aria-disabled', 'false')
+        expect($anchor).not.to.have.attr('role')
+      })
 
     cy.mount(view(false)).then(({ rerender }) => {
-      cy.get<HTMLAnchorElement>('a').should(assertAdapterProps)
-      cy.get('a').should('have.attr', 'href', '/settings')
-      cy.get('a').should('have.attr', 'aria-disabled', 'false')
+      assertAdapterProps()
       cy.then(() => rerender(view(true)))
-      cy.get<HTMLAnchorElement>('a').should(assertAdapterProps)
-      cy.get('a').should(($anchor) => {
-        expect($anchor).not.to.have.attr('href')
-        expect($anchor).to.have.attr('data-loading', '')
-        expect($anchor).to.have.attr('aria-busy', 'true')
-        expect($anchor).to.have.attr('aria-disabled', 'true')
-      })
+      cy.get('a').should('have.attr', 'data-loading', '')
+      cy.get('a').should('have.attr', 'aria-busy', 'true')
+      assertAdapterProps()
       cy.get('a').realClick()
-      cy.wrap(cancelled).should('deep.equal', [true])
-      cy.get('@adapterClick').should('not.have.been.called')
+      cy.get('@adapterClick').should('have.been.calledOnce')
     })
   })
 
@@ -155,67 +148,13 @@ describe('Link React roots', () => {
       })
   })
 
-  it('PRD-009 cancels adapter clicks while loading', () => {
-    const onClick = cy.stub().as('consumerClick')
-    const cancelled: boolean[] = []
-
-    cy.mount(
-      <div onClick={(event) => cancelled.push(event.defaultPrevented)}>
-        <Link
-          as={RouterAnchor}
-          mode="native"
-          to="#settings"
-          href="#settings"
-          isLoading
-          onClick={onClick}
-        >
-          Settings
-        </Link>
-      </div>,
-    )
-
-    cy.get('a').realClick()
-    cy.wrap(cancelled).should('deep.equal', [true])
-    cy.get('@consumerClick').should('not.have.been.called')
-  })
-
-  it('PRD-009 PRD-017 PRD-018 suppresses click and pointer-down through a custom React adapter', () => {
-    const click = cy.stub().as('click')
-    const pointerDown = cy.stub().as('pointerDown')
-    const cancelled: boolean[] = []
-
-    cy.mount(
-      <div onClick={(event) => cancelled.push(event.defaultPrevented)}>
-        <Link
-          as={RouterCustom}
-          mode="custom"
-          href="/settings"
-          isLoading
-          onClick={click}
-          onPointerDown={pointerDown}
-        >
-          Settings
-        </Link>
-      </div>,
-    )
-
-    cy.get('span').realClick()
-
-    cy.wrap(cancelled).should('deep.equal', [true])
-    cy.get('@click').should('not.have.been.called')
-    cy.get('@pointerDown').should('not.have.been.called')
-  })
-
   for (const mode of ['native', 'custom'] as const) {
-    it(`PRD-018 skips a loading ${mode} React root's own pointer-down handlers`, () => {
-      const handlers = {
-        onMouseDown: cy.stub().as('mouseDown'),
-        onPointerDown: cy.stub().as('pointerDown'),
-        onTouchStart: cy.stub().as('touchStart'),
-      }
+    it(`GPRD-008 keeps a loading ${mode} React root's handlers and destination`, () => {
+      const click = cy.stub().as('click')
+      const pointerDown = cy.stub().as('pointerDown')
       const PrefetchRoot = (props: ComponentPropsWithRef<'a'>) => (
         <a
-          {...handlers}
+          onPointerDown={pointerDown}
           {...props}
         />
       )
@@ -224,18 +163,18 @@ describe('Link React roots', () => {
         <Link
           as={PrefetchRoot}
           mode={mode}
-          href="/settings"
+          href="#settings"
           isLoading
+          onClick={click}
         >
           Settings
         </Link>,
       )
 
+      cy.get('a').should('have.attr', 'href', '#settings')
       cy.get('a').realClick()
-      cy.get('a').realTouch()
-      cy.get('@mouseDown').should('not.have.been.called')
-      cy.get('@pointerDown').should('not.have.been.called')
-      cy.get('@touchStart').should('not.have.been.called')
+      cy.get('@click').should('have.been.calledOnce')
+      cy.get('@pointerDown').should('have.been.calledOnce')
     })
   }
 })

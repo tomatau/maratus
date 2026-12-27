@@ -1,5 +1,4 @@
 import type { NATIVE_LINK_ONLY_PROPS } from './nativeLinkOnlyProps'
-import type { DisabledBehavior, DisabledState } from '@maratus-lib/props'
 import type {
   ComponentProps,
   ComponentPropsWithRef,
@@ -10,10 +9,7 @@ import type {
   RefCallback,
 } from 'react'
 
-export type LinkDisabledBehavior = DisabledBehavior
-
 type LinkLoadingOptions = {
-  disabledBehavior?: LinkDisabledBehavior
   isLoading?: boolean
 }
 
@@ -51,7 +47,6 @@ type NativeLinkOnlyProp = (typeof NATIVE_LINK_ONLY_PROPS)[number]
 type AreaOptions = AreaLinkRootProps & {
   children?: never
   dangerouslySetInnerHTML?: never
-  disabledBehavior?: never
   isLoading?: never
 }
 
@@ -88,7 +83,7 @@ type IntrinsicOptions<TMode extends LinkMode> = {
   [Mode in TMode]: IntrinsicOptionsByMode[Mode]
 }[TMode]
 
-type LinkOwnProp = 'as' | 'mode' | 'isLoading' | 'disabledBehavior'
+type LinkOwnProp = 'as' | 'mode' | 'isLoading'
 
 // Omit from each props variant separately so their differences survive.
 type OmitFromEachVariant<
@@ -157,10 +152,6 @@ export type LinkPropsRoot<TProps> = TProps extends { as: infer TRoot }
   : 'a'
 
 export type LinkState = {
-  disabledState: DisabledState
   isFocusVisible: boolean
   isLoading: boolean
 }
-
-// A placeholder is an intrinsic anchor with no href.
-export type NativeLinkState = LinkState & { isPlaceholder: boolean }
