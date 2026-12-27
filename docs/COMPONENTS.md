@@ -137,6 +137,6 @@ const { triggerProps, isFocusVisible } = useSomething()
 
 - Native semantics first.
 - Library props should add accessibility semantics, not replace platform semantics.
-- Loading state should set accessibility semantics and disable the control when appropriate.
+- Loading state should set `aria-busy` and leave activation, focus, and the disabled state to the consumer.
 - Native roots should avoid redundant ARIA roles when the platform already exposes the same semantics.
 - Non-native roots must receive the role, focusability, and keyboard behaviour needed to preserve the native interaction contract.

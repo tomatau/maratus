@@ -6,11 +6,11 @@ export type DisabledState = 'disabled' | 'enabled' | 'focusableDisabled'
 export function getDisabledState({
   disabled,
   disabledBehavior,
-  isLoading,
+  isLoading = false,
 }: {
   disabled: boolean | undefined
   disabledBehavior: DisabledBehavior
-  isLoading: boolean
+  isLoading?: boolean
 }): DisabledState {
   if (!disabled && !isLoading) return 'enabled'
   return disabledBehavior === 'focusable' ? 'focusableDisabled' : 'disabled'

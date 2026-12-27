@@ -41,91 +41,46 @@ const focusableDisabled = {
   disabledBehavior: 'focusable',
 } as const
 
-describe('Button loading focus', () => {
-  for (const { name, tag, render } of [
-    {
-      name: 'native button with a negative tabIndex',
-      tag: 'button',
-      render: (isLoading: boolean) => (
-        <Button
-          {...focusableDisabled}
-          isLoading={isLoading}
-          tabIndex={-1}
-        />
-      ),
-    },
-    {
-      name: 'custom root with a negative tabIndex',
-      tag: 'span',
-      render: (isLoading: boolean) => (
-        <Button
-          {...focusableDisabled}
-          as="span"
-          isLoading={isLoading}
-          tabIndex={-1}
-        />
-      ),
-    },
-    {
-      name: 'native React root without a tabIndex',
-      tag: 'button',
-      render: (isLoading: boolean) => (
+describe('Button disabled focus', () => {
+  it('GPRD-011 Tab reaches a focusable disabled native React root without a tabIndex', () => {
+    cy.mount(
+      <>
+        <input aria-label="Before" />
         <Button
           {...focusableDisabled}
           as={UntabbableRoot}
           mode="native"
-          isLoading={isLoading}
         />
-      ),
-    },
-  ]) {
-    it(`GPRD-011 Tab reaches a focusable disabled ${name} before, during, and after loading`, () => {
-      const view = (isLoading: boolean) => (
-        <>
-          <input aria-label="Before" />
-          {render(isLoading)}
-        </>
-      )
-      const assertTabReaches = () => {
-        cy.get('[aria-label="Before"]').focus()
-        cy.realPress('Tab')
-        cy.get(tag).should('be.focused')
-      }
+      </>,
+    )
 
-      cy.mount(view(false)).then(({ rerender }) => {
-        assertTabReaches()
-        cy.then(() => rerender(view(true)))
-        cy.get(tag).should('have.attr', 'data-loading')
-        assertTabReaches()
-        cy.then(() => rerender(view(false)))
-        cy.get(tag).should('not.have.attr', 'data-loading')
-        assertTabReaches()
-      })
-    })
-  }
+    cy.get('[aria-label="Before"]').focus()
+    cy.realPress('Tab')
+    cy.get('button').should('be.focused')
+  })
 
-  it('GPRD-011 keeps an authored non-negative tabIndex on a focusable disabled native React root', () => {
+  it('GPRD-011 keeps an authored tabIndex on a focusable disabled native React root', () => {
     cy.mount(
       <Button
         {...focusableDisabled}
         as={UntabbableRoot}
         mode="native"
-        tabIndex={1}
+        tabIndex={-1}
       />,
     )
 
-    cy.get('button').should('have.attr', 'tabindex', '1')
+    cy.get('button').should('have.attr', 'tabindex', '-1')
   })
 
   for (const { id, name, tag, props, tabIndex } of roots) {
-    it(`REQ-029 ${id} GPRD-011 Tab and Shift+Tab reach and leave a focusable loading ${name}`, () => {
+    it(`REQ-029 ${id} GPRD-011 Tab and Shift+Tab reach and leave a focusable disabled ${name}`, () => {
       cy.mount(
         <>
           <input aria-label="Before" />
           <Button
             {...props}
             disabledBehavior="focusable"
-            isLoading
+            disabled
           >
             Save
           </Button>
@@ -147,39 +102,42 @@ describe('Button loading focus', () => {
       cy.get('[aria-label="Before"]').should('be.focused')
     })
 
-    it(`${id} keeps an authored non-negative tabIndex and replaces a negative one on a focusable loading ${name}`, () => {
+    it(`${id} GPRD-011 keeps an authored tabIndex, including a negative one, on a focusable disabled ${name}`, () => {
       cy.mount(
         <>
+          <input aria-label="Before" />
           <Button
             {...props}
-            disabledBehavior="focusable"
-            isLoading
-            tabIndex={1}
+            {...focusableDisabled}
+            tabIndex={-1}
           >
-            Positive
+            Managed
           </Button>
           <Button
             {...props}
-            disabledBehavior="focusable"
-            isLoading
-            tabIndex={-1}
+            {...focusableDisabled}
+            tabIndex={0}
           >
-            Negative
+            Tabbable
           </Button>
         </>,
       )
 
-      cy.contains(tag, 'Positive').should('have.attr', 'tabindex', '1')
-      cy.contains(tag, 'Negative').should('have.attr', 'tabindex', '0')
+      cy.contains(tag, 'Managed').should('have.attr', 'tabindex', '-1')
+      cy.contains(tag, 'Tabbable').should('have.attr', 'tabindex', '0')
+      cy.get('[aria-label="Before"]').focus()
+      cy.realPress('Tab')
+      cy.contains(tag, 'Tabbable').should('be.focused')
+      cy.contains(tag, 'Managed').focus().should('be.focused')
     })
 
-    it(`PRD-019 keeps a focused ${name} focused as focusable loading starts and ends`, () => {
+    it(`PRD-019 keeps a focused ${name} focused as it becomes disabled and enabled`, () => {
       const blur = cy.stub().as('blur')
-      const view = (isLoading: boolean) => (
+      const view = (disabled: boolean) => (
         <Button
           {...props}
           disabledBehavior="focusable"
-          isLoading={isLoading}
+          disabled={disabled}
           tabIndex={-1}
           onBlur={blur}
         >
@@ -190,19 +148,19 @@ describe('Button loading focus', () => {
       cy.mount(view(false)).then(({ rerender }) => {
         cy.get(tag).focus().should('be.focused')
         cy.then(() => rerender(view(true)))
-        cy.get(tag).should('have.attr', 'data-loading')
-        cy.get(tag).should('be.focused').and('have.attr', 'tabindex', '0')
+        cy.get(tag).should('have.attr', 'aria-disabled', 'true')
+        cy.get(tag).should('be.focused').and('have.attr', 'tabindex', '-1')
         cy.then(() => rerender(view(false)))
-        cy.get(tag).should('not.have.attr', 'data-loading')
+        cy.get(tag).should('not.have.attr', 'aria-disabled')
         cy.get(tag).should('be.focused').and('have.attr', 'tabindex', '-1')
         cy.get('@blur').should('not.have.been.called')
       })
     })
   }
 
-  it('PRD-017 a focused native button loses focus when native loading disables it, and stays unfocused afterwards', () => {
-    const view = (isLoading: boolean) => (
-      <Button isLoading={isLoading}>Save</Button>
+  it('PRD-017 a focused native button loses focus when it becomes disabled, and stays unfocused afterwards', () => {
+    const view = (disabled: boolean) => (
+      <Button disabled={disabled}>Save</Button>
     )
 
     cy.mount(view(false)).then(({ rerender }) => {
@@ -214,13 +172,13 @@ describe('Button loading focus', () => {
     })
   })
 
-  it('PRD-018 a focused custom root keeps focus as native loading removes its default tab stop', () => {
-    const view = (isLoading: boolean) => (
+  it('PRD-018 a focused custom root keeps focus as becoming disabled removes its default tab stop', () => {
+    const view = (disabled: boolean) => (
       <>
         <input aria-label="Before" />
         <Button
           as="span"
-          isLoading={isLoading}
+          disabled={disabled}
         >
           Save
         </Button>
@@ -245,12 +203,12 @@ describe('Button loading focus', () => {
     })
   })
 
-  it('PRD-018 preserves an authored tab stop on a custom root with native loading behaviour', () => {
+  it('PRD-018 preserves an authored tab stop on a disabled custom root', () => {
     cy.mount(
       <>
         <Button
           as="span"
-          isLoading
+          disabled
           tabIndex={1}
         >
           Save

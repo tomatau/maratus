@@ -3,7 +3,6 @@ import type {
   NativeElementProps,
   UseButtonResult,
 } from './Button.types'
-import { getButtonTabIndex } from './getButtonTabIndex'
 import { getSharedButtonProps } from './getSharedButtonProps'
 import { getSuppressedButtonProps } from './getSuppressedButtonProps'
 
@@ -32,10 +31,7 @@ export function getNativeButton(
     buttonProps: {
       ...suppressedProps,
       ...(isReactRoot ? { disabled: false } : {}),
-      tabIndex: getButtonTabIndex(suppressedProps.tabIndex, {
-        disabledState,
-        fallback: isReactRoot ? 0 : undefined,
-      }),
+      tabIndex: suppressedProps.tabIndex ?? (isReactRoot ? 0 : undefined),
     },
   }
 }

@@ -51,7 +51,7 @@ export function useButtonProps({
   const mode = getButtonMode(as, declaredMode)
   const isIntrinsicRoot = typeof as === 'string'
   const state: ButtonState = {
-    disabledState: getDisabledState({ disabled, disabledBehavior, isLoading }),
+    disabledState: getDisabledState({ disabled, disabledBehavior }),
     isFocusVisible: useIsFocusVisible(),
     isLoading,
     pressed: kind === 'toggle' ? pressed : undefined,

@@ -116,35 +116,57 @@ describe('Button React roots', () => {
     { scenario: 'false', id: 'REQ-030', ariaDisabled: false },
     { scenario: 'true', id: 'REQ-031', ariaDisabled: true },
   ]) {
-    for (const props of [{ disabled: true }, { isLoading: true }]) {
-      const [state] = Object.keys(props)
+    it(`${id} drops an adapter's aria-disabled ${scenario} from a disabled native React root`, () => {
+      const DefaultingRoot = (rootProps: ComponentPropsWithRef<'button'>) => (
+        <button
+          aria-disabled={ariaDisabled}
+          {...rootProps}
+        />
+      )
 
-      it(`GREQ-002 ${id} drops an adapter's aria-disabled ${scenario} from a native React root that is ${state}`, () => {
-        const DefaultingRoot = (rootProps: ComponentPropsWithRef<'button'>) => (
-          <button
-            aria-disabled={ariaDisabled}
-            {...rootProps}
-          />
-        )
+      cy.mount(
+        <Button
+          as={DefaultingRoot}
+          disabled
+          mode="native"
+        >
+          Save
+        </Button>,
+      )
 
-        cy.mount(
-          <Button
-            {...props}
-            as={DefaultingRoot}
-            mode="native"
-          >
-            Save
-          </Button>,
-        )
-
-        cy.get('button')
-          .should('have.attr', 'disabled', 'disabled')
-          .and('not.have.attr', 'aria-disabled')
-      })
-    }
+      cy.get('button')
+        .should('have.attr', 'disabled', 'disabled')
+        .and('not.have.attr', 'aria-disabled')
+    })
   }
 
-  it("PRD-017 omits an adapter's disabled from a focusable loading native React root and lets Tab reach it", () => {
+  it('REQ-027 GREQ-002 passes a disabled custom React root aria-disabled without HTML disabled', () => {
+    const SpanRoot = (props: ComponentPropsWithRef<'span'>) => (
+      <span
+        {...props}
+        data-received={Object.keys(props).join(' ')}
+      />
+    )
+
+    cy.mount(
+      <Button
+        as={SpanRoot}
+        disabled
+        mode="custom"
+      >
+        Save
+      </Button>,
+    )
+
+    cy.get('span').should(($root) => {
+      expect($root[0].getAttribute('aria-disabled')).to.equal('true')
+      expect($root[0].getAttribute('data-received')?.split(' ')).not.to.include(
+        'disabled',
+      )
+    })
+  })
+
+  it("PRD-017 omits an adapter's disabled from a focusable disabled native React root and lets Tab reach it", () => {
     const DisabledRoot = (rootProps: ComponentPropsWithRef<'button'>) => (
       <button
         disabled
@@ -158,7 +180,7 @@ describe('Button React roots', () => {
         <Button
           as={DisabledRoot}
           disabledBehavior="focusable"
-          isLoading
+          disabled
           mode="native"
         >
           Save
@@ -176,86 +198,81 @@ describe('Button React roots', () => {
     { mode: 'native', Tag: 'button' },
     { mode: 'custom', Tag: 'span' },
   ] as const) {
-    for (const { state, ids, stateProps } of [
-      { state: 'loading', ids: ' GPRD-008', stateProps: { isLoading: true } },
-      { state: 'disabled', ids: '', stateProps: { disabled: true } },
-    ] as const) {
-      it(`PRD-020 PRD-021 PRD-022${ids} skips a focusable ${state} ${mode} React root's own handlers`, () => {
-        const fallbacks = {
-          onClick: cy.stub().as('click'),
-          onKeyDown: cy.stub().as('keyDown'),
-          onKeyUp: cy.stub().as('keyUp'),
-          onMouseDown: cy.stub().as('mouseDown'),
-          onPointerDown: cy.stub().as('pointerDown'),
-          onTouchStart: cy.stub().as('touchStart'),
-        }
-        const FallbackRoot = (props: ComponentPropsWithRef<'button'>) => (
-          <Tag
-            {...fallbacks}
-            {...props}
-          />
-        )
-        const cancelled: boolean[] = []
-        const keys: Record<string, boolean[]> = { keydown: [], keyup: [] }
-        const suppressed = {
-          children: 'Save',
-          disabledBehavior: 'focusable',
-          ...stateProps,
-        } as const
+    it(`PRD-020 PRD-021 PRD-022 GREQ-003 skips a focusable disabled ${mode} React root's own handlers`, () => {
+      const fallbacks = {
+        onClick: cy.stub().as('click'),
+        onKeyDown: cy.stub().as('keyDown'),
+        onKeyUp: cy.stub().as('keyUp'),
+        onMouseDown: cy.stub().as('mouseDown'),
+        onPointerDown: cy.stub().as('pointerDown'),
+        onTouchStart: cy.stub().as('touchStart'),
+      }
+      const FallbackRoot = (props: ComponentPropsWithRef<'button'>) => (
+        <Tag
+          {...fallbacks}
+          {...props}
+        />
+      )
+      const cancelled: boolean[] = []
+      const keys: Record<string, boolean[]> = { keydown: [], keyup: [] }
+      const suppressed = {
+        children: 'Save',
+        disabled: true,
+        disabledBehavior: 'focusable',
+      } as const
 
-        cy.mount(
-          <div
-            onClick={(event) => cancelled.push(event.defaultPrevented)}
-            onKeyDown={(event) => keys.keydown?.push(event.defaultPrevented)}
-            onKeyUp={(event) => keys.keyup?.push(event.defaultPrevented)}
-          >
-            {mode === 'native' ? (
-              <Button
-                as={FallbackRoot}
-                mode="native"
-                {...suppressed}
-              />
-            ) : (
-              <Button
-                as={FallbackRoot}
-                mode="custom"
-                {...suppressed}
-              />
-            )}
-          </div>,
-        )
+      cy.mount(
+        <div
+          onClick={(event) => cancelled.push(event.defaultPrevented)}
+          onKeyDown={(event) => keys.keydown?.push(event.defaultPrevented)}
+          onKeyUp={(event) => keys.keyup?.push(event.defaultPrevented)}
+        >
+          {mode === 'native' ? (
+            <Button
+              as={FallbackRoot}
+              mode="native"
+              {...suppressed}
+            />
+          ) : (
+            <Button
+              as={FallbackRoot}
+              mode="custom"
+              {...suppressed}
+            />
+          )}
+        </div>,
+      )
 
-        cy.get(Tag).realClick().realTouch()
-        cy.wrap(cancelled).should('deep.equal', [true, true])
+      cy.get(Tag).realClick().realTouch()
+      cy.wrap(cancelled).should('deep.equal', [true, true])
 
-        // Capture on the root also sees a click that never bubbles.
-        const keyClick = cy.stub().as('keyClick')
-        cy.get(Tag)
-          .then(($root) => $root[0]?.addEventListener('click', keyClick, true))
-          .focus()
-          .realPress('Enter')
-          .realPress('Space')
-        cy.get('@keyClick').should('not.have.been.called')
-        // Enter and Space each reach the parent once per event, cancelled.
-        cy.wrap(keys).should('deep.equal', {
-          keydown: [true, true],
-          keyup: [true, true],
-        })
-        for (const name of [
-          'click',
-          'keyDown',
-          'keyUp',
-          'mouseDown',
-          'pointerDown',
-          'touchStart',
-        ]) {
-          cy.get(`@${name}`).should('not.have.been.called')
-        }
+      // Capture on the root also sees a click that never bubbles.
+      const keyClick = cy.stub().as('keyClick')
+      cy.get(Tag)
+        .then(($root) => $root[0]?.addEventListener('click', keyClick, true))
+        .focus()
+        .realPress('Enter')
+        .realPress('Space')
+      cy.get('@keyClick').should('not.have.been.called')
+      // Enter and Space each reach the parent once per event, cancelled.
+      cy.wrap(keys).should('deep.equal', {
+        keydown: [true, true],
+        keyup: [true, true],
       })
-    }
+      for (const name of [
+        'click',
+        'keyDown',
+        'keyUp',
+        'mouseDown',
+        'pointerDown',
+        'touchStart',
+      ]) {
+        cy.get(`@${name}`).should('not.have.been.called')
+      }
+    })
   }
 
-  it('PRD-017 PRD-021 skips the consumer and fallback pointer-down handlers of a natively disabled loading React root', () => {
+  it('PRD-017 PRD-021 skips the consumer and fallback pointer-down handlers of a natively disabled React root', () => {
     const consumer = {
       onMouseDown: cy.stub().as('mouseDown'),
       onPointerDown: cy.stub().as('pointerDown'),
@@ -301,7 +318,7 @@ describe('Button React roots', () => {
           {...consumer}
           as={ProbedRoot}
           mode="native"
-          isLoading
+          disabled
         >
           Save
         </Button>
