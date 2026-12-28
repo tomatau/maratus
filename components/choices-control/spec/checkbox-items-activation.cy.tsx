@@ -9,12 +9,22 @@ import { ChoicesControl } from '../src'
 type ItemFieldState = Pick<FieldRootProps, 'isLoading' | 'isReadOnly'>
 
 const DISABLED_CASES = [
-  { field: { isLoading: true }, item: {}, state: 'loading' },
-  { field: {}, item: { disabled: true }, state: 'disabled' },
+  {
+    field: { isLoading: true },
+    item: {},
+    requirement: 'REQ-055 GPRD-008',
+    state: 'loading',
+  },
+  {
+    field: {},
+    item: { disabled: true },
+    requirement: 'GREQ-003',
+    state: 'disabled',
+  },
 ] as const
 
 const BLOCKED_CASES = [
-  ...DISABLED_CASES.map((blocked) => ({ ...blocked, requirement: 'REQ-055' })),
+  ...DISABLED_CASES,
   {
     field: { isReadOnly: true },
     item: {},
@@ -77,8 +87,8 @@ describe('ChoicesControl checkbox-items activation', () => {
       })
     })
 
-    DISABLED_CASES.forEach(({ field, item, state }) => {
-      it(`REQ-055 GPRD-008 blocks a ${state} item by keyboard`, () => {
+    DISABLED_CASES.forEach(({ field, item, requirement, state }) => {
+      it(`${requirement} blocks a ${state} item by keyboard`, () => {
         mountItem({
           field,
           item: { ...item, onClick: cy.stub().as('activate') },

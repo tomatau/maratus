@@ -165,7 +165,7 @@ describe('Button custom mode', () => {
     cy.get('@onClick').should('have.callCount', 2)
   })
 
-  it('REQ-026 non-native disabled roots expose disabled semantics and do not activate through pointer or keyboard interaction', () => {
+  it('GREQ-002 GREQ-003 non-native disabled roots expose disabled semantics and do not activate through pointer or keyboard interaction', () => {
     const onClick = cy.stub().as('onClick')
 
     cy.mount(
@@ -188,7 +188,7 @@ describe('Button custom mode', () => {
     cy.get('@onClick').should('not.have.been.called')
   })
 
-  it('REQ-026 non-native disabled roots dispatch no click on Enter or Space', () => {
+  it('GREQ-003 non-native disabled roots dispatch no click on Enter or Space', () => {
     const onElementClick = cy.stub().as('onElementClick')
 
     cy.mount(
@@ -210,7 +210,7 @@ describe('Button custom mode', () => {
     cy.get('@onElementClick').should('not.have.been.called')
   })
 
-  it('REQ-026 GPRD-006 keeps aria-disabled true over a consumer aria-disabled', () => {
+  it('GREQ-002 GPRD-006 keeps aria-disabled true over a consumer aria-disabled', () => {
     cy.mount(
       <Button
         aria-disabled="false"

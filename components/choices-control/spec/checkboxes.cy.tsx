@@ -190,7 +190,7 @@ describe('ChoicesControl checkboxes mode', () => {
         cy.getByTestId(checkbox).should('not.have.focus')
       })
 
-      it(`REQ-011 PRD-018 does not toggle a focusable ${state} checkbox on click`, () => {
+      it(`GREQ-003 PRD-018 does not toggle a focusable ${state} checkbox on click`, () => {
         const onClick = cy.stub().as('click')
         mountFocusable(onClick)
 
@@ -200,7 +200,7 @@ describe('ChoicesControl checkboxes mode', () => {
         cy.get('@click').should('not.have.been.called')
       })
 
-      it(`REQ-012 does not toggle a focusable ${state} checkbox with the keyboard`, () => {
+      it(`GREQ-003 does not toggle a focusable ${state} checkbox with the keyboard`, () => {
         mountFocusable()
 
         cy.getByTestId(checkbox).focus().realPress('Space')
@@ -265,7 +265,7 @@ describe('ChoicesControl checkboxes mode', () => {
       cy.getByTestId(DISABLED_CHOICE).should('be.disabled')
     })
 
-    it('REQ-011 does not toggle a disabled checkbox on click', () => {
+    it('GREQ-003 does not toggle a disabled checkbox on click', () => {
       mountCheckboxes()
 
       cy.getByTestId(DISABLED_CHOICE).realClick()
@@ -273,7 +273,7 @@ describe('ChoicesControl checkboxes mode', () => {
       cy.getByTestId(DISABLED_CHOICE).should('not.be.checked')
     })
 
-    it('REQ-012 skips the disabled checkbox in keyboard navigation', () => {
+    it('GREQ-003 skips the disabled checkbox in keyboard navigation', () => {
       mountCheckboxes()
 
       cy.getByTestId(SECOND_CHOICE).focus().realPress('Tab')

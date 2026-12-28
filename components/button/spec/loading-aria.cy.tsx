@@ -53,7 +53,7 @@ describe('Button loading ARIA', () => {
     isNativeDisabled,
     ariaDisabled,
   } of roots) {
-    it(`PRD-001 PRD-015 ${isNativeDisabled ? 'REQ-031' : 'PRD-016'}${nativeId} REQ-004 REQ-008 GPRD-008 exposes loading semantics only while loading on a ${name}`, () => {
+    it(`PRD-001 PRD-015 ${isNativeDisabled ? 'REQ-031' : 'PRD-016'}${nativeId} GREQ-002 REQ-008 GPRD-008 exposes loading semantics only while loading on a ${name}`, () => {
       const onClick = cy.stub().as('onClick')
       const view = (isLoading: boolean) => (
         <Button

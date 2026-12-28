@@ -52,7 +52,7 @@ describe('ChoiceControl radios interaction', () => {
       cy.getByTestId(FIRST_RADIO).should('be.checked')
     })
 
-    it('REQ-023 does not select a disabled radio on click', () => {
+    it('GREQ-003 does not select a disabled radio on click', () => {
       mountRadios()
 
       cy.getByTestId(DISABLED_RADIO).realClick()
@@ -60,7 +60,7 @@ describe('ChoiceControl radios interaction', () => {
       cy.getByTestId(DISABLED_RADIO).should('not.be.checked')
     })
 
-    it('REQ-024 skips the disabled radio during keyboard selection', () => {
+    it('GREQ-003 skips the disabled radio during keyboard selection', () => {
       mountRadios({ initialValue: SECOND_RADIO })
 
       cy.getByTestId(SECOND_RADIO).focus().realPress('ArrowRight')
@@ -104,7 +104,7 @@ describe('ChoiceControl radios interaction', () => {
         cy.getByTestId(radio).should('not.have.focus')
       })
 
-      it(`REQ-023 PRD-020 does not select a focusable ${state} radio on click`, () => {
+      it(`GREQ-003 PRD-020 does not select a focusable ${state} radio on click`, () => {
         const onClick = cy.stub().as('click')
         mountRadios({ disabledBehavior: 'focusable', fieldState, onClick })
 
@@ -114,7 +114,7 @@ describe('ChoiceControl radios interaction', () => {
         cy.get('@click').should('not.have.been.called')
       })
 
-      it(`REQ-024 does not select a focusable ${state} radio with the keyboard`, () => {
+      it(`GREQ-003 does not select a focusable ${state} radio with the keyboard`, () => {
         mountFocusable()
 
         cy.getByTestId(radio).focus().realPress('Space')
@@ -135,7 +135,7 @@ describe('ChoiceControl radios interaction', () => {
       })
     }
 
-    it('REQ-024 skips selecting a focusable disabled radio while arrow keys reach it', () => {
+    it('GREQ-003 skips selecting a focusable disabled radio while arrow keys reach it', () => {
       mountRadios({ disabledBehavior: 'focusable', initialValue: SECOND_RADIO })
 
       cy.getByTestId(SECOND_RADIO).focus().realPress('ArrowRight')

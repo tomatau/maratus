@@ -42,7 +42,7 @@ describe('Button native mode', () => {
       cy.get('@onSpace').should('have.been.calledOnce')
     })
 
-    it('REQ-019 a focusable disabled button does not activate through pointer interaction', () => {
+    it('GREQ-003 a focusable disabled button does not activate through pointer interaction', () => {
       const onClick = cy.stub().as('onClick')
 
       cy.mount(
@@ -58,7 +58,7 @@ describe('Button native mode', () => {
       cy.get('@onClick').should('not.have.been.called')
     })
 
-    it('REQ-020 a focusable disabled button does not activate through keyboard interaction', () => {
+    it('GREQ-003 a focusable disabled button does not activate through keyboard interaction', () => {
       const onClick = cy.stub().as('onClick')
       const onKeyDown = cy.stub().as('onKeyDown')
       const onKeyUp = cy.stub().as('onKeyUp')

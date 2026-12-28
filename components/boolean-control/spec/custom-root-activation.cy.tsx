@@ -6,7 +6,10 @@ const DISABLED_CASES = [
 ] as const
 
 const BLOCKED_CASES = [
-  ...DISABLED_CASES.map((blocked) => ({ ...blocked, requirement: 'REQ-041' })),
+  ...DISABLED_CASES.map((blocked) => ({
+    ...blocked,
+    requirement: blocked.state === 'loading' ? 'REQ-041' : 'GREQ-003',
+  })),
   {
     control: {},
     field: { isReadOnly: true },
@@ -61,14 +64,14 @@ describe('BooleanControl custom mode', () => {
       {
         activate: () => cy.getByTestId('control').realClick(),
         activates: 'REQ-038',
-        blockedWhenDisabled: 'REQ-040',
+        blockedWhenLoading: 'REQ-040',
         blockedWhenReadOnly: 'REQ-042',
         path: 'pointer',
       },
       {
         activate: () => cy.getByTestId('control').focus().realPress('Space'),
         activates: 'REQ-039 PRD-014',
-        blockedWhenDisabled: 'REQ-041',
+        blockedWhenLoading: 'REQ-041',
         blockedWhenReadOnly: 'REQ-043',
         path: 'keyboard',
       },
@@ -78,7 +81,7 @@ describe('BooleanControl custom mode', () => {
       ({
         activate,
         activates,
-        blockedWhenDisabled,
+        blockedWhenLoading,
         blockedWhenReadOnly,
         path,
       }) => {
@@ -93,7 +96,10 @@ describe('BooleanControl custom mode', () => {
         })
 
         DISABLED_CASES.forEach(({ control, field, state }) => {
-          it(`${blockedWhenDisabled} GPRD-008 blocks a ${state} custom root by ${path}`, () => {
+          const requirement =
+            state === 'loading' ? `${blockedWhenLoading} GPRD-008` : 'GREQ-003'
+
+          it(`${requirement} blocks a ${state} custom root by ${path}`, () => {
             mountCustomRoot({
               control: {
                 ...CUSTOM_CHECKBOX,

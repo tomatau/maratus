@@ -119,7 +119,7 @@ describe('Button React roots', () => {
     for (const props of [{ disabled: true }, { isLoading: true }]) {
       const [state] = Object.keys(props)
 
-      it(`REQ-004 ${id} drops an adapter's aria-disabled ${scenario} from a native React root that is ${state}`, () => {
+      it(`GREQ-002 ${id} drops an adapter's aria-disabled ${scenario} from a native React root that is ${state}`, () => {
         const DefaultingRoot = (rootProps: ComponentPropsWithRef<'button'>) => (
           <button
             aria-disabled={ariaDisabled}
