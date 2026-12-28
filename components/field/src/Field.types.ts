@@ -164,8 +164,6 @@ export type UseFieldControlOptions<TElement extends Element = ControlElement> =
   Omit<
     FieldControlRenderProps,
     | 'aria-describedby'
-    | 'aria-busy'
-    | 'aria-disabled'
     | 'aria-errormessage'
     | 'aria-invalid'
     | 'aria-readonly'

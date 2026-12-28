@@ -162,9 +162,9 @@ for (const testCase of CUSTOM_ITEMS_MODES) {
         mountCustomItems({ fieldState: { isLoading: true }, mode })
       })
 
-      it('REQ-032 REQ-036 marks the container busy and disabled', () => {
+      it('REQ-032 GPRD-008 marks the container busy but not disabled', () => {
         cy.getByTestId('control').should('have.attr', 'aria-busy', 'true')
-        cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')
+        cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
       })
 
       it('REQ-037 marks every item disabled', () => {

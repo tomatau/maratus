@@ -49,7 +49,6 @@ function getNativeTextControlProps(
 
   return {
     ...textControlProps,
-    ...(field.isLoading ? { disabled: true } : {}),
     name: field.name,
     ...(field.isReadOnly ? { readOnly: true } : {}),
     ...(field.isRequired ? { required: true } : {}),

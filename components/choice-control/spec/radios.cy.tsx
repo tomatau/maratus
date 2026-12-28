@@ -96,9 +96,9 @@ describe('ChoiceControl radios mode', () => {
       mountRadios({ fieldState: { isLoading: true } })
     })
 
-    it('REQ-032 REQ-036 marks the group busy and disabled', () => {
+    it('REQ-032 GPRD-008 marks the group busy but not disabled', () => {
       cy.getByTestId('control').should('have.attr', 'aria-busy', 'true')
-      cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')
+      cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
     })
 
     it('REQ-035 disables every radio', () => {
