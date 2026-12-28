@@ -1,5 +1,11 @@
 # @maratus/cli-darwin-x64
 
+## 0.2.11
+
+### Patch Changes
+
+- 4ad3cf8: `maratus add` now works in pnpm projects. It finds the codemod runner and lib packages where pnpm installs them.
+
 ## 0.2.10
 
 ### Patch Changes
