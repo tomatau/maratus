@@ -8,7 +8,6 @@ export type TextControlRole = 'combobox' | 'searchbox' | 'textbox'
 
 export type TextControlRenderProps = FieldControlRenderProps &
   ValidityHandlerProps & {
-    disabled?: boolean
     name?: string
     readOnly?: boolean
     required?: boolean
@@ -30,7 +29,6 @@ export type UseTextControlOptions = Omit<
   | 'aria-required'
   | 'children'
   | 'data-loading'
-  | 'disabled'
   | 'id'
   | 'name'
   | 'readOnly'

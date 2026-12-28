@@ -227,9 +227,9 @@ describe('ChoicesControl checkboxes mode', () => {
       mountCheckboxes({ fieldState: { isLoading: true } })
     })
 
-    it('REQ-026 REQ-027 marks the group busy and disabled', () => {
+    it('REQ-026 GPRD-008 marks the group busy but not disabled', () => {
       cy.getByTestId('control').should('have.attr', 'aria-busy', 'true')
-      cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')
+      cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
     })
 
     it('REQ-028 disables every checkbox', () => {

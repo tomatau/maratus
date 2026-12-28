@@ -21,7 +21,7 @@ const CONSUMER_COLOUR = 'rgb(1, 2, 3)'
 
 type ControlFieldState = Pick<
   FieldRootProps,
-  'activeErrors' | 'isLoading' | 'isReadOnly' | 'isRequired'
+  'activeErrors' | 'isReadOnly' | 'isRequired'
 >
 
 const STATE_CASES = [
@@ -34,15 +34,6 @@ const STATE_CASES = [
     attributes: [['aria-readonly', 'true']],
     fieldState: { isReadOnly: true },
     title: 'REQ-017 PRD-015 exposes readonly state with aria-readonly',
-  },
-  {
-    attributes: [
-      ['aria-busy', 'true'],
-      ['aria-disabled', 'true'],
-      ['data-loading', ''],
-    ],
-    fieldState: { isLoading: true },
-    title: 'REQ-031 PRD-019 marks a loading control busy and disabled',
   },
 ] satisfies {
   attributes: [string, string][]
@@ -93,6 +84,73 @@ describe('FieldControl', () => {
         for (const [attribute, value] of attributes) {
           cy.getByTestId('control').should('have.attr', attribute, value)
         }
+      })
+    }
+  })
+
+  describe('loading', () => {
+    it('GPRD-008 PRD-019 exposes loading and leaves the control focused and editable', () => {
+      const view = (isLoading: boolean) => (
+        <FieldRoot
+          isLoading={isLoading}
+          label={FIELD_LABEL}
+          name={FIELD_NAME}
+        >
+          <InputControl />
+        </FieldRoot>
+      )
+      const assertLoading = (isLoading: boolean) =>
+        cy.getByTestId('control').should(($control) => {
+          const control = $control[0]
+          expect(control.getAttribute('aria-busy')).to.equal(
+            isLoading ? 'true' : null,
+          )
+          expect(control.getAttribute('data-loading')).to.equal(
+            isLoading ? '' : null,
+          )
+          expect(control.hasAttribute('aria-disabled')).to.equal(false)
+        })
+
+      cy.mount(view(false)).then(({ rerender }) => {
+        assertLoading(false)
+        cy.getByTestId('control').focus()
+        cy.then(() => rerender(view(true)))
+        assertLoading(true)
+        cy.getByTestId('control').should('be.focused')
+        cy.realPress('a')
+        cy.getByTestId('control').should('have.value', 'a')
+        cy.then(() => rerender(view(false)))
+        assertLoading(false)
+        cy.getByTestId('control').should('be.focused')
+      })
+    })
+
+    for (const isLoading of [false, true]) {
+      it(`GPRD-008 keeps an authored aria-busy and aria-disabled with isLoading=${isLoading}`, () => {
+        cy.mount(
+          <FieldRoot
+            isLoading={isLoading}
+            label={FIELD_LABEL}
+            name={FIELD_NAME}
+          >
+            <FieldControl
+              aria-busy={!isLoading}
+              aria-disabled
+            >
+              {({ fieldControlProps }) => (
+                <div
+                  {...fieldControlProps}
+                  data-testid="control"
+                  role="textbox"
+                />
+              )}
+            </FieldControl>
+          </FieldRoot>,
+        )
+
+        cy.getByTestId('control')
+          .should('have.attr', 'aria-busy', String(!isLoading))
+          .and('have.attr', 'aria-disabled', 'true')
       })
     }
   })

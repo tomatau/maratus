@@ -4,6 +4,15 @@ Product decisions, including API shape, newest first: the choice made, why,
 and the alternatives ruled out. Implementation details, bug fixes, and
 anything a requirement or doc already states stay out; link to them instead.
 
+## A loading field stays editable (2026-12-28)
+
+- **Decision:** loading marks the field busy and leaves its control editable
+  (GPRD-008, PRD-019).
+- **Why:** only the consumer knows whether an edit is safe while the field
+  loads. A field that checks its value as someone types must not stop them.
+- **Ruled out:** marking the control disabled, which told assistive technology
+  it was unavailable while an input stayed editable.
+
 ## Controls own their styling (2026-11-28)
 
 - **Decision:** each control's CSS module styles everything on its root,

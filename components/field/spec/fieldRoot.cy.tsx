@@ -139,7 +139,7 @@ describe('FieldRoot', () => {
     cy.getByTestId('control').should('have.attr', 'id')
   })
 
-  it('REQ-031 PRD-019 marks a loading field root busy', () => {
+  it('GPRD-008 PRD-019 marks a loading field root busy', () => {
     cy.mount(
       <FieldRoot
         data-testid="field"
@@ -151,7 +151,7 @@ describe('FieldRoot', () => {
 
     cy.getByTestId('field')
       .should('have.attr', 'aria-busy', 'true')
-      .and('have.attr', 'data-loading')
+      .and('have.attr', 'data-loading', '')
   })
 
   it('PRD-006 uses activeErrors as the current active error keys', () => {

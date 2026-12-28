@@ -47,10 +47,9 @@ describe('TextControl', () => {
       cy.auditA11y()
     })
 
-    it('REQ-004 REQ-005 PRD-001 exposes readonly and loading state as native props', () => {
+    it('REQ-004 PRD-001 exposes readonly state as a native prop', () => {
       cy.mount(
         <FieldRoot
-          isLoading
           isReadOnly
           label="Email"
           name="email"
@@ -70,12 +69,36 @@ describe('TextControl', () => {
       cy.getByTestId<HTMLInputElement>('control').then(($control) => {
         const control = $control.get(0)
 
-        expect(control.disabled, 'disabled').to.equal(true)
         expect(control.readOnly, 'read only').to.equal(true)
       })
+      cy.getByTestId('control').should('not.have.attr', 'aria-readonly')
+    })
+
+    it('GPRD-008 marks a loading native control busy and leaves it editable', () => {
+      cy.mount(
+        <FieldRoot
+          isLoading
+          label="Email"
+          name="email"
+        >
+          <TextControl>
+            {({ textControlProps }) => (
+              <input
+                data-testid="control"
+                type="text"
+                {...textControlProps}
+              />
+            )}
+          </TextControl>
+        </FieldRoot>,
+      )
+
       cy.getByTestId('control')
         .should('have.attr', 'aria-busy', 'true')
-        .and('have.attr', 'aria-disabled', 'true')
+        .and('not.have.attr', 'aria-disabled')
+      cy.getByTestId('control').realClick()
+      cy.realPress('a')
+      cy.getByTestId('control').should('have.value', 'a')
     })
 
     it('REQ-006 preserves consumer native text attributes and constraint validation behaviour', () => {
@@ -222,7 +245,7 @@ describe('TextControl', () => {
     }
 
     roleCases.forEach(({ attributes, role }) => {
-      it(`REQ-007 REQ-008 REQ-009 REQ-010 PRD-002 supports ${role} text control props`, () => {
+      it(`REQ-007 REQ-008 REQ-009 REQ-010 PRD-002 GPRD-008 supports ${role} text control props`, () => {
         const errorMap = new Map<FieldErrorKey, string>([
           ['customServerError', 'Choose a valid value.'],
         ])
@@ -257,9 +280,9 @@ describe('TextControl', () => {
           .and('have.attr', 'aria-required', 'true')
           .and('have.attr', 'aria-readonly', 'true')
           .and('have.attr', 'aria-busy', 'true')
-          .and('have.attr', 'aria-disabled', 'true')
           .and('have.attr', 'aria-invalid', 'true')
           .and('have.attr', 'data-loading')
+        cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
         cy.getByTestId('control').should('not.have.attr', 'required')
         cy.getByTestId('control').should('not.have.attr', 'readonly')
         cy.getByTestId('control').should('not.have.attr', 'disabled')

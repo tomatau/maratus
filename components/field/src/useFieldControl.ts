@@ -14,6 +14,7 @@ export function useFieldControl(
   options: UseFieldControlOptions = {},
 ): UseFieldControlResult {
   const {
+    'aria-busy': ariaBusy,
     className,
     onBlur,
     onChange,
@@ -28,9 +29,8 @@ export function useFieldControl(
   return {
     fieldControlProps: {
       ...fieldControlRootProps,
-      'aria-busy': field.isLoading ? true : undefined,
+      'aria-busy': ariaBusy ?? (field.isLoading ? true : undefined),
       'aria-describedby': field.description ? field.descriptionId : undefined,
-      'aria-disabled': field.isLoading ? true : undefined,
       'aria-errormessage':
         field.visibleErrors.length > 0 ? field.errorId : undefined,
       'aria-invalid': field.visibleErrors.length > 0 ? true : undefined,
