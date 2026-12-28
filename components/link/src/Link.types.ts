@@ -9,147 +9,164 @@ import type {
   RefCallback,
 } from 'react'
 
-type LinkLoadingOptions = {
-  isLoading?: boolean
+// `native` renders a native <a>, `area` an image-map <area>, and `custom` adds
+// the semantics another element needs.
+export type LinkMode = 'native' | 'custom' | 'area'
+
+type IntrinsicRoot = keyof JSX.IntrinsicElements
+export type CustomLinkTag = Exclude<IntrinsicRoot, 'a' | 'area'>
+export type ReactRoot = Exclude<ElementType, IntrinsicRoot>
+
+export type LinkStateOptions = { isLoading?: boolean }
+
+export type NativeElementProps = ComponentPropsWithRef<'a'>
+
+// Global attributes only, so the props suit any element.
+export type CustomElementProps = Omit<HTMLAttributes<HTMLElement>, 'role'> & {
+  ref?: Ref<HTMLElement>
 }
 
-export type LinkBaseProps = ComponentPropsWithRef<'a'> & LinkLoadingOptions
+// React's area type lacks `ping` and `type`, which HTML allows.
+export type AreaElementProps = ComponentPropsWithRef<'area'> &
+  Pick<NativeElementProps, 'ping' | 'type'>
 
-type LinkStateHooks = {
+type AreaContentProp = 'children' | 'dangerouslySetInnerHTML'
+
+// An area is an empty element.
+type NoAreaContent = { [Prop in AreaContentProp]?: never }
+
+export type NativeLinkOptions = NativeElementProps &
+  LinkStateOptions & { as?: 'a'; mode?: never }
+
+type NativeOnlyProp = (typeof NATIVE_LINK_ONLY_PROPS)[number]
+
+// A custom tag has none of a native link's attributes, such as `href`.
+type NoNativeOnlyProps = { [Prop in NativeOnlyProp]?: never }
+
+export type CustomLinkOptions = CustomElementProps &
+  LinkStateOptions &
+  NoNativeOnlyProps & { as: CustomLinkTag; mode?: never }
+
+type AreaModeOptions = Omit<AreaElementProps, AreaContentProp> &
+  NoAreaContent & { isLoading?: never }
+
+export type AreaLinkOptions = AreaModeOptions & { as: 'area'; mode?: never }
+
+type ModeOptions<TMode extends LinkMode> = TMode extends 'native'
+  ? NativeElementProps & LinkStateOptions
+  : TMode extends 'area'
+    ? AreaModeOptions
+    : CustomElementProps & LinkStateOptions
+
+// Distributes, so a React root's prop variants stay separate.
+type OmitFromEach<TProps, TKey extends PropertyKey> = TProps extends unknown
+  ? Omit<TProps, TKey>
+  : never
+
+// True only for any: 1 & any is any, but 1 & T is never for other props types.
+type IsAny<T> = 0 extends 1 & T ? true : false
+
+// A React root keeps the props it declares, apart from the ones Link reads.
+// A root typed only as a component has any props, so Link could check none of
+// them and accepts none.
+type ReactRootOwnProps<TRoot extends ReactRoot> =
+  IsAny<ComponentProps<TRoot>> extends true
+    ? never
+    : OmitFromEach<
+        ComponentPropsWithRef<TRoot>,
+        'as' | 'mode' | keyof LinkStateOptions
+      >
+
+// Distributes, so each mode keeps its own options.
+type ReactRootModeOptions<TMode extends LinkMode> = TMode extends LinkMode
+  ? ModeOptions<TMode> & { mode: TMode }
+  : never
+
+// Distributes, so each root keeps its own props.
+export type ReactRootLinkOptions<
+  TRoot extends ReactRoot,
+  TMode extends LinkMode = LinkMode,
+> = TRoot extends ReactRoot
+  ? ReactRootOwnProps<TRoot> & { as: TRoot } & ReactRootModeOptions<TMode>
+  : never
+
+// What useLink takes for an intrinsic root.
+export type UseLinkOptions =
+  | NativeLinkOptions
+  | CustomLinkOptions
+  | AreaLinkOptions
+
+// The options for each kind of root that TRoot allows. Every custom tag shares
+// one set, so a choice such as `as={isItem ? 'li' : 'span'}` still fits.
+type RootOptions<TRoot extends ElementType> = TRoot extends 'a'
+  ? NativeLinkOptions
+  : TRoot extends 'area'
+    ? AreaLinkOptions
+    : TRoot extends CustomLinkTag
+      ? CustomLinkOptions
+      : TRoot extends ReactRoot
+        ? ReactRootLinkOptions<TRoot>
+        : never
+
+export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
+  RootOptions<TRoot> & { as?: TRoot }
+
+// Compares each member with the whole union, so only a union has a member that
+// differs.
+type IsUnion<T, TWhole = T> = T extends unknown
+  ? [TWhole] extends [T]
+    ? false
+    : true
+  : never
+
+// The root each member of a props union renders.
+type LinkPropsRoot<TProps> = TProps extends { as: infer TRoot }
+  ? Extract<TRoot, ElementType>
+  : 'a'
+
+// Props for a union that mixes root kinds, with each member checked against its
+// own root. Other props take the overload that checks for unknown props.
+export type MixedLinkProps<TProps> =
+  true extends IsUnion<TProps> ? LinkProps<LinkPropsRoot<TProps>> : never
+
+type LinkDataAttributes = {
   'data-focus-visible'?: ''
   'data-loading'?: ''
 }
 
-export type NativeLinkRootProps = ComponentPropsWithRef<'a'> & LinkStateHooks
+export type NativeLinkRootProps = NativeElementProps & LinkDataAttributes
 
+// A ref callback takes any element, so the props spread on any custom root.
 export type CustomLinkRootProps = Omit<
   HTMLAttributes<HTMLElement>,
   'role' | 'tabIndex'
 > &
-  LinkStateHooks & {
+  LinkDataAttributes & {
     ref?: RefCallback<HTMLElement>
     role: 'link'
     tabIndex: number
   }
 
-export type AreaLinkRootProps = Omit<
-  ComponentPropsWithRef<'area'>,
-  'children' | 'dangerouslySetInnerHTML'
-> &
-  Pick<LinkBaseProps, 'ping' | 'type'>
+export type AreaLinkRootProps = Omit<AreaElementProps, AreaContentProp>
 
-export type CustomElementProps = Omit<HTMLAttributes<HTMLElement>, 'role'> & {
-  ref?: Ref<HTMLElement>
+type ModeRootProps<TMode extends LinkMode> = TMode extends 'native'
+  ? NativeLinkRootProps
+  : TMode extends 'area'
+    ? AreaLinkRootProps
+    : CustomLinkRootProps
+
+export type UseLinkResult<TMode extends LinkMode = LinkMode> = {
+  linkProps: ModeRootProps<TMode>
 }
 
-type NativeLinkOnlyProp = (typeof NATIVE_LINK_ONLY_PROPS)[number]
-
-type AreaOptions = AreaLinkRootProps & {
-  children?: never
-  dangerouslySetInnerHTML?: never
-  isLoading?: never
-}
-
-type CustomOptions = CustomElementProps &
-  LinkLoadingOptions &
-  Partial<Record<NativeLinkOnlyProp, never>>
-
-type ResultByMode = {
-  area: { linkProps: AreaLinkRootProps }
-  custom: { linkProps: CustomLinkRootProps }
-  native: { linkProps: NativeLinkRootProps }
-}
-
-export type LinkMode = keyof ResultByMode
-
-type IntrinsicRoot = keyof JSX.IntrinsicElements
-export type ReactLinkRoot = Exclude<ElementType, IntrinsicRoot>
-
-type RootByMode = {
-  native: 'a'
-  area: 'area'
-  custom: Exclude<IntrinsicRoot, 'a' | 'area'>
-}
-
-// Intrinsic roots imply their mode, so they take no mode prop.
-type IntrinsicOptionsByMode = {
-  native: LinkBaseProps & { as?: 'a'; mode?: never }
-  area: AreaOptions & { as: 'area'; mode?: never }
-  custom: CustomOptions & { as: RootByMode['custom']; mode?: never }
-}
-
-// A mapped type, not a plain lookup, so useLink can infer TMode from options.
-type IntrinsicOptions<TMode extends LinkMode> = {
-  [Mode in TMode]: IntrinsicOptionsByMode[Mode]
-}[TMode]
-
-type LinkOwnProp = 'as' | 'mode' | 'isLoading'
-
-// Omit from each props variant separately so their differences survive.
-type OmitFromEachVariant<
-  TProps,
-  TKey extends PropertyKey,
-> = TProps extends unknown ? Omit<TProps, TKey> : never
-
-// True only for any: 1 & any is any, but 1 & T is never for other props types.
-type IsAny<T> = 0 extends 1 & T ? true : false
-
-// A root typed only as a component has any props, so it accepts none.
-type AdapterProps<TRoot extends ReactLinkRoot> =
-  IsAny<ComponentProps<TRoot>> extends true
-    ? never
-    : OmitFromEachVariant<ComponentPropsWithRef<TRoot>, LinkOwnProp>
-
-// React roots declare their mode.
-type AdapterOptionsByMode = {
-  native: LinkBaseProps & { mode: 'native' }
-  custom: CustomElementProps & LinkLoadingOptions & { mode: 'custom' }
-  area: AreaOptions & { mode: 'area' }
-}
-
-type ReactRootProps<
-  TRoot extends ReactLinkRoot,
+// A React root also gets back the props it declares that Link does not set.
+export type UseReactRootLinkResult<
+  TRoot extends ReactRoot,
   TMode extends LinkMode,
-> = TRoot extends ReactLinkRoot
-  ? AdapterProps<TRoot> & { as: TRoot } & AdapterOptionsByMode[TMode]
-  : never
-
-export type UseLinkOptions<
-  TMode extends LinkMode = 'native',
-  TRoot extends ReactLinkRoot = never,
-> = [TRoot] extends [never]
-  ? IntrinsicOptions<TMode>
-  : ReactRootProps<TRoot, TMode>
-
-export type UseLinkResult<
-  TMode extends LinkMode = 'native',
-  TRoot extends ReactLinkRoot = never,
-> = [TRoot] extends [never]
-  ? ResultByMode[TMode]
-  : {
-      linkProps: ResultByMode[TMode]['linkProps'] &
-        Omit<AdapterProps<TRoot>, keyof AdapterOptionsByMode[TMode]>
-    }
-
-export type IntrinsicLinkMode<TRoot extends IntrinsicRoot> = TRoot extends 'a'
-  ? 'native'
-  : TRoot extends 'area'
-    ? 'area'
-    : 'custom'
-
-export type LinkProps<TRoot extends ElementType = IntrinsicRoot> =
-  TRoot extends IntrinsicRoot
-    ? IntrinsicOptionsByMode[IntrinsicLinkMode<TRoot>] & { as?: TRoot }
-    : TRoot extends ReactLinkRoot
-      ? ReactRootProps<TRoot, LinkMode>
-      : never
-
-// The root each member of a props union renders.
-export type LinkPropsRoot<TProps> = TProps extends { as: infer TRoot }
-  ? TRoot extends ElementType
-    ? TRoot
-    : never
-  : 'a'
+> = {
+  linkProps: ModeRootProps<TMode> &
+    OmitFromEach<ReactRootOwnProps<TRoot>, keyof ModeOptions<TMode>>
+}
 
 export type LinkState = {
   isFocusVisible: boolean

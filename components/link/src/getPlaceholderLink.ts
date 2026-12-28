@@ -1,8 +1,4 @@
-import type {
-  LinkState,
-  NativeLinkRootProps,
-  UseLinkResult,
-} from './Link.types'
+import type { LinkState, NativeElementProps, UseLinkResult } from './Link.types'
 import { activateOnEnter } from '@maratus-lib/props'
 import { getFirstRole } from './getFirstRole'
 import { getSharedLinkProps } from './getSharedLinkProps'
@@ -13,7 +9,7 @@ const MIDDLE_BUTTON = 1
 // An intrinsic anchor with no href. While loading, it stands for a link whose
 // destination is not known yet.
 export function getPlaceholderLink(
-  options: NativeLinkRootProps,
+  options: NativeElementProps,
   state: LinkState,
 ): UseLinkResult<'native'> {
   if (!state.isLoading) {

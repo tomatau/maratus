@@ -1,5 +1,5 @@
-import type { LinkProps } from '.'
-import type { ElementType, JSX } from 'react'
+import type { LinkProps, ReactRootLinkOptions } from '.'
+import type { ComponentClass, ElementType, FC, JSX } from 'react'
 import { Link } from '.'
 
 // PRD-002 GPRD-001 GPRD-002 PRD-008 intrinsic roots select their mode and React roots declare it.
@@ -171,4 +171,50 @@ export function RootPropVariants() {
       />
     </>
   )
+}
+
+// PRD-002 PRD-009 naming the intrinsic root keeps its checks.
+export function NamedIntrinsicRoot() {
+  return (
+    <>
+      <Link
+        as="a"
+        // @ts-expect-error A link has no disabled behaviour option.
+        disabledBehavior="focusable"
+        href="/settings"
+      />
+      <Link
+        as="a"
+        href="/settings"
+        // @ts-expect-error Unknown props are rejected.
+        isLoadng
+      />
+    </>
+  )
+}
+
+function OtherRouter(_props: { url: string }) {
+  return null
+}
+
+// PRD-002 PRD-009 options for several React roots keep each root's own props.
+export function MixedReactRoots() {
+  // @ts-expect-error One root's props reject another's.
+  const _mismatched: ReactRootLinkOptions<
+    typeof RouterAnchor | typeof OtherRouter
+  > = { as: RouterAnchor, mode: 'native', url: '/settings' }
+}
+
+// PRD-002 PRD-009 a React root whose props are any cannot be checked.
+export function UntypedRoot({
+  classRoot,
+  root,
+}: {
+  classRoot: ComponentClass<any>
+  root: FC<any>
+}) {
+  // @ts-expect-error Pass the component's own type.
+  Link({ as: root, mode: 'native' })
+  // @ts-expect-error Pass the component's own type.
+  Link({ as: classRoot, mode: 'native' })
 }
