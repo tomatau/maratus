@@ -29,19 +29,34 @@ export type ChoiceControlMode = keyof ChoiceControlModes
 
 type ChoiceControlModes = {
   listbox: {
-    options: UseFieldControlOptions
+    options: UseFieldControlOptions & {
+      disabledBehavior?: ChoiceControlDisabledBehavior
+      mode: 'listbox'
+    }
     result: UseListboxControlResult
   }
   'radio-items': {
-    options: UseFieldControlOptions
+    options: UseFieldControlOptions & {
+      disabledBehavior?: ChoiceControlDisabledBehavior
+      mode: 'radio-items'
+    }
     result: UseRadioItemsControlResult
   }
   radios: {
-    options: UseFieldControlOptions<HTMLInputElement>
+    options: UseFieldControlOptions<HTMLInputElement> & {
+      disabledBehavior?: ChoiceControlDisabledBehavior
+      mode: 'radios'
+    }
     result: UseRadiosControlResult
   }
   select: {
-    options: UseFieldControlOptions<HTMLSelectElement>
+    // The consumer disables the select itself. Never, unlike Omit, also rejects
+    // aria-disabled in JSX. A select's change cannot be cancelled, so it takes no
+    // disabledBehavior.
+    options: UseFieldControlOptions<HTMLSelectElement> & {
+      'aria-disabled'?: never
+      mode: 'select'
+    }
     result: UseSelectControlResult
   }
 }
@@ -50,11 +65,7 @@ export type ChoiceControlDisabledBehavior = DisabledBehavior
 
 export type UseChoiceControlOptions<
   TMode extends ChoiceControlMode = ChoiceControlMode,
-> = ChoiceControlModes[TMode]['options'] &
-  // A select's change cannot be cancelled, so it takes no disabledBehavior.
-  (TMode extends 'select'
-    ? unknown
-    : { disabledBehavior?: ChoiceControlDisabledBehavior }) & { mode: TMode }
+> = ChoiceControlModes[TMode]['options'] & { mode: TMode }
 
 export type UseChoiceControlResult<
   TMode extends ChoiceControlMode = ChoiceControlMode,

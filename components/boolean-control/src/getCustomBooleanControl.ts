@@ -2,7 +2,7 @@ import type {
   CustomBooleanControlInput,
   UseCustomBooleanControlResult,
 } from './BooleanControl.types'
-import { activateOnSpace } from '@maratus-lib/props'
+import { activateOnSpace, omitProps } from '@maratus-lib/props'
 
 export function getCustomBooleanControl({
   checked,
@@ -13,9 +13,11 @@ export function getCustomBooleanControl({
 }: CustomBooleanControlInput): UseCustomBooleanControlResult {
   // Readonly blocks the consumer's onClick, which owns the checked state.
   const isActivationBlocked = disabledState !== 'enabled' || field.isReadOnly
-  const rootProps = activateOnSpace(controlProps, {
-    isSuppressed: isActivationBlocked,
-  })
+  const rootProps = activateOnSpace(
+    // The disabled option alone sets aria-disabled.
+    omitProps(controlProps, ['aria-disabled']),
+    { isSuppressed: isActivationBlocked },
+  )
 
   return {
     booleanControlProps: {

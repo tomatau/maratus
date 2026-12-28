@@ -13,26 +13,32 @@ export type BooleanControlRole = 'checkbox' | 'switch'
 
 export type BooleanControlDisabledBehavior = DisabledBehavior
 
+// The disabled option sets aria-disabled and blocks the control with it. Never,
+// unlike Omit, also rejects it in JSX.
+type NoAriaDisabled = { 'aria-disabled'?: never }
+
 // The native root is the default, so only a custom root names its mode.
 type BooleanControlModes = {
   custom: {
-    options: Omit<UseFieldControlOptions, 'aria-checked'> & {
-      checked: boolean
-      disabled?: boolean
-      disabledBehavior?: BooleanControlDisabledBehavior
-      mode: 'custom'
-      role: BooleanControlRole
-    }
+    options: Omit<UseFieldControlOptions, 'aria-checked'> &
+      NoAriaDisabled & {
+        checked: boolean
+        disabled?: boolean
+        disabledBehavior?: BooleanControlDisabledBehavior
+        mode: 'custom'
+        role: BooleanControlRole
+      }
     result: UseCustomBooleanControlResult
   }
   native: {
-    options: Omit<UseFieldControlOptions<HTMLInputElement>, 'aria-checked'> & {
-      checked?: boolean
-      disabled?: boolean
-      disabledBehavior?: BooleanControlDisabledBehavior
-      mode?: 'native'
-      role?: BooleanControlRole
-    }
+    options: Omit<UseFieldControlOptions<HTMLInputElement>, 'aria-checked'> &
+      NoAriaDisabled & {
+        checked?: boolean
+        disabled?: boolean
+        disabledBehavior?: BooleanControlDisabledBehavior
+        mode?: 'native'
+        role?: BooleanControlRole
+      }
     result: UseNativeBooleanControlResult
   }
 }
