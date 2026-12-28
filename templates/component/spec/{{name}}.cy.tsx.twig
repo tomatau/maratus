@@ -10,4 +10,12 @@ describe('{{ name | pascal_case }}', () => {
     cy.injectAxeAtRoot()
     cy.auditA11y()
   })
+
+  it('GREQ-001 renders only valid HTML attributes', () => {
+    cy.mount(<{{ name | pascal_case }} id="example" />)
+
+    cy.getRootElement().should(($root) => {
+      expect($root[0].getAttributeNames()).to.have.members(['class', 'id'])
+    })
+  })
 })

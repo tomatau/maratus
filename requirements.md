@@ -9,7 +9,15 @@ Package-local requirements remain in each package’s own `requirements.md`.
 
 ## Scope
 
-These requirements cover shared product and non-functional expectations that should hold across components and libs, especially where behaviour is implemented through common infrastructure or repeated patterns.
+These requirements cover shared accessibility, product, and non-functional expectations that should hold across components and libs, especially where behaviour is implemented through common infrastructure or repeated patterns.
+
+## Global Accessibility Requirements
+
+Rules that a specification sets for every component they apply to.
+
+| ID       | Level | Requirement                                                                                                   | Source                                                     | Applicability |
+| -------- | ----- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------- |
+| GREQ-001 | MUST  | Given valid consumer props, components MUST render only attributes that HTML permits on their intrinsic root. | [HTML elements](https://html.spec.whatwg.org/#semantics-2) | Current       |
 
 ## Global Product Requirements
 

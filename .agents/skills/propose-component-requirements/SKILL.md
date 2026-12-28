@@ -44,7 +44,8 @@ hold the requirement-writing rules applied here.
   compound parts, and the states it supports.
 
 A package's `requirements.md` has these sections, in this order: `Scope`,
-`Accessibility Requirements`, `Product Requirements` and `Normative Sources`.
+`Accessibility Requirements`, `Product Requirements`, `Global Requirements` and
+`Normative Sources`.
 Once the shape is agreed, write `Scope` and `Normative Sources`:
 
 - `Scope`: `Current scope` for what this package does, and `Potential scope`
@@ -65,8 +66,9 @@ each state including disabled, and each root or variant. For each area:
 - Put library decisions in `Product Requirements` with the source
   `Library policy`. An APG pattern Maratus adopts is one of these, not a
   normative row.
-- Cite shared rows from the root `requirements.md`, such as `GPRD-006`, rather
-  than restating them.
+- List shared rows from the root `requirements.md`, `GREQ` for spec rules and
+  `GPRD` for library policy, under `Global Requirements` rather than restating
+  them. Propose a new shared row when a rule applies across components.
 - Stop for the decider to confirm, change or drop the rows. Move confirmed rows
   into `Accessibility Requirements` or `Product Requirements` with the next
   free ID.
@@ -77,7 +79,7 @@ The same two phases apply, as review rather than first drafts.
 
 - Shape: challenge the current `Scope` and `Normative Sources` instead of
   writing them. Propose any section that is missing, and headings that differ
-  from the four above.
+  from the five above.
 - Requirements: check each confirmed row against its source. Is its level the
   spec's own? Does the cited text say this? Does it cover each interaction
   path and the disabled state? Is it one independent rule, or several? Then

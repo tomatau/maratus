@@ -64,6 +64,8 @@ For each component:
   - `N/A`
 - When a requirement applies in a specific mode, variant, or state, include that condition explicitly in the requirement.
 - Keep spec-derived requirements in a normative matrix.
+- Put a spec rule that applies across components in the root `requirements.md` as a `GREQ`, with its `Level` and `Source`. Put a library policy that applies across components there as a `GPRD`.
+- A package applies a shared rule by listing its ID under `Global Requirements`, and tests cite that ID. Add a package `REQ` or `PRD` only for what is specific to that component.
 - Capture UX, DX, and library-policy decisions in a separate product requirements section.
 - Give the product table the columns `ID`, `Requirement`, `Surfaces` when its rows differ by surface, and `Applicability`. Product rows are library policy, so they have no `Level` or `Source`.
 
