@@ -20,7 +20,7 @@ describe('BooleanControl native mode', () => {
     const PATHS = [
       {
         activate: () => cy.getByTestId('control').realClick(),
-        blockedWhenDisabled: 'REQ-031',
+        blockedWhenLoading: 'REQ-031',
         blockedWhenReadOnly: 'REQ-044',
         path: 'pointer',
         toggles: 'REQ-029',
@@ -31,7 +31,7 @@ describe('BooleanControl native mode', () => {
             .getByTestId('control')
             .then(([control]) => control.focus())
             .realPress('Space'),
-        blockedWhenDisabled: 'REQ-032',
+        blockedWhenLoading: 'REQ-032',
         blockedWhenReadOnly: 'REQ-045',
         path: 'keyboard',
         toggles: 'REQ-030',
@@ -41,7 +41,7 @@ describe('BooleanControl native mode', () => {
     PATHS.forEach(
       ({
         activate,
-        blockedWhenDisabled,
+        blockedWhenLoading,
         blockedWhenReadOnly,
         path,
         toggles,
@@ -56,7 +56,11 @@ describe('BooleanControl native mode', () => {
         })
 
         BLOCKED_CASES.forEach(({ ids, options, state }) => {
-          it(`${[blockedWhenDisabled, ...ids].join(' ')} keeps a ${state} native checkbox unchanged by ${path}`, () => {
+          const requirement = options.field?.isLoading
+            ? blockedWhenLoading
+            : 'GREQ-003'
+
+          it(`${[requirement, ...ids].join(' ')} keeps a ${state} native checkbox unchanged by ${path}`, () => {
             mountNativeCheckbox({
               ...options,
               control: {

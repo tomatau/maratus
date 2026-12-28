@@ -135,7 +135,7 @@ describe('BooleanControl custom mode', () => {
       cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')
     })
 
-    it('REQ-035 PRD-007 renders the disabled option as aria-disabled', () => {
+    it('GREQ-002 PRD-007 renders the disabled option as aria-disabled', () => {
       mountCustomRoot({ control: { ...CUSTOM_CHECKBOX, disabled: true } })
 
       cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')

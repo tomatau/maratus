@@ -43,7 +43,7 @@ const CUSTOM_ITEMS_MODES = [
     requirements: {
       a11y: 'REQ-016 REQ-017 REQ-018 REQ-019 REQ-044 REQ-049 PRD-003',
       containerRole: 'REQ-016',
-      disabledItem: 'REQ-020 PRD-017',
+      disabledItem: 'GREQ-002 PRD-017',
       itemRole: 'REQ-018',
       label: 'REQ-017',
       readOnly: 'REQ-049',
@@ -59,7 +59,7 @@ const CUSTOM_ITEMS_MODES = [
     requirements: {
       a11y: 'REQ-007 REQ-008 REQ-027 REQ-028 REQ-029 REQ-043 PRD-016',
       containerRole: 'REQ-007',
-      disabledItem: 'REQ-030 PRD-017',
+      disabledItem: 'GREQ-002 PRD-017',
       itemRole: 'REQ-028',
       label: 'REQ-008',
       readOnly: 'REQ-027',

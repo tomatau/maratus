@@ -42,7 +42,7 @@ describe('Button native mode', () => {
         props: { 'aria-disabled': true },
       },
     ]) {
-      it(`REQ-003 REQ-004 ${id} button uses native disabled behaviour by default, with aria-disabled ${scenario}`, () => {
+      it(`GREQ-002 GREQ-003 ${id} button uses native disabled behaviour by default, with aria-disabled ${scenario}`, () => {
         const click = cy.stub().as('click')
 
         cy.mount(
@@ -112,7 +112,7 @@ describe('Button native mode', () => {
       cy.get('button').should('not.have.attr', 'aria-pressed')
     })
 
-    it('REQ-004 PRD-002 GPRD-011 button can remain focusable while disabled', () => {
+    it('GREQ-002 PRD-002 GPRD-011 button can remain focusable while disabled', () => {
       cy.mount(
         <Button
           disabled

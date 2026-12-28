@@ -139,7 +139,7 @@ describe('ChoiceControl select mode', () => {
       cy.getByTestId('control').focus().should('have.focus')
     })
 
-    it('REQ-040 ignores pointer interaction while disabled', () => {
+    it('GREQ-003 ignores pointer interaction while disabled', () => {
       mountSelect({ isLoading: true })
 
       cy.getByTestId('control').realClick()
@@ -149,7 +149,7 @@ describe('ChoiceControl select mode', () => {
         .and('have.value', EMPTY_OPTION)
     })
 
-    it('REQ-041 ignores keyboard interaction while disabled', () => {
+    it('GREQ-003 ignores keyboard interaction while disabled', () => {
       mountSelect({ isLoading: true })
 
       cy.getByTestId<HTMLSelectElement>('control').then(($control) => {
