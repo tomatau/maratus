@@ -160,3 +160,31 @@ export function useAdapterRootProps() {
 function FormRouter(_props: { formAction: number; type: 'route' }) {
   return null
 }
+
+function VariantRouter(_props: { to: string } | { url: string }) {
+  return null
+}
+
+// PRD-014 the result keeps a React root's prop variants, so it spreads back on it.
+export function useButtonWithRootVariants() {
+  const { buttonProps } = useButton({
+    as: VariantRouter,
+    mode: 'native',
+    to: '/',
+  })
+  VariantRouter(buttonProps)
+}
+
+function OtherRouter(_props: { url: string }) {
+  return null
+}
+
+// PRD-009 the hook takes the options for a choice of React roots.
+export function useButtonWithEitherReactRoot(
+  options: ReactRootButtonOptions<
+    typeof VariantRouter | typeof OtherRouter,
+    'native'
+  >,
+) {
+  return useButton(options)
+}

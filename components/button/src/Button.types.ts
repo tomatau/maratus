@@ -1,6 +1,7 @@
 import type { NATIVE_BUTTON_ONLY_PROPS } from './nativeButtonOnlyProps'
 import type { DisabledBehavior, DisabledState } from '@maratus-lib/props'
 import type {
+  ComponentProps,
   ComponentPropsWithRef,
   ElementType,
   HTMLAttributes,
@@ -61,22 +62,38 @@ export type CustomButtonOptions = CustomElementProps &
   ButtonStateOptions &
   NoNativeOnlyProps & { as: CustomButtonTag; mode?: never }
 
+// Distributes, so a React root's prop variants stay separate.
+type OmitFromEach<TProps, TKey extends PropertyKey> = TProps extends unknown
+  ? Omit<TProps, TKey>
+  : never
+
+// True only for any: 1 & any is any, but 1 & T is never for other props types.
+type IsAny<T> = 0 extends 1 & T ? true : false
+
 // A React root keeps the props it declares, apart from the ones Button reads.
-type ReactRootOwnProps<TRoot extends ReactRoot> = Omit<
-  ComponentPropsWithRef<TRoot>,
-  'as' | 'mode' | keyof ButtonStateOptions
->
+// A root typed only as a component has any props, so Button could check none of
+// them and accepts none.
+type ReactRootOwnProps<TRoot extends ReactRoot> =
+  IsAny<ComponentProps<TRoot>> extends true
+    ? never
+    : OmitFromEach<
+        ComponentPropsWithRef<TRoot>,
+        'as' | 'mode' | keyof ButtonStateOptions
+      >
 
 // Distributes, so each mode keeps its own element props.
 type ReactRootModeOptions<TMode extends ButtonMode> = TMode extends ButtonMode
   ? ModeElementProps<TMode> & { mode: TMode }
   : never
 
+// Distributes, so each root keeps its own props.
 export type ReactRootButtonOptions<
   TRoot extends ReactRoot,
   TMode extends ButtonMode = ButtonMode,
-> = ReactRootOwnProps<TRoot> &
-  ButtonStateOptions & { as: TRoot } & ReactRootModeOptions<TMode>
+> = TRoot extends ReactRoot
+  ? ReactRootOwnProps<TRoot> &
+      ButtonStateOptions & { as: TRoot } & ReactRootModeOptions<TMode>
+  : never
 
 // What useButton takes for an intrinsic root.
 export type UseButtonOptions = NativeButtonOptions | CustomButtonOptions
@@ -93,6 +110,24 @@ type RootOptions<TRoot extends ElementType> = TRoot extends 'button'
 
 export type ButtonProps<TRoot extends ElementType = IntrinsicRoot> =
   RootOptions<TRoot> & { as?: TRoot }
+
+// Compares each member with the whole union, so only a union has a member that
+// differs.
+type IsUnion<T, TWhole = T> = T extends unknown
+  ? [TWhole] extends [T]
+    ? false
+    : true
+  : never
+
+// The root each member of a props union renders.
+type ButtonPropsRoot<TProps> = TProps extends { as: infer TRoot }
+  ? Extract<TRoot, ElementType>
+  : 'button'
+
+// Props for a union that mixes root kinds, with each member checked against its
+// own root. Other props take the overload that checks for unknown props.
+export type MixedButtonProps<TProps> =
+  true extends IsUnion<TProps> ? ButtonProps<ButtonPropsRoot<TProps>> : never
 
 type ButtonDataAttributes = {
   'data-focus-visible'?: ''
@@ -127,7 +162,7 @@ export type UseReactRootButtonResult<
   TMode extends ButtonMode,
 > = {
   buttonProps: ModeRootProps<TMode> &
-    Omit<ReactRootOwnProps<TRoot>, keyof ModeElementProps<TMode>>
+    OmitFromEach<ReactRootOwnProps<TRoot>, keyof ModeElementProps<TMode>>
 }
 
 export type ButtonState = {
