@@ -110,6 +110,7 @@ The hook supplies the role, states, focus, and activation; the consumer updates 
 | PRD-025 | Both roots take their CSS `appearance` from `--ara-boolean-control-appearance`, which defaults to `auto`, so the browser draws a native checkbox until a consumer sets `none`.                                                                                                                 | BooleanControl    | Current       |
 | PRD-026 | The native checkbox's `accent-color` comes from `--ara-boolean-control-bg--checked`, so its checked fill follows the checked token while the browser draws it.                                                                                                                                 | BooleanControl    | Current       |
 | PRD-027 | Each root has an empty `data-focus-visible` attribute while it has keyboard focus, as a styling hook paired with `:focus-visible`.                                                                                                                                                             | BooleanControl    | Potential     |
+| PRD-028 | `useBooleanControl` does not accept `aria-disabled` as an option; `disabled` sets the disabled state.                                                                                                                                                                                          | BooleanControl    | Current       |
 
 ## Global Requirements
 

@@ -22,12 +22,15 @@ export function useChoiceControl<TMode extends ChoiceControlMode>(
   options: UseChoiceControlOptions<TMode>,
 ): UseChoiceControlResult<TMode>
 // Every mode but the select takes disabledBehavior, so it reads as optional.
+// ChoiceControl passes its props through, so its render prop is dropped here.
 export function useChoiceControl(
   options: UseChoiceControlOptions & {
+    children?: unknown
     disabledBehavior?: ChoiceControlDisabledBehavior
   },
 ): UseChoiceControlResult {
   const {
+    children: _children,
     disabledBehavior = 'native',
     mode,
     ...fieldControlOptions

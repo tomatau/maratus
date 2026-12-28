@@ -113,6 +113,15 @@ describe('BooleanControl custom mode', () => {
 
       cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')
     })
+
+    it('PRD-028 GPRD-006 drops a supplied aria-disabled while enabled', () => {
+      mountCustomRoot({
+        // @ts-expect-error Simulate props arriving from JavaScript.
+        control: { ...CUSTOM_CHECKBOX, 'aria-disabled': true },
+      })
+
+      cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
+    })
   })
 
   describe('checked state', () => {
