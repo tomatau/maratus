@@ -23,7 +23,7 @@
 - Preventing the browser's activation behaviour.
 - Refusing a change on a readonly or focusable disabled native input.
 - Giving a custom root a native link's `Enter`, a checkbox's `Space`, or a button's `Enter` and `Space`.
-- Resolving a control's disabled state from `disabled`, loading, and `disabledBehavior`.
+- Resolving a control's disabled state from `disabled` and `disabledBehavior`.
 
 ### Potential scope
 
@@ -100,10 +100,10 @@
 
 ### getDisabledState
 
-| ID      | Requirement                                                                                                                                                  | Surfaces         | Applicability |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------- |
-| PRD-018 | When a control is neither disabled nor loading, `getDisabledState` must return `enabled`.                                                                    | getDisabledState | Current       |
-| PRD-019 | When a control is disabled or loading, `getDisabledState` must return `disabled` for `disabledBehavior: 'native'` and `focusableDisabled` for `'focusable'`. | getDisabledState | Current       |
+| ID      | Requirement                                                                                                                                       | Surfaces         | Applicability |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------- |
+| PRD-018 | When a control is not disabled, `getDisabledState` must return `enabled`.                                                                         | getDisabledState | Current       |
+| PRD-019 | When a control is disabled, `getDisabledState` must return `disabled` for `disabledBehavior: 'native'` and `focusableDisabled` for `'focusable'`. | getDisabledState | Current       |
 
 ### preventNativeChange
 

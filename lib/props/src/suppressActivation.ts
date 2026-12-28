@@ -66,7 +66,7 @@ type PointerHandlerName = Exclude<keyof ActivationHandlers, KeyHandlerName>
 const ACTIVATION_KEYS = new Set(['Enter', ' '])
 
 // Lets a component suppress consumer activation, for example while it is
-// loading or disabled. Pointer handlers are dropped, and key handlers skip
+// readonly or disabled. Pointer handlers are dropped, and key handlers skip
 // Enter and Space, so other keys can still move focus. `guardKeys` adds both key
 // handlers even without consumer ones, so a React root's own never run.
 // `& object` stops the all-optional handlers type from rejecting props without handlers.

@@ -12,25 +12,11 @@ type ActivationTarget = 'item' | 'root'
 
 const SUPPRESSED_CASES = [
   {
-    fieldState: { isLoading: true },
-    disabled: false,
-    mode: 'checkbox-items',
-    target: 'item',
-    title: 'PRD-011 GPRD-008 skips item activation handlers while loading',
-  },
-  {
     fieldState: {},
     disabled: true,
     mode: 'checkbox-items',
     target: 'item',
     title: 'PRD-011 skips activation handlers on a disabled item',
-  },
-  {
-    fieldState: { isLoading: true },
-    disabled: false,
-    mode: 'checkbox-items',
-    target: 'root',
-    title: 'PRD-011 GPRD-008 skips root activation handlers while loading',
   },
   {
     fieldState: { isReadOnly: true },
@@ -92,10 +78,28 @@ describe('ChoicesControl activation', () => {
     })
   }
 
-  it('PRD-011 still passes other keys to an item while loading', () => {
+  for (const mode of ['checkbox-items', 'listbox'] as const) {
+    for (const target of ['item', 'root'] as const) {
+      it(`GPRD-008 calls ${mode} ${target} activation handlers while loading`, () => {
+        mountActivationField({
+          fieldState: { isLoading: true },
+          disabled: false,
+          mode,
+          target,
+        })
+
+        cy.getByTestId('item').realClick()
+        cy.realPress('Space')
+
+        cy.get('@activate').should('have.been.calledTwice')
+      })
+    }
+  }
+
+  it('PRD-011 still passes other keys to a disabled item', () => {
     mountActivationField({
-      fieldState: { isLoading: true },
-      disabled: false,
+      fieldState: {},
+      disabled: true,
       mode: 'checkbox-items',
       target: 'item',
     })

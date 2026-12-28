@@ -6,25 +6,15 @@ import type { FieldRootProps } from '@maratus-component/field'
 import { FieldRoot } from '@maratus-component/field'
 import { ChoicesControl } from '../src'
 
-type ItemFieldState = Pick<FieldRootProps, 'isLoading' | 'isReadOnly'>
+type ItemFieldState = Pick<FieldRootProps, 'isReadOnly'>
 
-const DISABLED_CASES = [
-  {
-    field: { isLoading: true },
-    item: {},
-    requirement: 'REQ-055 GPRD-008',
-    state: 'loading',
-  },
+const BLOCKED_CASES = [
   {
     field: {},
     item: { disabled: true },
     requirement: 'GREQ-003',
     state: 'disabled',
   },
-] as const
-
-const BLOCKED_CASES = [
-  ...DISABLED_CASES,
   {
     field: { isReadOnly: true },
     item: {},
@@ -41,18 +31,16 @@ describe('ChoicesControl checkbox-items activation', () => {
       cy.getByTestId('item').should('have.attr', 'tabindex', '0')
     })
 
-    DISABLED_CASES.forEach(({ field, item, state }) => {
-      it(`PRD-021 takes a ${state} item out of the tab order`, () => {
-        mountItem({ field, item })
+    it('PRD-021 takes a disabled item out of the tab order', () => {
+      mountItem({ item: { disabled: true } })
 
-        cy.getByTestId('item').should('have.attr', 'tabindex', '-1')
-      })
+      cy.getByTestId('item').should('have.attr', 'tabindex', '-1')
+    })
 
-      it(`PRD-016 PRD-021 GPRD-011 keeps a focusable ${state} item in the tab order`, () => {
-        mountItem({ disabledBehavior: 'focusable', field, item })
+    it('PRD-016 PRD-021 GPRD-011 keeps a focusable disabled item in the tab order', () => {
+      mountItem({ disabledBehavior: 'focusable', item: { disabled: true } })
 
-        cy.getByTestId('item').should('have.attr', 'tabindex', '0')
-      })
+      cy.getByTestId('item').should('have.attr', 'tabindex', '0')
     })
 
     it("PRD-022 keeps the consumer's tabIndex", () => {
@@ -87,17 +75,14 @@ describe('ChoicesControl checkbox-items activation', () => {
       })
     })
 
-    DISABLED_CASES.forEach(({ field, item, requirement, state }) => {
-      it(`${requirement} blocks a ${state} item by keyboard`, () => {
-        mountItem({
-          field,
-          item: { ...item, onClick: cy.stub().as('activate') },
-        })
-
-        cy.getByTestId('item').focus().realPress('Space')
-
-        cy.get('@activate').should('not.have.been.called')
+    it('GREQ-003 blocks a disabled item by keyboard', () => {
+      mountItem({
+        item: { disabled: true, onClick: cy.stub().as('activate') },
       })
+
+      cy.getByTestId('item').focus().realPress('Space')
+
+      cy.get('@activate').should('not.have.been.called')
     })
 
     const SCROLL_CASES = [

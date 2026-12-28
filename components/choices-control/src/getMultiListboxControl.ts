@@ -1,7 +1,6 @@
 import type { ChoicesControlBuilder } from './ChoicesControl.types'
 import {
   activateOnSpace,
-  getDisabledState,
   mergeRefs,
   suppressActivation,
 } from '@maratus-lib/props'
@@ -10,17 +9,13 @@ import clsx from 'clsx'
 import styles from './ChoicesControl.module.css'
 
 export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
-  disabledBehavior,
   field,
   fieldControl,
   rovingFocus,
 }) => ({
   choicesControlProps: {
     // Readonly blocks the consumer's activation, which owns the selection.
-    ...suppressActivation(
-      fieldControl.fieldControlProps,
-      field.isLoading || field.isReadOnly,
-    ),
+    ...suppressActivation(fieldControl.fieldControlProps, field.isReadOnly),
     ...fieldControl.validityHandlerProps,
     ref: mergeRefs(
       fieldControl.fieldControlProps.ref,
@@ -31,20 +26,19 @@ export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
     'aria-multiselectable': true,
     role: 'listbox',
   },
-  getChoicesItemProps: ({ disabled, isSelected, ref, ...optionProps }) => {
-    const disabledState = getDisabledState({
-      disabled,
-      disabledBehavior,
-      isLoading: field.isLoading,
-    })
-    const isDisabled = disabledState !== 'enabled'
-    const isActivationBlocked = isDisabled || field.isReadOnly
+  getChoicesItemProps: ({
+    disabled = false,
+    isSelected,
+    ref,
+    ...optionProps
+  }) => {
+    const isActivationBlocked = disabled || field.isReadOnly
 
     return {
       ...rovingFocus.getItemProps(
         activateOnSpace(optionProps, { isSuppressed: isActivationBlocked }),
         {
-          isDisabled,
+          isDisabled: disabled,
           isSelected,
           navigation: LISTBOX_NAVIGATION,
           // A multi-select listbox toggles on Space, not on focus.
@@ -53,7 +47,7 @@ export const getMultiListboxControl: ChoicesControlBuilder<'listbox'> = ({
       ),
       className: clsx(styles.choicesControlItem, optionProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
-      ...(isDisabled ? { 'aria-disabled': true } : {}),
+      ...(disabled ? { 'aria-disabled': true } : {}),
       'aria-selected': isSelected,
       role: 'option',
     }

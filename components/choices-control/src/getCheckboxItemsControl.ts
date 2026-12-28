@@ -16,7 +16,7 @@ export const getCheckboxItemsControl: ChoicesControlBuilder<
     // Readonly blocks the consumer's activation, which owns the selection.
     ...suppressActivation(
       getGroupControlProps(field, fieldControl.fieldControlProps),
-      field.isLoading || field.isReadOnly,
+      field.isReadOnly,
     ),
     ...fieldControl.validityHandlerProps,
     ref: mergeRefs(
@@ -25,11 +25,7 @@ export const getCheckboxItemsControl: ChoicesControlBuilder<
     ),
   },
   getChoicesItemProps: ({ disabled, isSelected, ref, ...itemProps }) => {
-    const disabledState = getDisabledState({
-      disabled,
-      disabledBehavior,
-      isLoading: field.isLoading,
-    })
+    const disabledState = getDisabledState({ disabled, disabledBehavior })
     const isDisabled = disabledState !== 'enabled'
     const isActivationBlocked = isDisabled || field.isReadOnly
 
