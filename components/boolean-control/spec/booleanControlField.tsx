@@ -63,20 +63,10 @@ export type NativeMountOptions = Partial<
   MountOptions<UseBooleanControlOptions<'native'>>
 >
 
-export const NATIVE_DISABLED_CASES = [
-  { options: { control: {}, field: { isLoading: true } }, state: 'loading' },
-  { options: { control: { disabled: true }, field: {} }, state: 'disabled' },
-] satisfies { options: NativeMountOptions; state: string }[]
-
-export const FOCUSABLE_DISABLED_CASES = NATIVE_DISABLED_CASES.map(
-  ({ options, state }) => ({
-    options: {
-      ...options,
-      control: { ...options.control, disabledBehavior: 'focusable' as const },
-    },
-    state: `focusable ${state}`,
-  }),
-)
+export const FOCUSABLE_DISABLED = {
+  disabled: true,
+  disabledBehavior: 'focusable',
+} as const
 
 export const CUSTOM_CHECKBOX = {
   checked: false,

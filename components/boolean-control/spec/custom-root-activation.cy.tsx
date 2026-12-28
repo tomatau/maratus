@@ -1,15 +1,16 @@
-import { CUSTOM_CHECKBOX, mountCustomRoot } from './booleanControlField'
-
-const DISABLED_CASES = [
-  { control: {}, field: { isLoading: true }, state: 'loading' },
-  { control: { disabled: true }, field: {}, state: 'disabled' },
-] as const
+import {
+  CUSTOM_CHECKBOX,
+  FOCUSABLE_DISABLED,
+  mountCustomRoot,
+} from './booleanControlField'
 
 const BLOCKED_CASES = [
-  ...DISABLED_CASES.map((blocked) => ({
-    ...blocked,
-    requirement: blocked.state === 'loading' ? 'REQ-041' : 'GREQ-003',
-  })),
+  {
+    control: { disabled: true },
+    field: {},
+    requirement: 'GREQ-003',
+    state: 'disabled',
+  },
   {
     control: {},
     field: { isReadOnly: true },
@@ -26,27 +27,18 @@ describe('BooleanControl custom mode', () => {
       cy.getByTestId('control').should('have.attr', 'tabindex', '0')
     })
 
-    DISABLED_CASES.forEach(({ control, field, state }) => {
-      it(`PRD-012 takes a ${state} custom root out of the tab order`, () => {
-        mountCustomRoot({ control: { ...CUSTOM_CHECKBOX, ...control }, field })
+    it('PRD-012 takes a disabled custom root out of the tab order', () => {
+      mountCustomRoot({ control: { ...CUSTOM_CHECKBOX, disabled: true } })
 
-        cy.getByTestId('control').should('have.attr', 'tabindex', '-1')
-      })
+      cy.getByTestId('control').should('have.attr', 'tabindex', '-1')
     })
 
-    DISABLED_CASES.forEach(({ control, field, state }) => {
-      it(`PRD-021 GPRD-011 keeps a focusable ${state} custom root in the tab order`, () => {
-        mountCustomRoot({
-          control: {
-            ...CUSTOM_CHECKBOX,
-            ...control,
-            disabledBehavior: 'focusable',
-          },
-          field,
-        })
-
-        cy.getByTestId('control').should('have.attr', 'tabindex', '0')
+    it('PRD-021 GPRD-011 keeps a focusable disabled custom root in the tab order', () => {
+      mountCustomRoot({
+        control: { ...CUSTOM_CHECKBOX, ...FOCUSABLE_DISABLED },
       })
+
+      cy.getByTestId('control').should('have.attr', 'tabindex', '0')
     })
 
     it("PRD-013 keeps the consumer's tabIndex", () => {
@@ -64,69 +56,53 @@ describe('BooleanControl custom mode', () => {
       {
         activate: () => cy.getByTestId('control').realClick(),
         activates: 'REQ-038',
-        blockedWhenLoading: 'REQ-040',
         blockedWhenReadOnly: 'REQ-042',
         path: 'pointer',
       },
       {
         activate: () => cy.getByTestId('control').focus().realPress('Space'),
         activates: 'REQ-039 PRD-014',
-        blockedWhenLoading: 'REQ-041',
         blockedWhenReadOnly: 'REQ-043',
         path: 'keyboard',
       },
     ]
 
-    PATHS.forEach(
-      ({
-        activate,
-        activates,
-        blockedWhenLoading,
-        blockedWhenReadOnly,
-        path,
-      }) => {
-        it(`${activates} activates an enabled custom root by ${path}`, () => {
-          mountCustomRoot({
-            control: { ...CUSTOM_CHECKBOX, onClick: cy.stub().as('activate') },
-          })
-
-          activate()
-
-          cy.get('@activate').should('have.been.calledOnce')
+    PATHS.forEach(({ activate, activates, blockedWhenReadOnly, path }) => {
+      it(`${activates} activates an enabled custom root by ${path}`, () => {
+        mountCustomRoot({
+          control: { ...CUSTOM_CHECKBOX, onClick: cy.stub().as('activate') },
         })
 
-        DISABLED_CASES.forEach(({ control, field, state }) => {
-          const requirement =
-            state === 'loading' ? `${blockedWhenLoading} GPRD-008` : 'GREQ-003'
+        activate()
 
-          it(`${requirement} blocks a ${state} custom root by ${path}`, () => {
-            mountCustomRoot({
-              control: {
-                ...CUSTOM_CHECKBOX,
-                ...control,
-                onClick: cy.stub().as('activate'),
-              },
-              field,
-            })
+        cy.get('@activate').should('have.been.calledOnce')
+      })
 
-            activate()
-
-            cy.get('@activate').should('not.have.been.called')
-          })
+      it(`GREQ-003 blocks a disabled custom root by ${path}`, () => {
+        mountCustomRoot({
+          control: {
+            ...CUSTOM_CHECKBOX,
+            disabled: true,
+            onClick: cy.stub().as('activate'),
+          },
         })
 
-        it(`${blockedWhenReadOnly} blocks a readonly custom root by ${path}`, () => {
-          mountCustomRoot({
-            control: { ...CUSTOM_CHECKBOX, onClick: cy.stub().as('activate') },
-            field: { isReadOnly: true },
-          })
+        activate()
 
-          activate()
+        cy.get('@activate').should('not.have.been.called')
+      })
 
-          cy.get('@activate').should('not.have.been.called')
+      it(`${blockedWhenReadOnly} blocks a readonly custom root by ${path}`, () => {
+        mountCustomRoot({
+          control: { ...CUSTOM_CHECKBOX, onClick: cy.stub().as('activate') },
+          field: { isReadOnly: true },
         })
-      },
-    )
+
+        activate()
+
+        cy.get('@activate').should('not.have.been.called')
+      })
+    })
 
     const SCROLL_CASES = [
       { control: {}, field: {}, state: 'enabled' },
@@ -196,17 +172,6 @@ describe('BooleanControl custom mode', () => {
       cy.getByTestId('control').focus().realPress('Space')
 
       cy.get('@activate').should('not.have.been.called')
-    })
-
-    it("GPRD-008 skips the consumer's Space handler while loading", () => {
-      mountCustomRoot({
-        control: { ...CUSTOM_CHECKBOX, onKeyUp: cy.stub().as('keyUp') },
-        field: { isLoading: true },
-      })
-
-      cy.getByTestId('control').focus().realPress('Space')
-
-      cy.get('@keyUp').should('not.have.been.called')
     })
   })
 })

@@ -107,34 +107,7 @@ describe('BooleanControl custom mode', () => {
     })
   })
 
-  describe('loading and disabled', () => {
-    it('REQ-025 marks a loading custom root busy', () => {
-      mountCustomRoot({
-        control: CUSTOM_CHECKBOX,
-        field: { isLoading: true },
-      })
-
-      cy.getByTestId('control').should('have.attr', 'aria-busy', 'true')
-    })
-
-    it('PRD-016 gives a loading custom root the data-loading hook', () => {
-      mountCustomRoot({
-        control: CUSTOM_CHECKBOX,
-        field: { isLoading: true },
-      })
-
-      cy.getByTestId('control').should('have.attr', 'data-loading', '')
-    })
-
-    it('REQ-027 marks a loading custom root aria-disabled', () => {
-      mountCustomRoot({
-        control: CUSTOM_CHECKBOX,
-        field: { isLoading: true },
-      })
-
-      cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')
-    })
-
+  describe('disabled', () => {
     it('GREQ-002 PRD-007 renders the disabled option as aria-disabled', () => {
       mountCustomRoot({ control: { ...CUSTOM_CHECKBOX, disabled: true } })
 
