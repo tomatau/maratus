@@ -1,23 +1,21 @@
-import type { LinkProps, LinkPropsRoot } from './Link.types'
+import type { LinkProps, MixedLinkProps } from './Link.types'
 import type { ElementType, JSX } from 'react'
 import { useLinkProps } from './useLink'
 
 export function Link<TRoot extends ElementType = 'a'>(
-  props: LinkProps<TRoot> & { as?: TRoot },
+  props: LinkProps<TRoot>,
 ): JSX.Element
-// A props union infers its root from every member, not only the first.
+// A union that mixes root kinds, so each member is checked against its own root.
 export function Link<TProps extends { as?: ElementType }>(
-  props: TProps & NoInfer<LinkProps<LinkPropsRoot<TProps>>>,
+  props: TProps & NoInfer<MixedLinkProps<TProps>>,
 ): JSX.Element
-// Last, so a call no overload matches reports on the Link tag.
+// Repeats the first, so a call that fits no overload reports against its root.
 export function Link<TRoot extends ElementType = 'a'>(
-  props: { as?: TRoot } & NoInfer<LinkProps<TRoot>>,
+  props: LinkProps<TRoot>,
 ): JSX.Element
-// The overloads check the props, so the body only needs the root.
-export function Link(props: { as?: ElementType }) {
+export function Link(props: Parameters<typeof useLinkProps>[0]) {
   const { as: Root = 'a' } = props
-  const { linkProps } = useLinkProps(
-    props as Parameters<typeof useLinkProps>[0],
-  )
+  const { linkProps } = useLinkProps(props)
+
   return <Root {...linkProps} />
 }

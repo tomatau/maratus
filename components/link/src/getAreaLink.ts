@@ -1,8 +1,4 @@
-import type {
-  AreaLinkRootProps,
-  LinkBaseProps,
-  UseLinkResult,
-} from './Link.types'
+import type { AreaElementProps, UseLinkResult } from './Link.types'
 
 export function getAreaLink({
   alt,
@@ -10,11 +6,7 @@ export function getAreaLink({
   dangerouslySetInnerHTML: _html,
   href,
   ...areaProps
-}: AreaLinkRootProps &
-  Pick<
-    LinkBaseProps,
-    'children' | 'dangerouslySetInnerHTML'
-  >): UseLinkResult<'area'> {
+}: AreaElementProps): UseLinkResult<'area'> {
   return {
     linkProps: {
       ...areaProps,

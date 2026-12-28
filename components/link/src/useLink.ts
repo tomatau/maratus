@@ -1,15 +1,18 @@
 import type {
-  AreaLinkRootProps,
-  IntrinsicLinkMode,
-  LinkBaseProps,
+  AreaElementProps,
+  AreaLinkOptions,
+  CustomLinkOptions,
   LinkMode,
-  LinkProps,
   LinkState,
-  ReactLinkRoot,
+  LinkStateOptions,
+  NativeLinkOptions,
+  ReactRoot,
+  ReactRootLinkOptions,
   UseLinkOptions,
   UseLinkResult,
+  UseReactRootLinkResult,
 } from './Link.types'
-import type { ElementType, JSX } from 'react'
+import type { ElementType } from 'react'
 import { useIsFocusVisible } from '@maratus-lib/focus-modality'
 import { omitProps } from '@maratus-lib/props'
 import { getAreaLink } from './getAreaLink'
@@ -24,28 +27,21 @@ import {
 type LinkInput = {
   as?: ElementType
   mode?: LinkMode
-} & Pick<
-  LinkBaseProps,
-  'children' | 'dangerouslySetInnerHTML' | 'href' | 'isLoading' | 'role'
-> &
-  Pick<AreaLinkRootProps, 'alt'>
+} & LinkStateOptions &
+  Pick<
+    AreaElementProps,
+    'alt' | 'children' | 'dangerouslySetInnerHTML' | 'href' | 'role'
+  >
 
-export function useLink<TMode extends LinkMode, TRoot extends ReactLinkRoot>(
-  options: { as: TRoot; mode: TMode } & UseLinkOptions<TMode, NoInfer<TRoot>>,
-): UseLinkResult<TMode, TRoot>
-export function useLink<TRoot extends keyof JSX.IntrinsicElements>(
-  options: { as: TRoot } & LinkProps<NoInfer<TRoot>>,
-): UseLinkResult<IntrinsicLinkMode<TRoot>>
-export function useLink(
-  options: UseLinkOptions<'native'>,
-): UseLinkResult<'native'>
-export function useLink(
-  options: UseLinkOptions<'custom'>,
-): UseLinkResult<'custom'>
-export function useLink<TMode extends LinkMode>(
-  options: UseLinkOptions<TMode>,
-): UseLinkResult<TMode>
-export function useLink(options: LinkInput): UseLinkResult<LinkMode> {
+export function useLink<TRoot extends ReactRoot, TMode extends LinkMode>(
+  options: ReactRootLinkOptions<TRoot, TMode>,
+): UseReactRootLinkResult<TRoot, TMode>
+export function useLink(options: NativeLinkOptions): UseLinkResult<'native'>
+export function useLink(options: AreaLinkOptions): UseLinkResult<'area'>
+export function useLink(options: CustomLinkOptions): UseLinkResult<'custom'>
+// A choice between intrinsic roots fits no overload above.
+export function useLink(options: UseLinkOptions): UseLinkResult
+export function useLink(options: LinkInput): UseLinkResult {
   return useLinkProps(options)
 }
 
@@ -55,7 +51,7 @@ export function useLinkProps({
   mode: declaredMode,
   isLoading = false,
   ...options
-}: LinkInput): UseLinkResult<LinkMode> {
+}: LinkInput): UseLinkResult {
   const mode = getLinkMode(as, declaredMode)
   const isIntrinsicRoot = typeof as === 'string'
   const state: LinkState = {
