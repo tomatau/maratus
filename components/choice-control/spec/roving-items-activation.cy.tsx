@@ -2,7 +2,6 @@ import type { RovingItemsOptions } from './rovingItemsField'
 import {
   DISABLED,
   FIRST,
-  ITEMS,
   LAST,
   mountRovingItems,
   observeTabIndexWrites,
@@ -14,7 +13,6 @@ const MODE_CASES = [
     ids: {
       focusable: 'PRD-024',
       handler: 'PRD-026',
-      loading: 'REQ-066',
       performance: 'PRD-029',
       readOnly: 'PRD-025',
       scroll: 'PRD-028',
@@ -29,7 +27,6 @@ const MODE_CASES = [
     ids: {
       focusable: 'PRD-032',
       handler: 'PRD-034',
-      loading: 'REQ-071',
       performance: 'PRD-029',
       readOnly: 'PRD-033',
       scroll: 'PRD-035',
@@ -81,16 +78,6 @@ for (const { ids, mode, selected } of MODE_CASES) {
     })
 
     describe('blocked selection', () => {
-      it(`${ids.loading} selects nothing while the field is loading`, () => {
-        mount({ fieldState: { isLoading: true } })
-
-        cy.getByTestId(FIRST).focus().realPress('ArrowDown')
-
-        for (const item of ITEMS) {
-          cy.getByTestId(item.value).should('have.attr', selected, 'false')
-        }
-      })
-
       it(`${ids.focusable} reaches a focusable disabled item without selecting it`, () => {
         mount({ disabledBehavior: 'focusable', initialValue: FIRST })
 

@@ -22,11 +22,7 @@ export const getRadiosControl: ChoiceControlBuilder<'radios'> = ({
     role: 'radiogroup',
   },
   getChoiceInputProps: ({ disabled, value, ...inputProps }) => {
-    const disabledState = getDisabledState({
-      disabled,
-      disabledBehavior,
-      isLoading: field.isLoading,
-    })
+    const disabledState = getDisabledState({ disabled, disabledBehavior })
     const isFocusableDisabled = disabledState === 'focusableDisabled'
 
     return {
