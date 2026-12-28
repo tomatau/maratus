@@ -1,7 +1,6 @@
 import type { ChoiceControlBuilder } from './ChoiceControl.types'
 import {
   activateOnSpace,
-  getDisabledState,
   mergeRefs,
   suppressActivation,
 } from '@maratus-lib/props'
@@ -10,17 +9,13 @@ import clsx from 'clsx'
 import styles from './ChoiceControl.module.css'
 
 export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
-  disabledBehavior,
   field,
   fieldControl,
   rovingFocus,
 }) => ({
   choiceControlProps: {
     // Readonly blocks the consumer's activation, which owns the selection.
-    ...suppressActivation(
-      fieldControl.fieldControlProps,
-      field.isLoading || field.isReadOnly,
-    ),
+    ...suppressActivation(fieldControl.fieldControlProps, field.isReadOnly),
     ...fieldControl.validityHandlerProps,
     ref: mergeRefs(
       fieldControl.fieldControlProps.ref,
@@ -30,20 +25,14 @@ export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
     'aria-labelledby': field.labelId,
     role: 'radiogroup',
   },
-  getChoiceItemProps: ({ disabled, isSelected, ref, ...itemProps }) => {
-    const disabledState = getDisabledState({
-      disabled,
-      disabledBehavior,
-      isLoading: field.isLoading,
-    })
-    const isDisabled = disabledState !== 'enabled'
-    const isActivationBlocked = isDisabled || field.isReadOnly
+  getChoiceItemProps: ({ disabled = false, isSelected, ref, ...itemProps }) => {
+    const isActivationBlocked = disabled || field.isReadOnly
 
     return {
       ...rovingFocus.getItemProps(
         activateOnSpace(itemProps, { isSuppressed: isActivationBlocked }),
         {
-          isDisabled,
+          isDisabled: disabled,
           isSelected,
           navigation: RADIO_NAVIGATION,
           // Selection follows focus, as in a native radio group.
@@ -53,7 +42,7 @@ export const getRadioItemsControl: ChoiceControlBuilder<'radio-items'> = ({
       className: clsx(styles.choiceControlItem, itemProps.className),
       ...(ref ? { ref: mergeRefs(ref) } : {}),
       'aria-checked': isSelected,
-      ...(isDisabled ? { 'aria-disabled': true } : {}),
+      ...(disabled ? { 'aria-disabled': true } : {}),
       role: 'radio',
     }
   },

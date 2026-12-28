@@ -39,7 +39,7 @@ describe('ChoiceControl select mode', () => {
     })
 
     it('REQ-003 sets required when the field is required', () => {
-      mountSelect({ isRequired: true })
+      mountSelect({ fieldState: { isRequired: true } })
 
       cy.getByTestId('control').should('have.prop', 'required', true)
     })
@@ -51,13 +51,13 @@ describe('ChoiceControl select mode', () => {
     })
 
     it('REQ-005 omits aria-required when required is present', () => {
-      mountSelect({ isRequired: true })
+      mountSelect({ fieldState: { isRequired: true } })
 
       cy.getByTestId('control').should('not.have.attr', 'aria-required')
     })
 
     it('REQ-006 sets aria-readonly when the field is readonly', () => {
-      mountSelect({ isReadOnly: true })
+      mountSelect({ fieldState: { isReadOnly: true } })
 
       cy.getByTestId('control').should('have.attr', 'aria-readonly', 'true')
     })
@@ -73,25 +73,30 @@ describe('ChoiceControl select mode', () => {
 
   describe('loading', () => {
     beforeEach(() => {
-      mountSelect({ isLoading: true })
+      mountSelect({ fieldState: { isLoading: true, isRequired: true } })
     })
 
-    it('REQ-032 sets aria-busy', () => {
-      cy.getByTestId('control').should('have.attr', 'aria-busy', 'true')
-    })
-
-    it('REQ-033 sets disabled', () => {
-      cy.getByTestId('control').should('have.prop', 'disabled', true)
-    })
-
-    it('REQ-034 omits aria-disabled', () => {
+    it('GPRD-008 marks the select busy but not disabled', () => {
+      cy.getByTestId('control')
+        .should('have.attr', 'aria-busy', 'true')
+        .and('be.enabled')
       cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
+    })
+
+    it('GPRD-008 keeps the select in its form and operable', () => {
+      cy.getByTestId('control')
+        .should('have.prop', 'name', FIELD_NAME)
+        .and('have.prop', 'required', true)
+
+      cy.getByTestId('control').focus().realPress('f')
+
+      cy.getByTestId('control').should('have.value', FIRST_OPTION)
     })
   })
 
   describe('errors', () => {
     beforeEach(() => {
-      mountSelect({ isRequired: true })
+      mountSelect({ fieldState: { isRequired: true } })
       cy.getByTestId('form').checkFormValidity()
     })
 
@@ -134,13 +139,13 @@ describe('ChoiceControl select mode', () => {
     })
 
     it('REQ-052 keeps a readonly select enabled and focusable', () => {
-      mountSelect({ isReadOnly: true })
+      mountSelect({ fieldState: { isReadOnly: true } })
 
       cy.getByTestId('control').focus().should('have.focus')
     })
 
     it('GREQ-003 ignores pointer interaction while disabled', () => {
-      mountSelect({ isLoading: true })
+      mountSelect({ disabled: true })
 
       cy.getByTestId('control').realClick()
 
@@ -150,7 +155,7 @@ describe('ChoiceControl select mode', () => {
     })
 
     it('GREQ-003 ignores keyboard interaction while disabled', () => {
-      mountSelect({ isLoading: true })
+      mountSelect({ disabled: true })
 
       cy.getByTestId<HTMLSelectElement>('control').then(($control) => {
         $control.get(0).focus()
@@ -165,7 +170,7 @@ describe('ChoiceControl select mode', () => {
 
   describe('accessibility', () => {
     it('REQ-001 REQ-003 REQ-004 REQ-005 REQ-006 REQ-025 PRD-002 has no violations', () => {
-      mountSelect({ isReadOnly: true, isRequired: true })
+      mountSelect({ fieldState: { isReadOnly: true, isRequired: true } })
 
       cy.injectAxeAtRoot()
       cy.auditA11y()
@@ -173,7 +178,9 @@ describe('ChoiceControl select mode', () => {
   })
 })
 
-function mountSelect(fieldState: SelectFieldState = {}) {
+function mountSelect(
+  options: { disabled?: boolean; fieldState?: SelectFieldState } = {},
+) {
   cy.mount(
     <form data-testid="form">
       <FieldRoot
@@ -181,7 +188,7 @@ function mountSelect(fieldState: SelectFieldState = {}) {
         errorMap={ERROR_MAP}
         label={FIELD_LABEL}
         name={FIELD_NAME}
-        {...fieldState}
+        {...options.fieldState}
       >
         <Label data-testid="label" />
         <ChoiceControl mode="select">
@@ -189,6 +196,7 @@ function mountSelect(fieldState: SelectFieldState = {}) {
             <select
               data-testid="control"
               defaultValue={EMPTY_OPTION}
+              disabled={options.disabled}
               {...choiceControlProps}
             >
               <option value={EMPTY_OPTION}>Empty option</option>

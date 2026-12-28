@@ -11,13 +11,13 @@ export const FIRST = 'first'
 export const DISABLED = 'disabled'
 export const LAST = 'last'
 
-export const ITEMS = [
+const ITEMS = [
   { disabled: false, value: FIRST },
   { disabled: true, value: DISABLED },
   { disabled: false, value: LAST },
 ]
 
-type RovingFieldState = Pick<FieldRootProps, 'isLoading' | 'isReadOnly'>
+type RovingFieldState = Pick<FieldRootProps, 'isReadOnly'>
 
 export type RovingItemsOptions = {
   disabledBehavior?: ChoiceControlDisabledBehavior

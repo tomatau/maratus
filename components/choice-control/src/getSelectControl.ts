@@ -15,7 +15,6 @@ export const getSelectControl: ChoiceControlBuilder<'select'> = ({
       fieldControl.fieldControlProps.ref,
       fieldControl.validityHandlerProps.ref,
     ),
-    ...(field.isLoading ? { disabled: true } : {}),
     name: field.name,
     ...(field.isRequired ? { required: true } : {}),
   },

@@ -93,16 +93,23 @@ describe('ChoiceControl radios mode', () => {
 
   describe('loading', () => {
     beforeEach(() => {
-      mountRadios({ fieldState: { isLoading: true } })
+      mountRadios({ fieldState: { isLoading: true, isRequired: true } })
     })
 
-    it('REQ-032 GPRD-008 marks the group busy but not disabled', () => {
+    it('GPRD-008 marks the group busy but not disabled', () => {
       cy.getByTestId('control').should('have.attr', 'aria-busy', 'true')
       cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
     })
 
-    it('REQ-035 disables every radio', () => {
-      getRadios().should('be.disabled')
+    it('GPRD-008 keeps an enabled radio in its form and operable', () => {
+      cy.getByTestId(FIRST_RADIO)
+        .should('be.enabled')
+        .and('have.prop', 'name', FIELD_NAME)
+        .and('have.prop', 'required', true)
+
+      cy.getByTestId(FIRST_RADIO).realClick()
+
+      cy.getByTestId(FIRST_RADIO).should('be.checked')
     })
   })
 

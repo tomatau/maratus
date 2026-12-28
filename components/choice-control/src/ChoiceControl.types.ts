@@ -134,7 +134,6 @@ export type SelectControlRenderProps = Omit<
   'aria-disabled' | 'aria-required'
 > &
   ValidityHandlerProps & {
-    disabled?: true
     name: string
     required?: true
   }
