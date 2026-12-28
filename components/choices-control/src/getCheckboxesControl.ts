@@ -28,11 +28,7 @@ export const getCheckboxesControl: ChoicesControlBuilder<'checkboxes'> = ({
     value,
     ...inputProps
   }) => {
-    const disabledState = getDisabledState({
-      disabled,
-      disabledBehavior,
-      isLoading: field.isLoading,
-    })
+    const disabledState = getDisabledState({ disabled, disabledBehavior })
     const isFocusableDisabled = disabledState === 'focusableDisabled'
 
     return {

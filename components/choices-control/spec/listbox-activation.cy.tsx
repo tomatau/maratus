@@ -17,7 +17,7 @@ const ITEMS = [
 
 type ListboxOptions = {
   disabledBehavior?: ChoicesControlDisabledBehavior
-  fieldState?: Pick<FieldRootProps, 'isLoading' | 'isReadOnly'>
+  fieldState?: Pick<FieldRootProps, 'isReadOnly'>
   initialValues?: readonly string[]
   onKeyDown?: KeyboardEventHandler<HTMLElement>
 }
@@ -149,14 +149,6 @@ describe('ChoicesControl listbox activation', () => {
 
       cy.getByTestId(FIRST).should('have.attr', 'aria-selected', 'false')
       cy.getByTestId(LAST).should('have.attr', 'aria-selected', 'true')
-    })
-
-    it('REQ-061 toggles nothing with Space while the field is loading', () => {
-      mountListbox({ fieldState: { isLoading: true } })
-
-      cy.getByTestId(FIRST).focus().realPress('Space')
-
-      cy.getByTestId(FIRST).should('have.attr', 'aria-selected', 'false')
     })
 
     it('PRD-027 does not toggle with Enter', () => {

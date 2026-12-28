@@ -8,7 +8,7 @@ anything a requirement or doc already states stay out; link to them instead.
 
 - **Decision:** `suppressActivation` takes `{ guardKeys: true }` to add each
   missing key handler (PRD-010).
-- **Why:** a loading root must also override a React adapter's own key
+- **Why:** a disabled root must also override a React adapter's own key
   handlers, while other callers need none added.
 - **Ruled out:** callers passing no-op handlers, and always adding both.
 

@@ -1,4 +1,3 @@
-import type { CheckboxFixture, CheckboxesFieldState } from './checkboxesField'
 import {
   CHECKBOXES,
   CONSUMER_NAME,
@@ -136,104 +135,93 @@ describe('ChoicesControl checkboxes mode', () => {
   })
 
   describe('focusable disabled', () => {
-    const FOCUSABLE_CASES = [
-      {
-        checkbox: DISABLED_CHOICE,
+    const mountFocusable = (onClick?: () => void) =>
+      mountCheckboxes({
         checkboxes: [
           { disabled: true, isRequired: true, value: DISABLED_CHOICE },
         ],
-        fieldState: {},
-        state: 'disabled',
-      },
-      {
-        checkbox: FIRST_CHOICE,
-        checkboxes: [
-          { disabled: false, isRequired: true, value: FIRST_CHOICE },
-        ],
-        fieldState: { isLoading: true },
-        state: 'loading',
-      },
-    ] satisfies {
-      checkbox: string
-      checkboxes: readonly CheckboxFixture[]
-      fieldState: CheckboxesFieldState
-      state: string
-    }[]
-
-    for (const { checkbox, checkboxes, fieldState, state } of FOCUSABLE_CASES) {
-      const mountFocusable = (onClick?: () => void) =>
-        mountCheckboxes({
-          checkboxes,
-          disabledBehavior: 'focusable',
-          fieldState,
-          onClick,
-        })
-
-      it(`PRD-016 REQ-050 marks a focusable ${state} checkbox aria-disabled`, () => {
-        mountFocusable()
-
-        cy.getByTestId(checkbox).should('have.attr', 'aria-disabled', 'true')
+        disabledBehavior: 'focusable',
+        onClick,
       })
 
-      it(`PRD-017 keeps a focusable ${state} checkbox in the tab order`, () => {
-        mountFocusable()
+    it('PRD-016 REQ-050 marks a focusable disabled checkbox aria-disabled', () => {
+      mountFocusable()
 
-        cy.getByTestId(checkbox).should('not.have.attr', 'disabled')
-        cy.getByTestId(checkbox).focus().should('have.focus')
-      })
+      cy.getByTestId(DISABLED_CHOICE).should(
+        'have.attr',
+        'aria-disabled',
+        'true',
+      )
+    })
 
-      it(`REQ-051 lets Tab leave a focusable ${state} checkbox`, () => {
-        mountFocusable()
+    it('PRD-017 keeps a focusable disabled checkbox in the tab order', () => {
+      mountFocusable()
 
-        cy.getByTestId(checkbox).focus().realPress('Tab')
+      cy.getByTestId(DISABLED_CHOICE).should('not.have.attr', 'disabled')
+      cy.getByTestId(DISABLED_CHOICE).focus().should('have.focus')
+    })
 
-        cy.getByTestId(checkbox).should('not.have.focus')
-      })
+    it('REQ-051 lets Tab leave a focusable disabled checkbox', () => {
+      mountFocusable()
 
-      it(`GREQ-003 PRD-018 does not toggle a focusable ${state} checkbox on click`, () => {
-        const onClick = cy.stub().as('click')
-        mountFocusable(onClick)
+      cy.getByTestId(DISABLED_CHOICE).focus().realPress('Tab')
 
-        cy.getByTestId(checkbox).realClick()
+      cy.getByTestId(DISABLED_CHOICE).should('not.have.focus')
+    })
 
-        cy.getByTestId(checkbox).should('not.be.checked')
-        cy.get('@click').should('not.have.been.called')
-      })
+    it('GREQ-003 PRD-018 does not toggle a focusable disabled checkbox on click', () => {
+      const onClick = cy.stub().as('click')
+      mountFocusable(onClick)
 
-      it(`GREQ-003 does not toggle a focusable ${state} checkbox with the keyboard`, () => {
-        mountFocusable()
+      cy.getByTestId(DISABLED_CHOICE).realClick()
 
-        cy.getByTestId(checkbox).focus().realPress('Space')
+      cy.getByTestId(DISABLED_CHOICE).should('not.be.checked')
+      cy.get('@click').should('not.have.been.called')
+    })
 
-        cy.getByTestId(checkbox).should('not.be.checked')
-      })
+    it('GREQ-003 does not toggle a focusable disabled checkbox with the keyboard', () => {
+      mountFocusable()
 
-      it(`PRD-019 leaves the name off a focusable ${state} checkbox`, () => {
-        mountFocusable()
+      cy.getByTestId(DISABLED_CHOICE).focus().realPress('Space')
 
-        cy.getByTestId(checkbox).should('not.have.attr', 'name')
-      })
+      cy.getByTestId(DISABLED_CHOICE).should('not.be.checked')
+    })
 
-      it(`PRD-020 leaves required off a focusable ${state} checkbox`, () => {
-        mountFocusable()
+    it('PRD-019 leaves the name off a focusable disabled checkbox', () => {
+      mountFocusable()
 
-        cy.getByTestId(checkbox).should('not.have.attr', 'required')
-      })
-    }
+      cy.getByTestId(DISABLED_CHOICE).should('not.have.attr', 'name')
+    })
+
+    it('PRD-020 leaves required off a focusable disabled checkbox', () => {
+      mountFocusable()
+
+      cy.getByTestId(DISABLED_CHOICE).should('not.have.attr', 'required')
+    })
   })
 
   describe('loading', () => {
     beforeEach(() => {
-      mountCheckboxes({ fieldState: { isLoading: true } })
+      mountCheckboxes({
+        checkboxes: REQUIRED_FIRST_CHECKBOX,
+        fieldState: { isLoading: true },
+      })
     })
 
-    it('REQ-026 GPRD-008 marks the group busy but not disabled', () => {
+    it('GPRD-008 marks the group busy but not disabled', () => {
       cy.getByTestId('control').should('have.attr', 'aria-busy', 'true')
       cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
     })
 
-    it('REQ-028 disables every checkbox', () => {
-      getCheckboxes().should('be.disabled')
+    it('GPRD-008 keeps an enabled checkbox in its form and operable', () => {
+      cy.getByTestId(FIRST_CHOICE)
+        .should('be.enabled')
+        .and('have.prop', 'name', FIELD_NAME)
+        .and('have.prop', 'required', true)
+
+      cy.getByTestId(FIRST_CHOICE).realClick()
+
+      cy.getByTestId(FIRST_CHOICE).should('be.checked')
     })
   })
 
