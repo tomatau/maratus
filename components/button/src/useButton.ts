@@ -23,7 +23,7 @@ type ButtonInput = {
 } & ButtonStateOptions
 
 export function useButton<TRoot extends ReactRoot, TMode extends ButtonMode>(
-  options: { as: TRoot } & ReactRootButtonOptions<NoInfer<TRoot>, TMode>,
+  options: ReactRootButtonOptions<TRoot, TMode>,
 ): UseReactRootButtonResult<TRoot, TMode>
 export function useButton(
   options: NativeButtonOptions,
