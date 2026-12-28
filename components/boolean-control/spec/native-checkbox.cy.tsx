@@ -1,8 +1,7 @@
 import type { BooleanControlRole } from '../src'
 import {
   FIELD_NAME,
-  FOCUSABLE_DISABLED_CASES,
-  NATIVE_DISABLED_CASES,
+  FOCUSABLE_DISABLED,
   VALUE_MISSING_MESSAGE,
   mountNativeCheckbox,
 } from './booleanControlField'
@@ -159,77 +158,44 @@ describe('BooleanControl native mode', () => {
     })
   })
 
-  describe('loading and disabled', () => {
-    it('REQ-005 disables a loading native checkbox', () => {
-      mountNativeCheckbox({ field: { isLoading: true } })
-
-      cy.getByTestId('control').should('have.prop', 'disabled', true)
-    })
-
-    it('REQ-025 marks a loading native checkbox busy', () => {
-      mountNativeCheckbox({ field: { isLoading: true } })
-
-      cy.getByTestId('control').should('have.attr', 'aria-busy', 'true')
-    })
-
-    it('PRD-016 gives a loading native checkbox the data-loading hook', () => {
-      mountNativeCheckbox({ field: { isLoading: true } })
-
-      cy.getByTestId('control').should('have.attr', 'data-loading', '')
-    })
-
-    it('REQ-034 PRD-007 PRD-019 renders the disabled option as the disabled attribute by default', () => {
+  describe('disabled', () => {
+    it('REQ-034 REQ-026 PRD-007 PRD-019 renders the disabled option as only the disabled attribute by default', () => {
       mountNativeCheckbox({ control: { disabled: true } })
 
       cy.getByTestId('control').should('have.prop', 'disabled', true)
-    })
-
-    NATIVE_DISABLED_CASES.forEach(({ options, state }) => {
-      it(`REQ-026 leaves aria-disabled off a ${state} native checkbox`, () => {
-        mountNativeCheckbox(options)
-
-        cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
-      })
+      cy.getByTestId('control').should('not.have.attr', 'aria-disabled')
     })
   })
 
   describe('focusable disabled', () => {
-    FOCUSABLE_DISABLED_CASES.forEach(({ options, state }) => {
-      it(`REQ-046 GPRD-011 marks a ${state} native checkbox aria-disabled`, () => {
-        mountNativeCheckbox(options)
-
-        cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')
+    beforeEach(() => {
+      mountNativeCheckbox({
+        control: FOCUSABLE_DISABLED,
+        field: { isRequired: true },
       })
+    })
 
-      it(`PRD-020 keeps a ${state} native checkbox focusable`, () => {
-        mountNativeCheckbox(options)
+    it('REQ-046 GPRD-011 marks the checkbox aria-disabled', () => {
+      cy.getByTestId('control').should('have.attr', 'aria-disabled', 'true')
+    })
 
-        cy.getByTestId('control').should('not.have.attr', 'disabled')
-        cy.getByTestId('control').focus().should('have.focus')
-      })
+    it('PRD-020 keeps the checkbox focusable', () => {
+      cy.getByTestId('control').should('not.have.attr', 'disabled')
+      cy.getByTestId('control').focus().should('have.focus')
+    })
 
-      it(`REQ-047 lets Tab leave a ${state} native checkbox`, () => {
-        mountNativeCheckbox(options)
+    it('REQ-047 lets Tab leave the checkbox', () => {
+      cy.getByTestId('control').focus().realPress('Tab')
 
-        cy.getByTestId('control').focus().realPress('Tab')
+      cy.getByTestId('control').should('not.have.focus')
+    })
 
-        cy.getByTestId('control').should('not.have.focus')
-      })
+    it('PRD-023 leaves the name off the checkbox', () => {
+      cy.getByTestId('control').should('not.have.attr', 'name')
+    })
 
-      it(`PRD-023 leaves the name off a ${state} native checkbox`, () => {
-        mountNativeCheckbox(options)
-
-        cy.getByTestId('control').should('not.have.attr', 'name')
-      })
-
-      it(`PRD-024 leaves required off a ${state} native checkbox`, () => {
-        mountNativeCheckbox({
-          ...options,
-          field: { ...options.field, isRequired: true },
-        })
-
-        cy.getByTestId('control').should('not.have.attr', 'required')
-      })
+    it('PRD-024 leaves required off the checkbox', () => {
+      cy.getByTestId('control').should('not.have.attr', 'required')
     })
   })
 

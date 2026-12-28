@@ -81,7 +81,7 @@ export type BooleanControlProps<TMode extends BooleanControlMode = 'native'> =
     children: (props: UseBooleanControlResult<TMode>) => ReactNode
   }
 
-// The disabled option and loading, resolved against disabledBehavior.
+// The disabled option, resolved against disabledBehavior.
 export type BooleanControlDisabledState = DisabledState
 
 type BooleanControlInput = {

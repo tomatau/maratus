@@ -46,11 +46,7 @@ export function useBooleanControl(
       UNSUPPORTED_READ_ONLY_WARNING,
     ),
   )
-  const disabledState = getDisabledState({
-    disabled,
-    disabledBehavior,
-    isLoading: field.isLoading,
-  })
+  const disabledState = getDisabledState({ disabled, disabledBehavior })
   const controlProps = {
     ...fieldControlProps,
     ...validityHandlerProps,
