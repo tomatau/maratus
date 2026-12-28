@@ -133,6 +133,7 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 
 | ID       | Surfaces  | Applicability |
 | -------- | --------- | ------------- |
+| GREQ-001 | `Link`    | Current       |
 | GPRD-001 | `Link`    | Current       |
 | GPRD-002 | `Link`    | Current       |
 | GPRD-003 | `useLink` | Current       |

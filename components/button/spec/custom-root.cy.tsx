@@ -1,3 +1,4 @@
+import type { ButtonProps } from '../src'
 import type { ComponentPropsWithoutRef } from 'react'
 import { getByRole } from '@testing-library/react'
 import { Button } from '../src'
@@ -38,6 +39,35 @@ describe('Button custom mode', () => {
       .and('have.attr', 'tabindex', '0')
       .and('not.have.attr', 'disabled')
   })
+
+  for (const { root, props, attributes } of [
+    {
+      root: 'button',
+      props: { as: 'button' },
+      attributes: ['class', 'disabled', 'id'],
+    },
+    {
+      root: 'span',
+      props: { as: 'span' },
+      attributes: ['aria-disabled', 'class', 'id', 'role', 'tabindex'],
+    },
+  ] satisfies { root: string; props: ButtonProps; attributes: string[] }[]) {
+    it(`GREQ-001 renders only valid HTML attributes on ${root}`, () => {
+      cy.mount(
+        <Button
+          {...props}
+          disabled
+          id="save"
+        >
+          Save
+        </Button>,
+      )
+
+      cy.getRootElement().should(($root) => {
+        expect($root[0].getAttributeNames()).to.have.members(attributes)
+      })
+    })
+  }
 
   it('REQ-024 PRD-025 PRD-026 keeps the default tab stop and allows managed focus', () => {
     cy.mount(

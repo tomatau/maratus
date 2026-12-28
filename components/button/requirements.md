@@ -105,6 +105,7 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 
 | ID       | Surfaces    | Applicability |
 | -------- | ----------- | ------------- |
+| GREQ-001 | `Button`    | Current       |
 | GPRD-001 | `Button`    | Current       |
 | GPRD-002 | `Button`    | Current       |
 | GPRD-003 | `useButton` | Current       |
