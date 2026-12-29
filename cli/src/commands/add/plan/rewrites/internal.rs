@@ -6,10 +6,14 @@ use super::{PlanError, relative_to};
 use crate::clients::codemods::{CodemodRunner, Options, SourceFile};
 use crate::commands::add::{
   AddError,
-  gather::Input,
+  gather::{FetchedPackage, Input},
   plan::stage::{Body, Staged, StagedFile},
 };
-use crate::domains::{imports, package::PackageName, placement::Placement};
+use crate::domains::{
+  imports,
+  package::{PackageError, PackageName},
+  placement::Placement,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -59,12 +63,7 @@ fn importers<'a, 'b>(
     .map(|package| (&package.name, package))
     .collect();
   for (name, files) in staged {
-    let available: BTreeMap<_, _> = fetched[name]
-      .dependencies
-      .internal()?
-      .into_iter()
-      .map(|name| (name.imported_as(), name))
-      .collect();
+    let available = imported_names(fetched[name])?;
     for file in files {
       let Some(text) = file.script() else {
         continue;
@@ -79,6 +78,20 @@ fn importers<'a, 'b>(
     }
   }
   Ok((used_packages, scripts))
+}
+
+/// The names that `package` may import its dependencies by.
+fn imported_names(
+  package: &FetchedPackage,
+) -> Result<BTreeMap<String, PackageName>, PackageError> {
+  Ok(
+    package
+      .dependencies
+      .internal()?
+      .into_iter()
+      .map(|name| (name.imported_as(), name))
+      .collect(),
+  )
 }
 
 /// The nearest folder, from the project up, that holds every file concerned.

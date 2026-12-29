@@ -34,8 +34,7 @@ pub fn plan(
   let mut staged = stage::stage(input, &placement)?;
   rewrites::rewrite(runner, project, input, &placement, &mut staged)?;
   let npm_packages = npm::packages(input, &staged)?;
-  let change =
-    settle::settle(project, input, record, stage::planned(staged)?, overwrite)?;
+  let change = settle::settle(project, input, record, staged, overwrite)?;
   Ok(Plan {
     change,
     record_file: input.record_file.clone(),

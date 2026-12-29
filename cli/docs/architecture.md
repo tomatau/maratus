@@ -43,22 +43,26 @@ that.
 There are no traits for testing. The tests fake programs from outside the binary. That
 also keeps a later port to Blood close to a translation.
 
-## Starting modules
+## Modules
 
-The code replaces this list once it exists.
+A module with more than one job keeps each in a file in a folder of its name, such as
+`domains/package/range.rs`. Callers import from the module, not from those files.
 
 - **`domains`**
   - `catalogue`: the manifest, its version check, and known component names.
-  - `package`: a fetched package's files, tokens, and dependencies, without test files.
-  - `placement`: where each file goes, from the style, layout, barrel, and naming options.
-  - `imports`: which imports need rewriting, and which npm packages the files need.
+  - `package`: a fetched package's names, file paths, and dependencies, and the range to
+    install for each npm package.
+  - `placement`: where each file goes and what it is called, from the style, layout,
+    barrel, and naming options. No two files may take one path.
+  - `directories`: the folders that `init` offers.
+  - `imports`: what a source file imports, and whether each import can be met.
   - `theme`: the theme file, with missing tokens added.
   - `formatting`: the words of `formatCommand`.
   - `record`: `maratus-components.json`, with the package and a hash of each file written.
   - `change`: compares the new files with the record and the project, and returns either
     a complete change or the list of files that block it.
-- **`clients`**: `package_manager`, `codemods`, and `formatter`.
-- **`utils`**: `files`, `process`, `terminal`, and small pure functions.
+- **`clients`**: `package_manager`, `codemods`, `formatter`, and `git`.
+- **`utils`**: `files`, `process`, `interrupt`, `snapshot`, `terminal`, `hash`, and `paths`.
 
 ## How `add` runs
 

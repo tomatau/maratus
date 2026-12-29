@@ -22,7 +22,16 @@ pub fn complete(
     config.src_dir = directory(runner, "Source directory", root, &first)?;
   }
   let source = root.join(&config.src_dir);
+  within(runner, &source, options, ask, config)
+}
 
+fn within(
+  runner: &Runner,
+  source: &Path,
+  options: &mut Options,
+  ask: bool,
+  config: &mut Config,
+) -> Result<(), InitError> {
   for (flag, title, value) in [
     (
       options.components_dir.take(),
@@ -39,7 +48,7 @@ pub fn complete(
     if let Some(flag) = flag {
       *value = flag;
     } else if ask {
-      *value = directory(runner, title, &source, &[value.as_str()])?;
+      *value = directory(runner, title, source, &[value.as_str()])?;
     }
   }
   Ok(())
