@@ -1,5 +1,5 @@
 import type { CodemodFailure } from './codemod-runner'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { installShim } from './shim'
 import { record } from './state'
@@ -24,6 +24,10 @@ export type PackageManagerScenario = {
   /** Fails, after its other effects, when asked for this package. */
   failsOn?: string
   codemodFailure?: CodemodFailure
+  /** The only codemod that fails, by package name. Else each one does. */
+  failingCodemod?: string
+  /** Puts a folder at `at`, in place of any file, when asked for `asked`. */
+  putsFolder?: { asked: string; at: string; holding?: string }
   /** The formatter changes nothing, and fails. */
   formatterFails?: boolean
   /** What the codemod runner replies to this exact request. */
@@ -92,6 +96,16 @@ export async function runPackageManager(
     )
   }
 
+  const { putsFolder } = scenario
+  if (putsFolder && installed.has(putsFolder.asked)) {
+    const folder = join(cwd, putsFolder.at)
+    await rm(folder, { force: true })
+    await mkdir(folder, { recursive: true })
+    if (putsFolder.holding) {
+      await writeFile(join(folder, putsFolder.holding), '')
+    }
+  }
+
   if (scenario.failsOn && installed.has(scenario.failsOn)) {
     console.error(`the fake ${name} fails on ${scenario.failsOn}`)
     process.exit(1)
@@ -142,5 +156,7 @@ async function saveDependencies(cwd: string, entries: string[][]) {
     ...manifest.dependencies,
     ...Object.fromEntries(entries),
   }
+  // As real ones do, it replaces the file, which resets its permissions.
+  await rm(path, { force: true })
   await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`)
 }

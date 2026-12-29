@@ -1,10 +1,13 @@
 use super::{AddError, plan::Plan};
-use crate::clients::{formatter, package_manager::PackageManager};
+use crate::clients::{
+  formatter,
+  package_manager::{self, PackageManager},
+};
 use crate::domains::formatting;
-use crate::utils::{files, paths, process::Runner};
+use crate::utils::{files, paths, process::Runner, snapshot};
 use std::path::{Path, PathBuf};
 
-/// Installs before it writes, so a failed install writes nothing.
+/// Undoes every change to the project if any step fails.
 pub fn apply(
   runner: &Runner,
   project: &Path,
@@ -12,10 +15,49 @@ pub fn apply(
   format_command: &str,
   plan: Plan,
 ) -> Result<(), AddError> {
-  if let Some((first, rest)) = plan.npm_packages.split_first() {
-    manager.install(runner, project, first, rest)?;
-    println!("Installed {}", plan.npm_packages.join(", "));
+  let paths = changed_paths(project, &plan)?;
+  let installed = plan.npm_packages.join(", ");
+  snapshot::restoring(paths, || {
+    install(runner, project, manager, &plan.npm_packages)?;
+    write(runner, project, format_command, plan)
+  })
+  .map_err(|undone| AddError::undone(undone, project))?;
+  if !installed.is_empty() {
+    println!("Installed {installed}");
   }
+  Ok(())
+}
+
+fn changed_paths(
+  project: &Path,
+  plan: &Plan,
+) -> Result<Vec<PathBuf>, AddError> {
+  let mut paths = package_manager::editable_files(project)?;
+  paths.extend(plan.change.writes().map(|(path, _)| path.to_owned()));
+  paths.extend(plan.theme.iter().map(|(path, _)| path.clone()));
+  paths.push(plan.record_file.clone());
+  Ok(paths)
+}
+
+/// Runs before any file is written.
+fn install(
+  runner: &Runner,
+  project: &Path,
+  manager: PackageManager,
+  packages: &[String],
+) -> Result<(), AddError> {
+  if let Some((first, rest)) = packages.split_first() {
+    manager.install(runner, project, first, rest)?;
+  }
+  Ok(())
+}
+
+fn write(
+  runner: &Runner,
+  project: &Path,
+  format_command: &str,
+  plan: Plan,
+) -> Result<(), AddError> {
   let mut written = Vec::new();
   for (path, contents) in plan.change.writes() {
     files::write(path, contents)?;

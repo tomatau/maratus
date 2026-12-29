@@ -86,8 +86,10 @@ commands::add
 - **Only `apply` touches the project.** A failure before it has nothing to undo.
 - **Maratus's own packages never enter the project.** The project's package manager
   installs them into a temporary folder.
-- **One undo covers the rest.** `utils::files` snapshots the files about to change,
+- **One undo covers the rest.** `utils::snapshot` keeps the files about to change,
   `package.json` and the lockfile included, and restores them if a later step fails.
+  `clients::package_manager` lists the files an install may change.
+- **`node_modules` is not restored.** It is derived, and the next install corrects it.
 - **An interrupt is an ordinary failure.** The child process stops, its step returns an
   error, and the same undo runs. Nothing relies on cleanup during a crash.
 
