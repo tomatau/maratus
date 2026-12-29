@@ -1,5 +1,11 @@
 # @maratus-lib/props
 
+## 0.6.0
+
+### Minor Changes
+
+- fdc735d: `getDisabledState` no longer takes `isLoading`, because loading no longer disables a control.
+
 ## 0.5.0
 
 ### Minor Changes

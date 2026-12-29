@@ -1,5 +1,32 @@
 # @maratus/manifest
 
+## 0.8.9
+
+### Patch Changes
+
+- fdc735d: `Button` now checks a React component root's own props more strictly:
+
+  - When props can be for one of several roots, each root must have its required props.
+  - A root with alternative sets of props, such as `to` or `url`, keeps them separate.
+  - A function or class component root whose props are `any`, such as `FC<any>`, is now a type error, because its props can't be checked. Use the component's own type, such as `typeof RouterButton`.
+
+- fdc735d: A disabled button with `disabledBehavior="focusable"` now keeps a negative `tabIndex` that you set, instead of changing it to `0`.
+- fdc735d: Names link's types by root, as button does:
+
+  - Replace `UseLinkOptions<'native'>`, `UseLinkOptions<'custom'>`, and `UseLinkOptions<'area'>` with `NativeLinkOptions`, `CustomLinkOptions`, and `AreaLinkOptions`. `UseLinkOptions` is now the union of all three.
+  - For a React component root, replace `UseLinkOptions<Mode, Root>` with `ReactRootLinkOptions<Root, Mode>`, and `UseLinkResult<Mode, Root>` with `UseReactRootLinkResult<Root, Mode>`.
+  - `UseLinkResult` without a mode now covers every mode. Use `UseLinkResult<'native'>` for an anchor.
+  - Remove any import of `LinkDisabledBehavior`.
+
+- fdc735d: `isLoading` now only reports loading, through `aria-busy` and `data-loading`. It no longer blocks activation, disables a control, or takes it out of its form.
+
+  - To block a button, checkbox, radio, or custom item while it loads, also pass `disabled`. On a select or text input, set `disabled` on the element itself.
+  - `Link` and `useLink` no longer take `disabledBehavior`. A loading link keeps the `href` you give it. An anchor loading without an `href` reads as a disabled link until it gets one.
+  - `FieldControl` keeps an `aria-busy` or `aria-disabled` that you set.
+
+- fdc735d: `getDisabledState` no longer takes `isLoading`, because loading no longer disables a control.
+- fdc735d: `BooleanControl`, and `ChoiceControl` in `select` mode, no longer accept `aria-disabled`. It announced a disabled control that still worked. Pass `disabled` to `BooleanControl`, or set `disabled` on the select itself.
+
 ## 0.8.8
 
 ### Patch Changes
