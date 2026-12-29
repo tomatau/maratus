@@ -1,6 +1,12 @@
 import type { FakePackage } from '../fakes/package-manager'
 
-const codemods = ['rewrite-internal-imports', 'rewrite-relative-imports']
+const codemods = {
+  'rewrite-internal-imports': 'rewriteInternalPackageImports',
+  'rewrite-relative-imports': 'rewriteRelativeImports',
+}
+
+// Every published component ships one.
+const meta = JSON.stringify({ themeTokens: [], componentTokens: [] })
 
 /**
  * A registry that holds these components and libs, keyed by short name, plus
@@ -22,11 +28,11 @@ export function registryOf({
       ]),
     ),
     codemods: Object.fromEntries(
-      codemods.map((name) => [
+      Object.entries(codemods).map(([name, exportName]) => [
         name,
         {
           category: name,
-          exportName: name,
+          exportName,
           package: `@maratus-codemod/${name}`,
           version: '1.0.0',
         },
@@ -46,7 +52,7 @@ export function registryOf({
       '@maratus/codemod-runner',
       { version: '1.0.0', bin: ['maratus-codemod-runner'] },
     ],
-    ...codemods.map((name) => [
+    ...Object.keys(codemods).map((name) => [
       `@maratus-codemod/${name}`,
       {
         version: '1.0.0',
@@ -55,7 +61,7 @@ export function registryOf({
     ]),
     ...Object.entries(components).map(([name, component]) => [
       `@maratus-registry/${name}`,
-      component,
+      { ...component, files: { 'meta.json': meta, ...component.files } },
     ]),
     ...Object.entries(libs).map(([name, lib]) => [`@maratus-lib/${name}`, lib]),
   ])
