@@ -4,6 +4,7 @@ TMP_DIR := "./tmp"
 TMP_SRC_DIR := TMP_DIR + "/src"
 TMP_BIN_DIR := TMP_DIR + "/bin"
 CLI_BIN := TMP_BIN_DIR + "/maratus"
+CLI_RUST_BIN := "cli/target/release/maratus"
 TMP_CONFIG_FILE := env("MARATUS_CONFIG_FILE", TMP_DIR + "/maratus.json")
 
 default:
@@ -19,9 +20,24 @@ cli-build output=CLI_BIN:
   go -C cli build -o ../{{output}} .
 
 [group('cli')]
+[group('build')]
+cli-rust-build:
+  cargo build --release --locked --manifest-path cli/Cargo.toml
+
+[group('cli')]
+[group('lint')]
+cli-rust-lint:
+  cargo clippy --all-targets --locked --manifest-path cli/Cargo.toml -- -D warnings
+
+[group('cli')]
+[group('lint')]
+cli-rust-format:
+  cargo fmt --manifest-path cli/Cargo.toml
+
+[group('cli')]
 [group('test')]
-cli-test: cli-build
-  cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_BIN}}" bun test ./tests
+cli-test: cli-rust-build
+  cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_RUST_BIN}}" bun test ./tests
 
 [group('cli')]
 [group('build')]

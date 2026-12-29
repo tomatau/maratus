@@ -5,7 +5,7 @@
 - `just test` runs package-level functional test tasks.
 - `just test-unit` runs package-level unit test tasks.
 - `just test-integration` runs package-level integration test tasks.
-- `just cli-test` builds the CLI and runs the functional tests in `cli/tests` against it.
+- `just cli-test` builds the Rust CLI and runs the functional tests in `cli/tests` against it.
   Set `MARATUS_BIN` and run `bun test ./tests` from `cli` to judge another binary.
 - `just typecheck` runs package-level type checks with `bun check`, including type test files.
 - `just traceability` checks that every current requirement is cited by a test.

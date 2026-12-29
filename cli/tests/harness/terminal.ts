@@ -9,6 +9,9 @@ const queries: Array<[query: string, answer: string]> = [
 // The same bit on macOS and Linux. Windows has no such flags, and reads as 0.
 const ECHO = 0x8
 
+// oxlint-disable-next-line no-control-regex -- an escape is what it matches.
+export const colourCode = /\x1b\[[0-9;]*m/
+
 /** Runs a command in a pseudo-terminal, and answers as a terminal does. */
 export function spawnInTerminal(
   command: string[],
@@ -19,6 +22,7 @@ export function spawnInTerminal(
   let unread = 0
   const answered = new Map<string, number>()
   let wake = () => {}
+  const { promise: closed, resolve: end } = Promise.withResolvers<void>()
 
   const child = Bun.spawn(command, {
     cwd: options.cwd,
@@ -39,12 +43,19 @@ export function spawnInTerminal(
         }
         wake()
       },
+      exit: () => end(),
     },
   })
   const terminal = child.terminal!
 
   return {
     exited: child.exited,
+
+    /** Everything the program printed, once it has exited. */
+    async output() {
+      await closed
+      return output
+    },
 
     /**
      * Waits until output since the last keys includes `text`, and the program
