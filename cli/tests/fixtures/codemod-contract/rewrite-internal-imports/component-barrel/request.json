@@ -1,0 +1,22 @@
+{
+  "codemodPackageName": "@maratus-codemod/rewrite-internal-imports",
+  "codemodExportName": "rewriteInternalPackageImports",
+  "files": [
+    {
+      "path": "src/components/menu/Menu.tsx",
+      "sourceText": "import { MenuItem } from '@maratus-component/menu-item'\n"
+    }
+  ],
+  "options": {
+    "packages": [
+      {
+        "packageName": "menu-item",
+        "importPackageName": "@maratus-component/menu-item",
+        "sourceDir": "packages/menu-item/css-files",
+        "destinationDir": "src/components/menu-item",
+        "barrel": true,
+        "fileNames": { "components": "match-export", "hooks": "kebab-case" }
+      }
+    ]
+  }
+}

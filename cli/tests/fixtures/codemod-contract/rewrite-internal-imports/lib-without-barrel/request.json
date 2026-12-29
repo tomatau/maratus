@@ -1,0 +1,21 @@
+{
+  "codemodPackageName": "@maratus-codemod/rewrite-internal-imports",
+  "codemodExportName": "rewriteInternalPackageImports",
+  "files": [
+    {
+      "path": "src/components/menu/Menu.tsx",
+      "sourceText": "import { useFocusRing } from '@maratus-lib/focus-ring'\nimport type { FocusRingOptions } from '@maratus-lib/focus-ring'\n"
+    }
+  ],
+  "options": {
+    "packages": [
+      {
+        "packageName": "focus-ring",
+        "sourceDir": "packages/focus-ring/src",
+        "destinationDir": "src/lib/focus-ring",
+        "barrel": false,
+        "fileNames": { "lib": "kebab-case" }
+      }
+    ]
+  }
+}

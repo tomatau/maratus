@@ -1,0 +1,8 @@
+tasks:
+  test-unit:
+    command: 'bun run test:unit'
+    inputs:
+      - '**/*'
+      - '@group(codemod-contract)'
+      - '/codemods/rewrite-internal-imports/package.json'
+      - '/codemods/rewrite-internal-imports/src/**/*.ts'

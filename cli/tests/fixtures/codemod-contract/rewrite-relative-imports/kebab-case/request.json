@@ -1,0 +1,28 @@
+{
+  "codemodPackageName": "@maratus-codemod/rewrite-relative-imports",
+  "codemodExportName": "rewriteRelativeImports",
+  "files": [
+    {
+      "path": "Menu.tsx",
+      "sourceText": "import type { MenuProps } from './MenuProps'\nexport function Menu(_props: MenuProps) {\n  return null\n}\n"
+    },
+    {
+      "path": "MenuProps.ts",
+      "sourceText": "export type MenuProps = { open: boolean }\n"
+    }
+  ],
+  "options": {
+    "files": [
+      {
+        "path": "Menu.tsx",
+        "fileNameKind": "kebab-case",
+        "rewrittenPath": "menu.tsx"
+      },
+      {
+        "path": "MenuProps.ts",
+        "fileNameKind": "kebab-case",
+        "rewrittenPath": "menu-props.ts"
+      }
+    ]
+  }
+}

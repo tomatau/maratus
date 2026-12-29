@@ -1,0 +1,28 @@
+{
+  "codemodPackageName": "@maratus-codemod/rewrite-relative-imports",
+  "codemodExportName": "rewriteRelativeImports",
+  "files": [
+    {
+      "path": "Menu.tsx",
+      "sourceText": "import { MenuItem } from './MenuItem'\nexport function Menu() {\n  return MenuItem()\n}\n"
+    },
+    {
+      "path": "MenuItem.tsx",
+      "sourceText": "export function MenuItem() {\n  return null\n}\n"
+    }
+  ],
+  "options": {
+    "files": [
+      {
+        "path": "Menu.tsx",
+        "fileNameKind": "match-export",
+        "rewrittenPath": "Menu.tsx"
+      },
+      {
+        "path": "MenuItem.tsx",
+        "fileNameKind": "match-export",
+        "rewrittenPath": "MenuItem.tsx"
+      }
+    ]
+  }
+}
