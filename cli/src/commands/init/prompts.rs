@@ -3,13 +3,19 @@ use crate::clients::git;
 use crate::config::{Config, Layout, Style};
 use crate::domains::directories;
 use crate::utils::files;
+use crate::utils::process::Runner;
 use crate::utils::terminal::prompt;
 use std::fmt;
 use std::path::Path;
 
 /// Takes each option from its flag, else from a prompt when `ask`, else from
 /// the default.
-pub fn complete(config_file: &Path, options: Options, ask: bool) -> Result<Config, InitError> {
+pub fn complete(
+    runner: &Runner,
+    config_file: &Path,
+    options: Options,
+    ask: bool,
+) -> Result<Config, InitError> {
     // The config's directories are relative to its own folder.
     let root = match config_file.parent() {
         Some(folder) if !folder.as_os_str().is_empty() => folder,
@@ -21,7 +27,7 @@ pub fn complete(config_file: &Path, options: Options, ask: bool) -> Result<Confi
         config.src_dir = src_dir;
     } else if ask {
         let first = [config.src_dir.as_str(), "."];
-        config.src_dir = directory("Source directory", root, &first)?;
+        config.src_dir = directory(runner, "Source directory", root, &first)?;
     }
     let source = root.join(&config.src_dir);
 
@@ -37,7 +43,7 @@ pub fn complete(config_file: &Path, options: Options, ask: bool) -> Result<Confi
         if let Some(flag) = flag {
             *value = flag;
         } else if ask {
-            *value = directory(title, &source, &[value.as_str()])?;
+            *value = directory(runner, title, &source, &[value.as_str()])?;
         }
     }
 
@@ -73,9 +79,14 @@ pub fn complete(config_file: &Path, options: Options, ask: bool) -> Result<Confi
 }
 
 /// Asks for a directory inside `parent`. The first of `first` is the default.
-fn directory(title: &'static str, parent: &Path, first: &[&str]) -> Result<String, InitError> {
+fn directory(
+    runner: &Runner,
+    title: &'static str,
+    parent: &Path,
+    first: &[&str],
+) -> Result<String, InitError> {
     let existing = files::folders(parent)?;
-    let ignored = git::ignored(parent, &existing);
+    let ignored = git::ignored(runner, parent, &existing);
     let offered = directories::offered(first, existing, &ignored);
     let answer = prompt::text(title, first[0], move |typed| {
         directories::matching(&offered, typed)
