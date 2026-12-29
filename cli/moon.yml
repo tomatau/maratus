@@ -21,7 +21,7 @@ tasks:
       - './...'
 
   lint:
-    command: 'bunx oxlint tests'
+    script: 'bunx oxlint tests && cargo clippy --all-targets --locked -- -D warnings'
 
   format-check:
-    command: 'bunx oxfmt --check tests'
+    script: 'bunx oxfmt --check tests && cargo fmt --check'

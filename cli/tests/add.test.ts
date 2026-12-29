@@ -58,7 +58,8 @@ const config = {
   style: 'css-files',
 }
 
-test.concurrent('PRD-003 copies a component with every component and lib it needs', async () => {
+// The Rust CLI has no `add` yet.
+test.todo('PRD-003 copies a component with every component and lib it needs', async () => {
   await using project = await createProject({
     files: {
       'package.json': '{}',

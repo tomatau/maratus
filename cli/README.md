@@ -9,4 +9,7 @@ rewrite is published.
 - Where code goes: [docs/architecture.md](docs/architecture.md)
 - How it is tested: [docs/test-design.md](docs/test-design.md)
 
-Build and test it with `just cli-test`. `just test-integration cli` runs the older Go tests.
+Build and test it with `just cli-test`. `just cli-rust-lint` lints it, and `just cli-rust-format`
+formats it. `just cli-build` and `just test-integration cli` still build and test the Go CLI.
+
+`.prototools` pins the Rust toolchain. A Cargo from elsewhere, such as Homebrew, ignores the pin.

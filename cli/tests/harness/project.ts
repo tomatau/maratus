@@ -31,10 +31,13 @@ function binaryUnderTest() {
 export async function createProject({
   files = {},
   packageManager = { registry: {} },
+  env: overrides = {},
 }: {
   /** Contents by path inside the project. A path ending in `/` is a folder. */
   files?: Record<string, string>
   packageManager?: PackageManagerScenario
+  /** Environment variables to set for the binary. */
+  env?: Record<string, string>
 } = {}) {
   const binary = binaryUnderTest()
   const sandbox = await mkdtemp(join(tmpdir(), 'maratus-test-'))
@@ -62,9 +65,11 @@ export async function createProject({
     ...shimEnv,
     MARATUS_FAKE_STATE: state,
     MARATUS_CONFIG_FILE: undefined,
+    NO_COLOR: undefined,
     TMPDIR: temp,
     TMP: temp,
     TEMP: temp,
+    ...overrides,
   }
   // Windows spells it `Path`, and would otherwise see both.
   const pathKey =
