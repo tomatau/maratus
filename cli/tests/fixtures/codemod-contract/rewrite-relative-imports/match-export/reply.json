@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "Menu.tsx",
+      "sourceText": "import { MenuItem } from './MenuItem'\nexport function Menu() {\n  return MenuItem()\n}\n"
+    },
+    {
+      "path": "MenuItem.tsx",
+      "sourceText": "export function MenuItem() {\n  return null\n}\n"
+    }
+  ]
+}

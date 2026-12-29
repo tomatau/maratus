@@ -1,16 +1,4 @@
-export type FileNameKind = 'match-export' | 'kebab-case'
-
-export type InternalImportTarget = {
-  barrelPath?: string
-  sideEffectPath?: string
-  defaultPath?: string
-  namespacePath?: string
-  namedPaths?: Record<string, string>
-}
-
-export type RewriteInternalImportsOptions = {
-  targets: Record<string, InternalImportTarget>
-}
+type FileNameKind = 'match-export' | 'kebab-case'
 
 export type FileNamesConfig = {
   lib?: FileNameKind
@@ -18,13 +6,15 @@ export type FileNamesConfig = {
   components?: FileNameKind
 }
 
+export type InternalPackage = {
+  packageName: string
+  importPackageName?: string
+  sourceDir: string
+  destinationDir: string
+  barrel: boolean
+  fileNames: FileNamesConfig
+}
+
 export type RewriteInternalPackageImportsOptions = {
-  packages: Array<{
-    packageName: string
-    importPackageName?: string
-    sourceDir: string
-    destinationDir: string
-    barrel: boolean
-    fileNames: FileNamesConfig
-  }>
+  packages: InternalPackage[]
 }

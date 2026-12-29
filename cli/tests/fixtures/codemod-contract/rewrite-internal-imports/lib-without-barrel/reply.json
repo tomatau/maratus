@@ -1,0 +1,8 @@
+{
+  "files": [
+    {
+      "path": "src/components/menu/Menu.tsx",
+      "sourceText": "import { useFocusRing } from '../../lib/focus-ring/use-focus-ring'\nimport type { FocusRingOptions } from '../../lib/focus-ring/focus-ring-options'\n"
+    }
+  ]
+}
