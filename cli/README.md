@@ -9,4 +9,4 @@ rewrite is published.
 - Where code goes: [docs/architecture.md](docs/architecture.md)
 - How it is tested: [docs/test-design.md](docs/test-design.md)
 
-Build it with `just cli-build`, and test it with `just test-integration cli`.
+Build and test it with `just cli-test`. `just test-integration cli` runs the older Go tests.
