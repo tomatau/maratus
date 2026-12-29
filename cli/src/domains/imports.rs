@@ -274,7 +274,9 @@ pub fn external<'a>(
       continue;
     }
     let package = package_name(specifier)
-      .filter(|name| declared.declares(name))
+      // A leading `-` would reach the install as a flag, which can move where
+      // it writes.
+      .filter(|name| !name.starts_with('-') && declared.declares(name))
       .ok_or_else(|| ImportError::Undeclared {
         path: path.into(),
         specifier: specifier.clone(),

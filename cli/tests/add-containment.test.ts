@@ -1,0 +1,166 @@
+// surface: maratus-add
+import type { PackageManagerScenario } from './fakes/package-manager'
+import { expect, test } from 'bun:test'
+import { mkdir, symlink } from 'node:fs/promises'
+import { join } from 'node:path'
+import { createProject } from './harness/project'
+import { registryOf } from './harness/registry'
+
+const config = { srcDir: 'src', componentsDir: 'components' }
+
+type Menu = {
+  source?: string
+  dependencies?: Record<string, string>
+  peerDependencies?: Record<string, string>
+}
+
+function menu({ source = '', ...declared }: Menu = {}) {
+  return registryOf({
+    components: {
+      menu: {
+        version: '1.0.0',
+        ...declared,
+        files: { 'css-files/Menu.tsx': source },
+      },
+    },
+    libs: {},
+  })
+}
+
+/** A project beside a folder that nothing may be written to. */
+function newProject(packageManager: PackageManagerScenario, options = {}) {
+  return createProject({
+    files: {
+      'maratus.json': JSON.stringify({ ...config, ...options }),
+      '../outside/keep': 'untouched\n',
+    },
+    packageManager,
+  })
+}
+
+type Project = Awaited<ReturnType<typeof newProject>>
+
+/** Every file in the project and beside it, apart from the harness's own. */
+async function everything(project: Project) {
+  const tree = await project.readTree('..')
+  return Object.fromEntries(
+    Object.entries(tree).filter(
+      ([path]) =>
+        !/^\.\.\/(bin|state|tmp)\//.test(path) &&
+        !path.includes('node_modules/'),
+    ),
+  )
+}
+
+/** A registry whose manifest lists a component by a name that climbs out. */
+function climbingName(name: string) {
+  const registry = menu()
+  const manifest = JSON.parse(
+    registry['@maratus/manifest']!.files!['dist/index.json']!,
+  )
+  manifest.components[name] = {
+    name,
+    package: `@maratus-registry/${name}`,
+    version: '1.0.0',
+  }
+  registry['@maratus/manifest']!.files!['dist/index.json'] =
+    JSON.stringify(manifest)
+  return registry
+}
+
+const flag = '--prefix=..'
+
+const hostile: Array<{
+  sends: string
+  add?: string
+  scenario: PackageManagerScenario
+  said: string
+}> = [
+  {
+    sends: 'a manifest name with ..',
+    add: '../../../evil',
+    scenario: { registry: climbingName('../../../evil') },
+    said: '../../../evil',
+  },
+  ...['@maratus-lib/..', '@maratus-registry/../../evil'].map((name) => ({
+    sends: `the dependency ${name}`,
+    scenario: { registry: menu({ dependencies: { [name]: '1.0.0' } }) },
+    said: name,
+  })),
+  {
+    sends: 'a codemod reply with another path',
+    scenario: {
+      registry: menu({ source: "import './Menu'\n" }),
+      codemodFailure: 'extra-file',
+    },
+    said: 'rewrite-relative-imports',
+  },
+  {
+    // The install would read it as a flag that moves where it writes.
+    sends: 'an npm package named as a flag',
+    scenario: {
+      registry: menu({
+        source: `import '${flag}'\n`,
+        peerDependencies: { [flag]: '1.0.0' },
+      }),
+    },
+    said: flag,
+  },
+]
+
+test.concurrent.each(hostile)(
+  'NFR-003 writes nothing when a package sends $sends',
+  async ({ add = 'menu', scenario, said }) => {
+    await using project = await newProject(scenario)
+    const before = await everything(project)
+
+    const result = await project.run('add', add)
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain(said)
+    expect(await everything(project)).toEqual(before)
+  },
+)
+
+const links = ['src/components/menu', 'src/lib/props']
+
+test.concurrent.each(links)(
+  'NFR-003 does not write through %s when it is a symlink out of the project',
+  async (link) => {
+    const registry = registryOf({
+      components: {
+        menu: {
+          version: '1.0.0',
+          dependencies: { '@maratus-lib/props': '1.0.0' },
+          files: { 'css-files/Menu.tsx': '' },
+        },
+      },
+      libs: { props: { version: '1.0.0', files: { 'src/props.ts': '' } } },
+    })
+    await using project = await newProject({ registry })
+    await mkdir(join(project.root, link, '..'), { recursive: true })
+    // A junction needs no privilege on Windows.
+    const outside = join(project.root, '..', 'outside')
+    await symlink(outside, join(project.root, link), 'junction')
+    const before = await everything(project)
+
+    const result = await project.run('add', 'menu', '--overwrite')
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain('cannot copy through')
+    expect(await everything(project)).toEqual(before)
+  },
+)
+
+test.concurrent('NFR-003 writes to a componentsDir that the person puts outside the project', async () => {
+  await using project = await newProject(
+    { registry: menu() },
+    { componentsDir: join('..', '..', 'shared') },
+  )
+
+  expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 0 })
+
+  expect(Object.keys(await everything(project))).toContain(
+    '../shared/menu/Menu.tsx',
+  )
+})
