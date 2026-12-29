@@ -240,6 +240,30 @@ describe('Button default styles', () => {
       })
     })
 
+    it(`GPRD-012 puts loading over disabled and pressed on the ${root}, and keeps their hooks`, () => {
+      cy.mount(
+        <Button
+          {...props}
+          disabled
+          disabledBehavior="focusable"
+          isLoading
+          kind="toggle"
+          pressed
+        >
+          Press me
+        </Button>,
+      )
+
+      cy.getRootElement().should('have.attr', 'data-loading', '')
+      cy.getRootElement().should('have.attr', 'aria-disabled', 'true')
+      cy.getRootElement().should('have.attr', 'aria-pressed', 'true')
+      cy.getRootElement().assertStyleHook({
+        property: 'background-color',
+        value: HOOK_COLOUR,
+        variable: '--ara-button-bg--loading',
+      })
+    })
+
     it(`PRD-027 keeps the focus ring on the ${root} from :focus-visible alone, without the state hook`, () => {
       cy.mount(
         <>

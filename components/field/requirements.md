@@ -106,6 +106,7 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 | -------- | ---------------------------------------------------------------------------------- | ------------- |
 | GPRD-004 | `useFieldRoot`, `useFieldControl`, `useLabel`, `useDescription`, `useErrorMessage` | Current       |
 | GPRD-008 | `FieldRoot`, `FieldControl`                                                        | Current       |
+| GPRD-012 | `Label`, `FieldControl`                                                            | Current       |
 
 ## API Contract
 

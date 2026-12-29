@@ -99,6 +99,36 @@ describe('FieldControl default styles', () => {
     })
   }
 
+  it('GPRD-012 puts loading over readonly and invalid, and keeps their hooks', () => {
+    mountControl(<input data-testid="control" />, {
+      activeErrors: VALUE_MISSING_ERRORS,
+      isLoading: true,
+      isReadOnly: true,
+    })
+
+    cy.getByTestId('control').should('have.attr', 'data-loading', '')
+    cy.getByTestId('control').should('have.attr', 'aria-readonly', 'true')
+    cy.getByTestId('control').should('have.attr', 'aria-invalid', 'true')
+    cy.getByTestId('control').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-control-fg--loading',
+    })
+  })
+
+  it('GPRD-012 puts readonly over invalid', () => {
+    mountControl(<input data-testid="control" />, {
+      activeErrors: VALUE_MISSING_ERRORS,
+      isReadOnly: true,
+    })
+
+    cy.getByTestId('control').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-control-fg--readonly',
+    })
+  })
+
   it('PRD-029 keeps an editable select on the base foreground', () => {
     mountControl(<select data-testid="control" />)
 

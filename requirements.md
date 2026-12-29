@@ -36,6 +36,7 @@ Rules that a specification sets for every component they apply to.
 | GPRD-009 | MUST  | Component hooks that compose consumer event handlers with library event handlers MUST call the consumer handler first unless documented platform semantics require suppression.                                                                                                      | Library policy | Current       |
 | GPRD-010 | MUST  | Optional library synthetic behaviour MUST NOT run when the consumer handler prevents default; library-owned state bookkeeping MAY still run after consumer handlers when required to preserve the documented component contract.                                                     | Library policy | Current       |
 | GPRD-011 | MUST  | Components whose interactive root can be disabled MUST take `disabledBehavior: 'native' \| 'focusable'`, defaulting to `native`; `focusable` MUST keep a disabled root in the tab order unless an authored `tabIndex` removes it, so a consumer can attach a tooltip explaining why. | Library policy | Current       |
+| GPRD-012 | MUST  | When states overlap, each state MUST keep the hook it has on its own. Loading styles MUST win over any other state's, then disabled, readonly, and invalid styles, in that order.                                                                                                    | Library policy | Current       |
 
 ## Non-Functional Requirements
 

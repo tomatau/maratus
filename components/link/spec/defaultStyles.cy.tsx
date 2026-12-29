@@ -276,7 +276,7 @@ describe('Link default styles', () => {
       })
     })
 
-    it(`PRD-044 PRD-045 PRD-046 applies all base, hover, focus, and loading tokens on the ${root}`, () => {
+    it(`GPRD-012 PRD-044 PRD-045 PRD-046 applies all base, hover, focus, and loading tokens on the ${root}`, () => {
       const view = (isLoading: boolean) => (
         <>
           <style>{THEME}</style>
@@ -306,6 +306,7 @@ describe('Link default styles', () => {
 
         cy.then(() => rerender(view(true)))
         cy.getByTestId('link').should('have.attr', 'data-loading', '')
+        cy.getByTestId('link').should('have.attr', 'data-focus-visible', '')
         assertStateTokens('--loading')
       })
     })

@@ -114,6 +114,25 @@ type ExampleProps = {
 - Keep a fallback in component CSS when an unset token would remove a cue users rely on, such as an underline or focus ring. Use `revert` when the browser default supplies that cue for every element the selector matches, and a fixed value otherwise. Leave other tokens without fallbacks.
 - A field control styles the field-level states, invalid, loading, and readonly, on its own root, through the same theme tokens field uses, so one theme token restyles a state on every control.
 
+### State Precedence
+
+When states overlap, one state's styles win, in this order:
+
+1. Global: `loading`. It often covers the whole page, so every component on it reads the same.
+2. Behaviour: `disabled`, `readonly`, then `invalid`. The stronger restriction wins, and `invalid` comes last because its error message stays visible.
+3. Value: `checked`, `pressed`, and `selected`.
+4. Interaction: `focus`, then `hover`.
+
+- Write the rules in the reverse order, base first and loading last, at equal specificity, so source order decides.
+- Keep the focus outline whichever state wins.
+- Keep every state's hook in place, and leave combined looks to consumers, who can select the hooks together:
+
+```css
+.my-label[data-loading][data-readonly] {
+  --ara-field-label-fg--loading: slategray;
+}
+```
+
 ### State Selectors
 
 - Prefer native pseudo-classes and native attributes where available.
