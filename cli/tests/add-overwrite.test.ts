@@ -304,6 +304,39 @@ test.concurrent('PRD-011 leaves the theme file out of the check', async () => {
   expect(Object.keys(files)).toEqual([menu])
 })
 
+// One package cannot hold both where the file system ignores case, so each
+// comes from its own component.
+const collisions = [
+  { of: 'two files', paths: ['Item.tsx', 'item.tsx'] },
+  { of: 'a file and a folder', paths: ['Part', 'part/Item.tsx'] },
+]
+
+test.concurrent.each(collisions)(
+  'PRD-011 refuses $of that differ only by case',
+  async ({ paths: [one, other] }) => {
+    const component = (path: string) => ({
+      version: '1.0.0',
+      files: { [`css-files/${path}`]: '' },
+    })
+    const components = { menu: component(one!), other: component(other!) }
+    await using project = await createProject({
+      files: {
+        'maratus.json': JSON.stringify({
+          ...config,
+          layout: { kind: 'flat', barrel: false },
+        }),
+      },
+      packageManager: { registry: registryOf({ components }) },
+    })
+
+    const result = await project.run('add', 'menu', 'other')
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain('multiple files would use')
+    expect(Object.keys(await project.readTree('.'))).toEqual(['maratus.json'])
+  },
+)
+
 const unusable = [
   { name: 'unreadable', record: '{', said: 'maratus-components.json' },
   { name: 'from a newer CLI', record: '{"version":99}', said: 'upgrade' },
