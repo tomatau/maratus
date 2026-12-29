@@ -1,4 +1,5 @@
-# Only `main` and the system utilities may touch files, processes, and the environment.
+# Only `main` and the system utilities may touch files, processes, and the
+# environment.
 disallowed-methods = [
   "std::env::args",
   "std::env::args_os",
