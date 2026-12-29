@@ -31,6 +31,10 @@ pub fn exists(path: &Path) -> Result<bool, FilesError> {
   })
 }
 
+pub fn is_link(path: &Path) -> bool {
+  fs::symlink_metadata(path).is_ok_and(|found| found.is_symlink())
+}
+
 /// The names of the folders directly inside `folder`, sorted. A missing folder
 /// has none.
 pub fn folders(folder: &Path) -> Result<Vec<String>, FilesError> {

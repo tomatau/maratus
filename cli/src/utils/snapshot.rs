@@ -7,7 +7,7 @@
 
 mod held;
 
-use held::{Held, hold, put_back, remove};
+use held::{Held, hold, put_back};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::{fs, io};
@@ -36,8 +36,7 @@ pub fn restoring<T, E: From<SnapshotError>>(
 }
 
 struct Snapshot {
-  /// Nothing for a file that was not there.
-  files: BTreeMap<PathBuf, Option<Held>>,
+  files: BTreeMap<PathBuf, Held>,
   missing_folders: BTreeSet<PathBuf>,
 }
 
@@ -59,7 +58,7 @@ impl Snapshot {
         path: path.clone(),
         source,
       })?;
-      if held.is_none() {
+      if let Held::Nothing = held {
         let folders = path.ancestors().skip(1);
         let missing = folders.take_while(|folder| !folder.exists());
         snapshot.missing_folders.extend(missing.map(Path::to_owned));
@@ -72,11 +71,7 @@ impl Snapshot {
   fn restore(self) -> Vec<(PathBuf, io::Error)> {
     let mut left = Vec::new();
     for (path, held) in self.files {
-      let restored = match held {
-        Some(held) => put_back(&path, held),
-        None => remove(&path),
-      };
-      if let Err(error) = restored {
+      if let Err(error) = put_back(&path, held) {
         left.push((path, error));
       }
     }
