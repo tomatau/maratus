@@ -1,10 +1,11 @@
+use super::stage::{Body, Staged};
 use crate::commands::add::{AddError, gather::Input};
 use crate::domains::{
   change::{self, Change, ChangeError, Planned},
   package::Kind,
   record::{Component, Record},
 };
-use crate::utils::paths;
+use crate::utils::{files, paths};
 use std::path::Path;
 
 /// The whole change, with the components it adds noted in the record.
@@ -12,9 +13,10 @@ pub fn settle(
   project: &Path,
   input: &Input,
   mut record: Record,
-  files: Vec<Planned>,
+  staged: Staged<'_>,
   overwrite: bool,
 ) -> Result<Change, AddError> {
+  let files = planned(staged)?;
   note_components(&mut record, input);
   change::change(record, &input.config_folder, files, overwrite).map_err(
     |error| match error {
@@ -25,6 +27,30 @@ pub fn settle(
       error => error.into(),
     },
   )
+}
+
+/// The files to settle, each with what the project holds in its place.
+fn planned(staged: Staged<'_>) -> Result<Vec<Planned>, AddError> {
+  staged
+    .into_iter()
+    .flat_map(|(name, files)| {
+      let package = name.installed_as();
+      files.into_iter().map(move |file| (package.clone(), file))
+    })
+    .map(|(package, file)| {
+      let incoming = match file.body {
+        Body::Script(text) => text.into_bytes(),
+        Body::Asset(bytes) => bytes,
+      };
+      let on_disk = files::read_bytes_if_present(file.destination.path())?;
+      Ok(Planned {
+        path: file.destination,
+        package,
+        incoming,
+        on_disk,
+      })
+    })
+    .collect()
 }
 
 fn note_components(record: &mut Record, input: &Input) {
