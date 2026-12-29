@@ -28,6 +28,8 @@ pub struct Component {
 
 #[derive(Deserialize, Serialize)]
 struct Written {
+  /// Whose file it is, as the package manager names it.
+  package: String,
   /// The text `add` was given, which says whether the incoming file changed.
   incoming: String,
   /// The file after formatting, which says whether the person changed it.
@@ -85,21 +87,34 @@ impl Record {
     self.components.insert(name, component);
   }
 
-  /// Nothing for a file that `add` has not written.
+  pub fn owner(&self, path: &str) -> Option<&str> {
+    self.files.get(path).map(|last| last.package.as_str())
+  }
+
+  /// Nothing for a file that `add` has not written for `package`.
   pub fn since(
     &self,
     path: &str,
+    package: &str,
     on_disk: &[u8],
     incoming: &[u8],
   ) -> Option<Since> {
-    self.files.get(path).map(|last| Since {
+    let last = self.files.get(path).filter(|last| last.package == package);
+    last.map(|last| Since {
       person_changed: hash::text(on_disk) != last.written,
       incoming_changed: hash::text(incoming) != last.incoming,
     })
   }
 
-  pub fn set_file(&mut self, path: String, incoming: &[u8], on_disk: &[u8]) {
+  pub fn set_file(
+    &mut self,
+    path: String,
+    package: String,
+    incoming: &[u8],
+    on_disk: &[u8],
+  ) {
     let written = Written {
+      package,
       incoming: hash::text(incoming),
       written: hash::text(on_disk),
     };

@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 pub struct Planned {
   pub path: ProjectPath,
+  /// The package the file comes from.
+  pub package: String,
   pub incoming: Vec<u8>,
   /// What the project holds at `path`, if anything.
   pub on_disk: Option<Vec<u8>>,
@@ -21,6 +23,7 @@ pub struct Change {
 struct Write {
   path: ProjectPath,
   key: String,
+  package: String,
   contents: Vec<u8>,
 }
 
@@ -48,10 +51,12 @@ pub fn change(
       .ok_or_else(|| ChangeError::Path(path.into()))?;
     if let Some(on_disk) = &file.on_disk {
       if hash::text(on_disk) == hash::text(&file.incoming) {
-        record.set_file(key, &file.incoming, on_disk);
+        // The first owner keeps a file that two packages ship alike.
+        let owner = record.owner(&key).unwrap_or(&file.package).to_owned();
+        record.set_file(key, owner, &file.incoming, on_disk);
         continue;
       }
-      match record.since(&key, on_disk, &file.incoming) {
+      match record.since(&key, &file.package, on_disk, &file.incoming) {
         // As `add` left it, so only a new incoming file replaces it.
         Some(Since {
           person_changed: false,
@@ -76,6 +81,7 @@ pub fn change(
     writes.push(Write {
       path: file.path,
       key,
+      package: file.package,
       contents: file.incoming,
     });
   }
@@ -101,7 +107,8 @@ impl Change {
   ) -> Result<Record, E> {
     for write in self.writes {
       let left = on_disk(write.path.path())?;
-      self.record.set_file(write.key, &write.contents, &left);
+      let (key, package) = (write.key, write.package);
+      self.record.set_file(key, package, &write.contents, &left);
     }
     Ok(self.record)
   }
