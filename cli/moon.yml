@@ -15,9 +15,6 @@ tasks:
       - '.'
 
   test-integration:
-    inputs:
-      - '**/*'
-      - '@group(codemod-contract)'
     command: 'go'
     args:
       - 'test'
