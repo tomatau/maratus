@@ -5,7 +5,7 @@ mod domains;
 mod utils;
 
 use clap::{CommandFactory, Parser, Subcommand};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use utils::{interrupt, process::Runner};
 
@@ -38,44 +38,56 @@ enum Command {
   Init(commands::init::Options),
 }
 
-#[expect(clippy::disallowed_methods, reason = "main reads the environment")]
 fn main() -> ExitCode {
   let cli = Cli::parse();
-  let config_file = cli
-    .config_file
+  let config_file = config_file(cli.config_file);
+  let runner = Runner::new(cli.debug);
+  match run(cli.command, &runner, &config_file) {
+    Ok(()) => ExitCode::SUCCESS,
+    Err(message) => failed(&message),
+  }
+}
+
+/// The flag's file, else the variable's, else the default.
+#[expect(clippy::disallowed_methods, reason = "main reads the environment")]
+fn config_file(flag: Option<PathBuf>) -> PathBuf {
+  flag
     .or_else(|| {
       std::env::var_os(CONFIG_FILE_VARIABLE)
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
     })
-    .unwrap_or_else(|| DEFAULT_CONFIG_FILE.into());
+    .unwrap_or_else(|| DEFAULT_CONFIG_FILE.into())
+}
 
-  let runner = Runner::new(cli.debug);
-  let result = match cli.command {
+#[expect(clippy::disallowed_methods, reason = "main reads the environment")]
+fn run(
+  command: Option<Command>,
+  runner: &Runner,
+  config_file: &Path,
+) -> Result<(), String> {
+  match command {
     Some(Command::Add(options)) => std::env::current_dir()
       .map_err(|error| format!("could not locate the project: {error}"))
       .and_then(|project| {
-        commands::add::run(&runner, &project, &config_file, options)
+        commands::add::run(runner, &project, config_file, options)
           .map_err(|error| error.to_string())
       }),
     Some(Command::Init(options)) => {
-      commands::init::run(&runner, &config_file, options)
+      commands::init::run(runner, config_file, options)
         .map_err(|error| error.to_string())
     }
     None => Cli::command()
       .print_help()
       .map_err(|error| format!("could not print help: {error}")),
-  };
+  }
+}
 
-  match result {
-    Ok(()) => ExitCode::SUCCESS,
-    Err(message) => {
-      eprintln!("error: {message}");
-      if interrupt::pending() {
-        ExitCode::from(INTERRUPTED)
-      } else {
-        ExitCode::FAILURE
-      }
-    }
+fn failed(message: &str) -> ExitCode {
+  eprintln!("error: {message}");
+  if interrupt::pending() {
+    ExitCode::from(INTERRUPTED)
+  } else {
+    ExitCode::FAILURE
   }
 }

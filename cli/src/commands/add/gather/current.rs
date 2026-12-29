@@ -1,7 +1,8 @@
 //! What the project holds now. It is read after the picker and the fetches,
 //! which take long enough for a person to edit.
 
-use super::{AddError, parse_json};
+use super::json::parse_json;
+use crate::commands::add::AddError;
 use crate::domains::package::ProjectDependencies;
 use crate::domains::record::Record;
 use crate::utils::files;
