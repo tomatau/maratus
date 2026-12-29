@@ -83,6 +83,15 @@ jobs:
       base-sha: ${{ github.event.pull_request.base.sha }}
       head-sha: ${{ github.event.pull_request.head.sha }}
 
+  test-cli:
+    needs:
+      - ci-context
+      - build-cli
+    if: ${{ needs.ci-context.outputs.cli_affected == 'true' }}
+    uses: ./.github/workflows/_test-cli.yml
+    with:
+      cli-platform-matrix: ${{ needs.ci-context.outputs.cli_platform_matrix }}
+
   cli-smoke:
     needs:
       - ci-context
@@ -90,6 +99,7 @@ jobs:
       - test-integration
       - test-unit
       - test-functional
+      - test-cli
     if: >-
       ${{
         always() &&
@@ -97,7 +107,8 @@ jobs:
         contains(fromJson('["success","skipped"]'), needs.build-cli.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-integration.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-unit.result) &&
-        contains(fromJson('["success","skipped"]'), needs.test-functional.result)
+        contains(fromJson('["success","skipped"]'), needs.test-functional.result) &&
+        contains(fromJson('["success","skipped"]'), needs.test-cli.result)
       }}
     uses: ./.github/workflows/_cli-smoke.yml
     with:
@@ -112,6 +123,7 @@ jobs:
       - lint-format
       - test-unit
       - test-functional
+      - test-cli
       - cli-smoke
     if: >-
       ${{
@@ -126,6 +138,7 @@ jobs:
         contains(fromJson('["success","skipped"]'), needs.lint-format.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-unit.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-functional.result) &&
+        contains(fromJson('["success","skipped"]'), needs.test-cli.result) &&
         contains(fromJson('["success","skipped"]'), needs.cli-smoke.result)
       }}
     permissions:
