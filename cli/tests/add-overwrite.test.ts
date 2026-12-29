@@ -337,6 +337,40 @@ test.concurrent.each(collisions)(
   },
 )
 
+test.concurrent("PRD-011 does not replace another component's file without --overwrite", async () => {
+  const component = (text: string) => ({
+    version: '1.0.0',
+    files: { 'css-files/Item.tsx': text },
+  })
+  const shared = 'src/components/Item.tsx'
+  const flat = { ...config, layout: { kind: 'flat', barrel: false } }
+  await using project = await createProject({
+    files: { 'maratus.json': JSON.stringify(flat) },
+    packageManager: {
+      registry: registryOf({
+        components: {
+          menu: component('menu\n'),
+          other: component('other\n'),
+        },
+      }),
+    },
+  })
+  expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 0 })
+  const before = await project.readTree('.')
+
+  const result = await project.run('add', 'other')
+
+  expect(result.exitCode).toBe(1)
+  expect(slashed(result.stderr)).toContain(shared)
+  expect(await project.readTree('.')).toEqual(before)
+  expect(await project.run('add', 'other', '--overwrite')).toMatchObject({
+    exitCode: 0,
+  })
+  expect(await read(project, shared)).toBe(`other\n${marked}`)
+  const { files } = await project.readJson('maratus-components.json')
+  expect(files[shared].package).toBe('@maratus-registry/other')
+})
+
 const unusable = [
   { name: 'unreadable', record: '{', said: 'maratus-components.json' },
   { name: 'from a newer CLI', record: '{"version":99}', said: 'upgrade' },

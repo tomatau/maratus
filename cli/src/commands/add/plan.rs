@@ -86,9 +86,12 @@ pub fn plan(
   rewrites::internal(&codemods, input, project, &placement, &mut staged)?;
   let npm_packages = npm_packages(input, &staged)?;
   let files = staged
-    .into_values()
-    .flatten()
-    .map(|file| {
+    .into_iter()
+    .flat_map(|(name, files)| {
+      let package = name.installed_as();
+      files.into_iter().map(move |file| (package.clone(), file))
+    })
+    .map(|(package, file)| {
       let bytes = match file.body {
         Body::Script(text) => text.into_bytes(),
         Body::Asset(bytes) => bytes,
@@ -96,6 +99,7 @@ pub fn plan(
       let on_disk = files::read_bytes_if_present(file.destination.path())?;
       Ok(Planned {
         path: file.destination,
+        package,
         incoming: bytes,
         on_disk,
       })

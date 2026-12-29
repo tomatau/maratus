@@ -77,8 +77,8 @@ pub enum AddError {
   #[error("cannot use {}: {}", .0.display(), .1)]
   Record(PathBuf, RecordError),
   #[error(
-    "nothing was added, because these files were changed, or were not \
-     written by add:{0}\nUse --overwrite to replace them."
+    "nothing was added, because these files were changed, or add did not \
+     write them for this package:{0}\nUse --overwrite to replace them."
   )]
   Blocked(String),
   #[error(transparent)]

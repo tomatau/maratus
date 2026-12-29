@@ -54,7 +54,7 @@ The code replaces this list once it exists.
   - `imports`: which imports need rewriting, and which npm packages the files need.
   - `theme`: the theme file, with missing tokens added.
   - `formatting`: the words of `formatCommand`.
-  - `record`: `maratus-components.json`, with a hash of each file written.
+  - `record`: `maratus-components.json`, with the package and a hash of each file written.
   - `change`: compares the new files with the record and the project, and returns either
     a complete change or the list of files that block it.
 - **`clients`**: `package_manager`, `codemods`, and `formatter`.
