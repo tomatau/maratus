@@ -28,7 +28,8 @@ pub fn editable_files(project: &Path) -> Result<Vec<PathBuf>, FilesError> {
   for folder in project.ancestors().skip(1) {
     for name in SHARED {
       let path = folder.join(name);
-      if files::exists(&path)? {
+      // A dangling link is there too, and an install writes through it.
+      if files::exists(&path)? || files::is_link(&path) {
         paths.push(path);
       }
     }

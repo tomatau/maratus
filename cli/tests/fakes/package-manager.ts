@@ -1,5 +1,12 @@
 import type { CodemodFailure } from './codemod-runner'
-import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import {
+  chmod,
+  mkdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { installShim } from './shim'
 import { record } from './state'
@@ -31,6 +38,8 @@ export type PackageManagerScenario = {
   failingCodemod?: string
   /** Puts a folder at `at`, in place of any file, when asked for `asked`. */
   putsFolder?: { asked: string; at: string; holding?: string }
+  /** Paths in the project to make read-only, when asked for `failsOn`. */
+  readOnly?: string[]
   /** Waits to be stopped, after its other effects, when asked for `asked`. */
   waitsOn?: { asked: string; withChild?: boolean; ignoringTerm?: boolean }
   /** The formatter waits to be stopped, after it changes the files. */
@@ -118,6 +127,9 @@ export async function runPackageManager(
   }
 
   if (scenario.failsOn && installed.has(scenario.failsOn)) {
+    for (const path of scenario.readOnly ?? []) {
+      await chmod(join(cwd, path), 0o444)
+    }
     console.error(`the fake ${name} fails on ${scenario.failsOn}`)
     process.exit(1)
   }

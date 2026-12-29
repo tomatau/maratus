@@ -1,7 +1,7 @@
 // surface: maratus-add
 import type { PackageManagerScenario } from './fakes/package-manager'
 import { expect, test } from 'bun:test'
-import { chmod, stat, writeFile } from 'node:fs/promises'
+import { chmod, readlink, stat, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createProject } from './harness/project'
 import { registryOf } from './harness/registry'
@@ -185,6 +185,87 @@ test.skipIf(process.platform === 'win32')(
     expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 1 })
 
     expect((await stat(path)).mode & 0o777).toBe(0o600)
+  },
+)
+
+test.concurrent('PRD-010 restores and removes files that an install leaves read-only', async () => {
+  await using project = await newProject()
+  await chmod(join(project.root, 'package.json'), 0o444)
+  await project.setPackageManager({
+    registry: second,
+    failsOn: 'tiny',
+    lockfile: 'package-lock.json',
+    readOnly: ['package.json', 'package-lock.json'],
+  })
+  const before = await project.snapshot()
+
+  const result = await project.run('add', 'menu')
+
+  expect(result.exitCode).toBe(1)
+  expect(result.stderr).not.toContain('could not restore')
+  expect(await project.snapshot()).toEqual(before)
+})
+
+/** A project whose `links` point beside it, where `files` may be. */
+async function linked(
+  links: Record<string, string>,
+  files: Record<string, string> = {},
+) {
+  const project = await createProject({
+    files: {
+      'maratus.json': JSON.stringify(config),
+      ...Object.fromEntries(
+        Object.entries(files).map(([name, text]) => [`../${name}`, text]),
+      ),
+    },
+    packageManager: { registry: first },
+  })
+  for (const [path, name] of Object.entries(links)) {
+    await symlink(`../${name}`, join(project.root, path))
+  }
+  return project
+}
+
+const behind = (project: { root: string }, name: string) =>
+  Bun.file(join(project.root, '..', name))
+
+// Windows asks for a privilege to link a file.
+const linking = test.skipIf(process.platform === 'win32')
+
+linking.concurrent(
+  'PRD-010 keeps each link, and restores what is behind it',
+  async () => {
+    const links = {
+      // The install replaces this one with a file.
+      'package.json': 'shared.json',
+      // It writes through this one.
+      'package-lock.json': 'lock.json',
+      // It writes through this one, to make its target.
+      'deno.lock': 'absent.lock',
+      // It leaves this one alone.
+      'pnpm-workspace.yaml': 'absent.yaml',
+    }
+    for (const lockfile of ['package-lock.json', 'deno.lock']) {
+      await using project = await linked(links, {
+        'shared.json': manifest,
+        'lock.json': 'mine\n',
+      })
+      await project.setPackageManager({
+        registry: second,
+        failsOn: 'tiny',
+        lockfile,
+      })
+
+      expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 1 })
+
+      for (const [path, name] of Object.entries(links)) {
+        expect(await readlink(join(project.root, path))).toBe(`../${name}`)
+      }
+      expect(await behind(project, 'shared.json').text()).toBe(manifest)
+      expect(await behind(project, 'lock.json').text()).toBe('mine\n')
+      expect(await behind(project, 'absent.lock').exists()).toBe(false)
+      expect(await behind(project, 'absent.yaml').exists()).toBe(false)
+    }
   },
 )
 
