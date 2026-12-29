@@ -7,17 +7,21 @@ use super::{
 use crate::clients::codemods::{CodemodRunner, RUNNER_PACKAGE};
 use crate::config::FileNaming;
 use crate::domains::{
-    imports::{self, ImportError},
-    package::{PackageName, PackagePath},
+    imports,
+    package::{Additions, PackageName, PackagePath},
     placement::{self, Placement, ProjectPath},
+    theme,
 };
 use crate::utils::{files, process::Runner};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub struct Plan {
     pub files: Vec<(ProjectPath, Vec<u8>)>,
-    pub missing_dependencies: BTreeSet<String>,
+    /// `name@range` for each npm package the project does not declare.
+    pub npm_packages: Vec<String>,
+    /// The theme file and its new text, when it changes.
+    pub theme: Option<(PathBuf, String)>,
 }
 
 struct StagedFile<'a> {
@@ -34,6 +38,15 @@ enum Body {
 }
 
 pub fn plan(runner: &Runner, project: &Path, input: &Input) -> Result<Plan, AddError> {
+    let tokens = input
+        .packages
+        .iter()
+        .flat_map(|package| package.theme_tokens.iter().cloned())
+        .collect();
+    let theme = theme::add_tokens(input.theme.as_deref(), input.config.style, &tokens)
+        .map_err(|error| AddError::Theme(input.theme_file.clone(), error))?
+        .map(|text| (input.theme_file.clone(), text));
+
     let placement = Placement::new(&input.config, &input.config_folder);
     let mut staged = BTreeMap::new();
     for package in &input.packages {
@@ -60,7 +73,7 @@ pub fn plan(runner: &Runner, project: &Path, input: &Input) -> Result<Plan, AddE
     };
     rewrites::relative(&codemods, &input.relative, &placement, &mut staged)?;
     rewrites::internal(&codemods, input, project, &placement, &mut staged)?;
-    let missing_dependencies = missing_dependencies(input, &staged)?;
+    let npm_packages = npm_packages(input, &staged)?;
     let files = staged
         .into_values()
         .flatten()
@@ -74,7 +87,8 @@ pub fn plan(runner: &Runner, project: &Path, input: &Input) -> Result<Plan, AddE
         .collect();
     Ok(Plan {
         files,
-        missing_dependencies,
+        npm_packages,
+        theme,
     })
 }
 
@@ -116,16 +130,16 @@ fn stage_package<'a>(
 
 /// Checks what the rewritten files import, and lists the npm packages that the
 /// project does not declare.
-fn missing_dependencies(
+fn npm_packages(
     input: &Input,
     staged: &BTreeMap<PackageName, Vec<StagedFile<'_>>>,
-) -> Result<BTreeSet<String>, ImportError> {
+) -> Result<Vec<String>, AddError> {
     let written = staged
         .values()
         .flatten()
         .map(|file| file.destination.path())
         .collect();
-    let mut missing = BTreeSet::new();
+    let mut additions = Additions::default();
     for package in &input.packages {
         for file in &staged[&package.name] {
             let Body::Script(text) = &file.body else {
@@ -134,14 +148,16 @@ fn missing_dependencies(
             let specifiers = imports::inspect(text).imports;
             let path = file.destination.path();
             let used = imports::external(path, &specifiers, &written, &package.dependencies)?;
-            missing.extend(
-                used.into_iter()
-                    .filter(|name| !input.project_dependencies.declares(name))
-                    .map(str::to_owned),
-            );
+            for name in used {
+                if !input.project_dependencies.declares(name) {
+                    let range = package.dependencies.range(name);
+                    let range = range.expect("an external import is declared");
+                    additions.require(name, range, &package.name)?;
+                }
+            }
         }
     }
-    Ok(missing)
+    Ok(additions.specs())
 }
 
 #[derive(Debug, thiserror::Error)]

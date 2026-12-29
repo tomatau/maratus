@@ -5,7 +5,11 @@ mod plan;
 use crate::clients::{codemods::CodemodError, package_manager::InstallError};
 use crate::config::ConfigError;
 use crate::domains::{
-    catalogue::CatalogueError, imports::ImportError, package::PackageError, placement::Collision,
+    catalogue::CatalogueError,
+    imports::ImportError,
+    package::{PackageError, RangeConflict},
+    placement::Collision,
+    theme::ThemeError,
 };
 use crate::utils::{files::FilesError, process::Runner};
 use clap::Args;
@@ -26,7 +30,7 @@ pub fn run(
 ) -> Result<(), AddError> {
     let input = gather::gather(runner, project, config_file, options)?;
     let plan = plan::plan(runner, project, &input)?;
-    apply::apply(plan)?;
+    apply::apply(runner, project, input.manager, plan)?;
     Ok(())
 }
 
@@ -41,7 +45,11 @@ pub enum AddError {
     #[error("missing {}", .0.display())]
     MissingFile(PathBuf),
     #[error("cannot read {}: {}", .0.display(), .1)]
-    PackageJson(PathBuf, serde_json::Error),
+    Json(PathBuf, serde_json::Error),
+    #[error("cannot update {}: {}", .0.display(), .1)]
+    Theme(PathBuf, ThemeError),
+    #[error(transparent)]
+    Range(#[from] RangeConflict),
     #[error(transparent)]
     Files(#[from] FilesError),
     #[error(transparent)]

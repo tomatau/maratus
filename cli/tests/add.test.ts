@@ -81,18 +81,21 @@ export const Menu = () => <p>Don't import 'prose'</p>
   await using project = await createProject({
     files: { 'maratus.json': JSON.stringify(config) },
     packageManager: {
-      registry: registryOf({
-        components: {
-          menu: {
-            version: '1.0.0',
-            peerDependencies: { react: '^19.0.0' },
-            files: {
-              'css-files/Menu.tsx': source,
-              'css-files/MenuItem.tsx': '',
+      registry: {
+        react: { version: '19.2.0' },
+        ...registryOf({
+          components: {
+            menu: {
+              version: '1.0.0',
+              peerDependencies: { react: '^19.0.0' },
+              files: {
+                'css-files/Menu.tsx': source,
+                'css-files/MenuItem.tsx': '',
+              },
             },
           },
-        },
-      }),
+        }),
+      },
     },
   })
 

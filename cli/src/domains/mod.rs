@@ -3,3 +3,4 @@ pub mod directories;
 pub mod imports;
 pub mod package;
 pub mod placement;
+pub mod theme;

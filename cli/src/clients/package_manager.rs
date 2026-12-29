@@ -77,6 +77,10 @@ impl PackageManager {
         });
         Err(InstallError::Failed {
             program,
+            specs: std::iter::once(first)
+                .chain(rest.iter().map(String::as_str))
+                .collect::<Vec<_>>()
+                .join(" "),
             status: output.status,
             message: message.trim().to_owned(),
         })
@@ -105,9 +109,10 @@ pub enum InstallError {
         program: &'static str,
         error: io::Error,
     },
-    #[error("{program} could not fetch Maratus packages ({status}): {message}")]
+    #[error("{program} could not install {specs} ({status}): {message}")]
     Failed {
         program: &'static str,
+        specs: String,
         status: std::process::ExitStatus,
         message: String,
     },
