@@ -77,9 +77,6 @@ const projects = [
   { name: '--overwrite', create: edited, flags: ['--overwrite'] },
 ]
 
-/** A folder where `add` is about to write a file. */
-const inTheWay = (at: string) => ({ putsFolder: { asked: 'tiny', at } })
-
 const failures: Array<{
   at: string
   scenario: Partial<PackageManagerScenario>
@@ -108,26 +105,13 @@ const failures: Array<{
     at: 'the project install, after it edits files',
     scenario: { failsOn: 'tiny', lockfile: 'package-lock.json' },
   },
-  // The files are written in the order of their paths, then the theme, and
-  // the record last.
-  ...['src/components/menu/Zeta.tsx', 'src/styles/maratus-theme.css'].map(
-    (path) => ({
-      at: `the write of ${path}`,
-      scenario: { ...inTheWay(path), lockfile: 'package-lock.json' },
-    }),
-  ),
 ]
 
 const cases = failures.flatMap((failure) =>
   projects.map((project) => ({ ...failure, ...project })),
 )
 
-test.concurrent.each(
-  // An edited project already has a theme file, which cannot become a folder.
-  cases.filter(
-    ({ at, create }) => !(at.endsWith('theme.css') && create === edited),
-  ),
-)(
+test.concurrent.each(cases)(
   'PRD-009 PRD-010 PRD-013 leaves $name as it was after a failure at $at',
   async ({ create, flags, scenario }) => {
     await using project = await create()
@@ -143,20 +127,99 @@ test.concurrent.each(
   },
 )
 
-test.concurrent('PRD-010 undoes everything when the record cannot be saved', async () => {
-  await using project = await newProject()
-  await project.setPackageManager({
-    registry: second,
-    ...inTheWay('maratus-components.json'),
-  })
-  const before = await project.snapshot()
+// The files are written in the order of their paths, then the theme, and the
+// record last.
+const unwritable = ['src/styles/maratus-theme.css', 'maratus-components.json']
 
-  const result = await project.run('add', 'menu')
+test.concurrent.each(unwritable)(
+  'PRD-010 undoes everything when %s cannot be written',
+  async (path) => {
+    await using project = await edited()
+    await chmod(join(project.root, path), 0o444)
+    await project.setPackageManager({
+      registry: second,
+      lockfile: 'package-lock.json',
+    })
+    const before = await project.snapshot()
 
-  expect(result.exitCode).toBe(1)
-  expect(result.stderr).toContain('maratus-components.json')
-  expect(await project.records('formatter')).toHaveLength(1)
-  expect(await project.snapshot()).toEqual(before)
+    const result = await project.run('add', 'menu')
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain('cannot write')
+    expect(result.stderr).toContain(path.split('/').at(-1)!)
+    expect(await project.snapshot()).toEqual(before)
+  },
+)
+
+const theirs = 'theirs\n'
+
+// `Zeta.tsx` is new, and is written after two other files.
+const changing = [
+  'src/components/menu/Item.tsx',
+  'src/components/menu/Zeta.tsx',
+  'src/styles/maratus-theme.css',
+  'maratus-components.json',
+].flatMap((path) =>
+  [undefined, 'tiny'].map((failsOn) => ({
+    path,
+    failsOn,
+    install: failsOn ? 'a failing install' : 'the install',
+  })),
+)
+
+test.concurrent.each(changing)(
+  'PRD-010 PRD-011 keeps what a person writes to $path during $install',
+  async ({ path, failsOn }) => {
+    await using project = await edited()
+    const files = { [join(project.root, path)]: theirs }
+    await project.setPackageManager({
+      registry: second,
+      failsOn,
+      writes: { asked: 'tiny', files },
+    })
+    const before = await project.snapshot()
+
+    const result = await project.run('add', 'menu', '--overwrite')
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain(
+      failsOn ? 'fails on tiny' : 'changed while add ran',
+    )
+    expect(await project.snapshot()).toEqual({ ...before, [path]: theirs })
+  },
+)
+
+test.concurrent('PRD-011 PRD-012 reads the project after the picker', async () => {
+  await using project = await edited()
+  await project.setPackageManager({ registry: second })
+  const terminal = project.runInTerminal('add')
+  await terminal.shows('Components to add')
+  const theme = 'src/styles/maratus-theme.css'
+  const record = await project.readJson('maratus-components.json')
+  record.components.theirs = record.components.menu
+  const dependencies = { clsx: '2.1.1', tiny: '1.0.0' }
+  const mine = {
+    [theme]: '@layer theme {\n  :root {\n    --mine: red;\n  }\n}\n',
+    'package.json': JSON.stringify({ dependencies }),
+    'maratus-components.json': JSON.stringify(record),
+  }
+  for (const [path, content] of Object.entries(mine)) {
+    await writeFile(join(project.root, path), content)
+  }
+  const installs = async () =>
+    (await project.records('package-manager')).filter(
+      ({ cwd }) => cwd === project.root,
+    )
+  const installed = (await installs()).length
+
+  terminal.type(' \r')
+
+  expect(await terminal.exited).toBe(0)
+  const written = await project.snapshot()
+  expect(written[theme]).toContain('--mine')
+  expect(written[theme]).toContain('--ara-2')
+  expect(written['maratus-components.json']).toContain('"theirs"')
+  expect(await installs()).toHaveLength(installed)
 })
 
 test.concurrent("PRD-010 restores a lockfile in a parent folder's workspace", async () => {

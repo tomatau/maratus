@@ -38,6 +38,8 @@ export type PackageManagerScenario = {
   failingCodemod?: string
   /** Puts a folder at `at`, in place of any file, when asked for `asked`. */
   putsFolder?: { asked: string; at: string; holding?: string }
+  /** Files to write, as a person might, while `asked` installs. */
+  writes?: { asked: string; files: Record<string, string> }
   /** Paths in the project to make read-only, when asked for `failsOn`. */
   readOnly?: string[]
   /** Waits to be stopped, after its other effects, when asked for `asked`. */
@@ -119,6 +121,14 @@ export async function runPackageManager(
     await mkdir(folder, { recursive: true })
     if (putsFolder.holding) {
       await writeFile(join(folder, putsFolder.holding), '')
+    }
+  }
+
+  const { writes } = scenario
+  if (writes && installed.has(writes.asked)) {
+    for (const [path, content] of Object.entries(writes.files)) {
+      await mkdir(dirname(path), { recursive: true })
+      await writeFile(path, content)
     }
   }
 

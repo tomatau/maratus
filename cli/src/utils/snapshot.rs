@@ -19,23 +19,20 @@ pub struct Undone<E> {
   pub left: Vec<(PathBuf, io::Error)>,
 }
 
-/// Puts `paths` back as they were unless `change` succeeds, so that no early
-/// return inside it can forget to.
-pub fn restoring<T, E: From<SnapshotError>>(
-  paths: Vec<PathBuf>,
-  change: impl FnOnce() -> Result<T, E>,
+/// Puts each path that `change` keeps back as it was unless `change` succeeds,
+/// so that no early return inside it can forget to.
+pub fn restoring<T, E>(
+  change: impl FnOnce(&mut Snapshot) -> Result<T, E>,
 ) -> Result<T, Undone<E>> {
-  let snapshot = Snapshot::take(paths).map_err(|error| Undone {
-    error: error.into(),
-    left: Vec::new(),
-  })?;
-  change().map_err(|error| Undone {
+  let mut snapshot = Snapshot::default();
+  change(&mut snapshot).map_err(|error| Undone {
     error,
     left: snapshot.restore(),
   })
 }
 
-struct Snapshot {
+#[derive(Default)]
+pub struct Snapshot {
   files: BTreeMap<PathBuf, Held>,
   missing_folders: BTreeSet<PathBuf>,
 }
@@ -48,24 +45,22 @@ pub struct SnapshotError {
 }
 
 impl Snapshot {
-  fn take(paths: Vec<PathBuf>) -> Result<Self, SnapshotError> {
-    let mut snapshot = Self {
-      files: BTreeMap::new(),
-      missing_folders: BTreeSet::new(),
-    };
-    for path in paths {
-      let held = hold(&path).map_err(|source| SnapshotError {
-        path: path.clone(),
-        source,
-      })?;
-      if let Held::Nothing = held {
-        let folders = path.ancestors().skip(1);
-        let missing = folders.take_while(|folder| !folder.exists());
-        snapshot.missing_folders.extend(missing.map(Path::to_owned));
-      }
-      snapshot.files.insert(path, held);
+  /// Holds what `path` is now. The first copy of a path is the one that stays.
+  pub fn keep(&mut self, path: &Path) -> Result<(), SnapshotError> {
+    if self.files.contains_key(path) {
+      return Ok(());
     }
-    Ok(snapshot)
+    let held = hold(path).map_err(|source| SnapshotError {
+      path: path.into(),
+      source,
+    })?;
+    if let Held::Nothing = held {
+      let folders = path.ancestors().skip(1);
+      let missing = folders.take_while(|folder| !folder.exists());
+      self.missing_folders.extend(missing.map(Path::to_owned));
+    }
+    self.files.insert(path.into(), held);
+    Ok(())
   }
 
   fn restore(self) -> Vec<(PathBuf, io::Error)> {
