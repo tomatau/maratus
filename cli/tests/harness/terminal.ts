@@ -9,8 +9,9 @@ const queries: Array<[query: string, answer: string]> = [
 // The same bit on macOS and Linux. Windows has no such flags, and reads as 0.
 const ECHO = 0x8
 
+// Not a bare reset, which Windows' terminal itself opens with.
 // oxlint-disable-next-line no-control-regex -- an escape is what it matches.
-export const colourCode = /\x1b\[[0-9;]*m/
+export const colourCode = /\x1b\[[0-9;]*[1-9][0-9;]*m/
 
 /** Runs a command in a pseudo-terminal, and answers as a terminal does. */
 export function spawnInTerminal(
