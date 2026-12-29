@@ -53,6 +53,7 @@ The code replaces this list once it exists.
   - `placement`: where each file goes, from the style, layout, barrel, and naming options.
   - `imports`: which imports need rewriting, and which npm packages the files need.
   - `theme`: the theme file, with missing tokens added.
+  - `formatting`: the words of `formatCommand`.
   - `record`: `maratus-components.json`, with a hash of each file written.
   - `change`: compares the new files with the record and the project, and returns either
     a complete change or the list of files that block it.

@@ -15,7 +15,8 @@ import { installShim, shimEnv } from '../fakes/shim'
 import { readRecords } from '../fakes/state'
 import { spawnInTerminal } from './terminal'
 
-const packageManagers = ['bun', 'deno', 'npm', 'pnpm', 'yarn']
+// The package managers, and a formatter.
+const onPath = ['bun', 'deno', 'npm', 'pnpm', 'yarn', 'path-format']
 
 export function binaryUnderTest() {
   const binary = process.env.MARATUS_BIN
@@ -27,7 +28,7 @@ export function binaryUnderTest() {
 
 /**
  * A temporary project that runs the binary under test, with fake package
- * managers on `PATH`. Dispose of it with `await using`.
+ * managers and a fake formatter on `PATH`. Dispose of it with `await using`.
  */
 export async function createProject({
   files = {},
@@ -51,7 +52,7 @@ export async function createProject({
   for (const directory of [root, bin, state, temp]) {
     await mkdir(directory)
   }
-  await Promise.all(packageManagers.map((name) => installShim(bin, name)))
+  await Promise.all(onPath.map((name) => installShim(bin, name)))
   await writeFile(join(state, 'scenario.json'), JSON.stringify(packageManager))
   for (const [path, content] of Object.entries(files)) {
     if (path.endsWith('/')) {

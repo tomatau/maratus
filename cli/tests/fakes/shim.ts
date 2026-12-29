@@ -14,7 +14,7 @@ export async function installShim(directory: string, name: string) {
   if (process.platform === 'win32') {
     await writeFile(
       join(directory, `${name}.cmd`),
-      `@"%MARATUS_FAKE_RUNTIME%" "%MARATUS_FAKE_MAIN%" ${name} %*\r\n`,
+      `@set "MARATUS_FAKE_FROM=%~dp0"\r\n@"%MARATUS_FAKE_RUNTIME%" "%MARATUS_FAKE_MAIN%" ${name} %*\r\n`,
     )
     return
   }

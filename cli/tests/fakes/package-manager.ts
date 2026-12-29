@@ -24,6 +24,8 @@ export type PackageManagerScenario = {
   /** Fails, after its other effects, when asked for this package. */
   failsOn?: string
   codemodFailure?: CodemodFailure
+  /** The formatter changes nothing, and fails. */
+  formatterFails?: boolean
   /** What the codemod runner replies to this exact request. */
   codemodExchange?: { request: object; reply: object }
 }
