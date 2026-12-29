@@ -1,23 +1,12 @@
 # Maratus CLI
 
-Minimal Go CLI for Maratus.
+Sets up Maratus in a project, and copies components into it.
 
-## Commands
+A Rust rewrite is replacing the Go CLI here. The Go code is frozen, and goes when the
+rewrite is published.
 
-- `hello` - print hello output
-- `init` - create `maratus.json`
+- What it does: [requirements.md](requirements.md)
+- Where code goes: [docs/architecture.md](docs/architecture.md)
+- How it is tested: [docs/test-design.md](docs/test-design.md)
 
-## Flags
-
-- `--config-file <path>` - config file path used by commands
-- `-cf <path>` - alias for `--config-file`
-
-## Env Vars
-
-- `MARATUS_CONFIG_FILE` - default value for `--config-file` when the flag is not provided
-
-## Dev
-
-- Test: `go test ./...`
-- Build: `go build -o ../bin/maratus .`
-- Run: `../bin/maratus`
+Build it with `just cli-build`, and test it with `just test-integration cli`.
