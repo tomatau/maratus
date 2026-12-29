@@ -6,7 +6,6 @@ use crate::utils::process::Runner;
 use crate::utils::terminal::{self, prompt::PromptError};
 use clap::Args;
 use clap::builder::NonEmptyStringValueParser;
-use std::fmt;
 use std::path::{Path, PathBuf};
 
 /// Each option that a prompt chooses has a flag, which skips the prompt.
@@ -45,37 +44,14 @@ pub struct Options {
     style: Option<Style>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum InitError {
+    #[error("{} already exists; pass --overwrite to replace it", .0.display())]
     ConfigExists(PathBuf),
-    Prompt(PromptError),
-    Files(FilesError),
-}
-
-impl fmt::Display for InitError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::ConfigExists(path) => write!(
-                formatter,
-                "{} already exists; pass --overwrite to replace it",
-                path.display()
-            ),
-            Self::Prompt(error) => write!(formatter, "{error}; no config was saved"),
-            Self::Files(error) => write!(formatter, "{error}; no config was saved"),
-        }
-    }
-}
-
-impl From<PromptError> for InitError {
-    fn from(error: PromptError) -> Self {
-        Self::Prompt(error)
-    }
-}
-
-impl From<FilesError> for InitError {
-    fn from(error: FilesError) -> Self {
-        Self::Files(error)
-    }
+    #[error("{0}; no config was saved")]
+    Prompt(#[from] PromptError),
+    #[error("{0}; no config was saved")]
+    Files(#[from] FilesError),
 }
 
 pub fn run(runner: &Runner, config_file: &Path, options: Options) -> Result<(), InitError> {
@@ -84,6 +60,6 @@ pub fn run(runner: &Runner, config_file: &Path, options: Options) -> Result<(), 
     }
     let ask = !options.yes && terminal::is_interactive();
     let config = prompts::complete(runner, config_file, options, ask)?;
-    files::write(config_file, &config.to_json())?;
+    files::write(config_file, config.to_json())?;
     Ok(())
 }
