@@ -1,13 +1,53 @@
-use crate::config::Config;
+mod prompts;
+
+use crate::config::{Layout, Style};
 use crate::utils::files::{self, FilesError};
-use crate::utils::terminal;
+use crate::utils::terminal::{self, prompt::PromptError};
+use clap::Args;
+use clap::builder::NonEmptyStringValueParser;
 use std::fmt;
 use std::path::{Path, PathBuf};
+
+/// Each option that a prompt chooses has a flag, which skips the prompt.
+#[derive(Args)]
+pub struct Options {
+    /// Save without prompting, with defaults for what no flag sets
+    #[arg(short, long)]
+    yes: bool,
+
+    /// Replace an existing config file
+    #[arg(long)]
+    overwrite: bool,
+
+    /// Source directory, from the config file's folder [default: src]
+    #[arg(long, value_name = "DIR", value_parser = NonEmptyStringValueParser::new())]
+    src_dir: Option<String>,
+
+    /// Components directory, under source [default: components]
+    #[arg(long, value_name = "DIR", value_parser = NonEmptyStringValueParser::new())]
+    components_dir: Option<String>,
+
+    /// Lib directory, under source [default: lib]
+    #[arg(long, value_name = "DIR", value_parser = NonEmptyStringValueParser::new())]
+    lib_dir: Option<String>,
+
+    /// Theme directory, under source [default: styles]
+    #[arg(long, value_name = "DIR", value_parser = NonEmptyStringValueParser::new())]
+    theme_dir: Option<String>,
+
+    /// nested or flat [default: nested]
+    #[arg(long)]
+    layout: Option<Layout>,
+
+    /// css-files, css-modules, or tailwind-css [default: css-files]
+    #[arg(long)]
+    style: Option<Style>,
+}
 
 #[derive(Debug)]
 pub enum InitError {
     ConfigExists(PathBuf),
-    PromptsUnavailable,
+    Prompt(PromptError),
     Files(FilesError),
 }
 
@@ -19,10 +59,15 @@ impl fmt::Display for InitError {
                 "{} already exists; pass --overwrite to replace it",
                 path.display()
             ),
-            Self::PromptsUnavailable => formatter
-                .write_str("init cannot ask questions yet; pass --yes to save the default config"),
-            Self::Files(error) => write!(formatter, "could not save the config: {error}"),
+            Self::Prompt(error) => write!(formatter, "{error}; no config was saved"),
+            Self::Files(error) => write!(formatter, "{error}; no config was saved"),
         }
+    }
+}
+
+impl From<PromptError> for InitError {
+    fn from(error: PromptError) -> Self {
+        Self::Prompt(error)
     }
 }
 
@@ -32,13 +77,12 @@ impl From<FilesError> for InitError {
     }
 }
 
-pub fn run(config_file: &Path, yes: bool, overwrite: bool) -> Result<(), InitError> {
-    if !overwrite && files::exists(config_file)? {
+pub fn run(config_file: &Path, options: Options) -> Result<(), InitError> {
+    if !options.overwrite && files::exists(config_file)? {
         return Err(InitError::ConfigExists(config_file.to_owned()));
     }
-    if !yes && terminal::is_interactive() {
-        return Err(InitError::PromptsUnavailable);
-    }
-    files::write(config_file, &Config::default().to_json())?;
+    let ask = !options.yes && terminal::is_interactive();
+    let config = prompts::complete(config_file, options, ask)?;
+    files::write(config_file, &config.to_json())?;
     Ok(())
 }

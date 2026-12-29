@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fmt;
+use std::str::FromStr;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -51,6 +52,23 @@ pub enum Style {
     CssFiles,
     CssModules,
     TailwindCss,
+}
+
+// So a flag takes the same names as the file.
+impl FromStr for Layout {
+    type Err = serde_json::Error;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Self::deserialize(Value::String(name.into()))
+    }
+}
+
+impl FromStr for Style {
+    type Err = serde_json::Error;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Self::deserialize(Value::String(name.into()))
+    }
 }
 
 #[derive(Debug)]

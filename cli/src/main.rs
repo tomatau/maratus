@@ -1,5 +1,7 @@
+mod clients;
 mod commands;
 mod config;
+mod domains;
 mod utils;
 
 use clap::{CommandFactory, Parser, Subcommand};
@@ -29,15 +31,7 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Initialize Maratus config
-    Init {
-        /// Save the default config without prompting
-        #[arg(short, long)]
-        yes: bool,
-
-        /// Replace an existing config file
-        #[arg(long)]
-        overwrite: bool,
-    },
+    Init(commands::init::Options),
 }
 
 #[expect(clippy::disallowed_methods, reason = "main reads the environment")]
@@ -53,8 +47,8 @@ fn main() -> ExitCode {
         .unwrap_or_else(|| DEFAULT_CONFIG_FILE.into());
 
     let result = match cli.command {
-        Some(Command::Init { yes, overwrite }) => {
-            commands::init::run(&config_file, yes, overwrite).map_err(|error| error.to_string())
+        Some(Command::Init(options)) => {
+            commands::init::run(&config_file, options).map_err(|error| error.to_string())
         }
         None => Cli::command()
             .print_help()

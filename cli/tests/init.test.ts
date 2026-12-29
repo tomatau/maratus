@@ -1,4 +1,5 @@
 // surface: maratus-init
+import type { spawnInTerminal } from './harness/terminal'
 import { expect, test } from 'bun:test'
 import { createProject } from './harness/project'
 import { colourCode } from './harness/terminal'
@@ -16,6 +17,52 @@ const defaults = {
     components: 'match-export',
   },
   style: 'css-files',
+}
+
+// The prompts, by title, in the order they are asked.
+const prompts = [
+  'Source directory',
+  'Components directory',
+  'Lib directory',
+  'Theme directory',
+  'Components layout',
+  'Style mode',
+]
+
+const enter = '\r'
+const down = '\x1b[B'
+const erase = '\x7f'
+const escape = '\x1b'
+const interrupt = '\x03'
+
+/** Sends `keys[n]` to the nth prompt, once it is open. */
+async function answer(
+  init: ReturnType<typeof spawnInTerminal>,
+  keys: string[],
+) {
+  for (const [at, typed] of keys.entries()) {
+    await init.shows(prompts[at]!)
+    init.type(typed)
+  }
+}
+
+const everyFlag = [
+  ['--src-dir', 'app'],
+  ['--components-dir', 'widgets'],
+  ['--lib-dir', 'helpers'],
+  ['--theme-dir', 'look'],
+  ['--layout', 'flat'],
+  ['--style', 'tailwind-css'],
+].flat()
+
+const flagged = {
+  ...defaults,
+  srcDir: 'app',
+  componentsDir: 'widgets',
+  libDir: 'helpers',
+  themeDir: 'look',
+  layout: { kind: 'flat', barrel: false },
+  style: 'tailwind-css',
 }
 
 test.concurrent('PRD-020 saves the default config without a terminal', async () => {
@@ -95,33 +142,154 @@ test.concurrent('PRD-030 prints no colour codes for init into a pipe', async () 
   expect(stdout).not.toMatch(colourCode)
 })
 
-// The Rust CLI has no prompts yet.
-test.todo('PRD-021 saves the answers to the prompts', async () => {
-  await using project = await createProject({
-    files: { 'app/helpers/': '', 'app/look/': '', 'app/widgets/': '' },
-  })
+test.concurrent('PRD-021 saves the answers to the prompts', async () => {
+  await using project = await createProject()
   const init = project.runInTerminal('init')
 
-  // Source, components, lib, theme, layout, then style.
-  for (const answer of [
-    'app',
-    'widgets',
-    'helpers',
-    'look',
-    'flat',
-    'tailwind-css',
-  ]) {
-    await init.shows(answer)
-    init.type(`${answer}\r`)
-  }
+  await answer(
+    init,
+    ['app', 'widgets', 'helpers', 'look', 'flat', 'tailwind-css'].map(
+      (typed) => typed + enter,
+    ),
+  )
+
+  expect(await init.exited).toBe(0)
+  expect(await project.readJson('maratus.json')).toEqual(flagged)
+})
+
+test.concurrent.each(
+  prompts.map((title, at) => ({
+    title,
+    at,
+    // Both ways out, on a text prompt and on a list.
+    key: at % 2 ? escape : interrupt,
+  })),
+)('PRD-022 saves nothing when $title is cancelled', async ({ at, key }) => {
+  await using project = await createProject()
+  const init = project.runInTerminal('init')
+
+  await answer(init, [...Array<string>(at).fill(enter), key])
+
+  expect(await init.exited).not.toBe(0)
+  expect(await project.readTree('.')).toEqual({})
+})
+
+test.concurrent('PRD-022 keeps a layout or style prompt open until an option matches', async () => {
+  await using project = await createProject()
+  const init = project.runInTerminal('init')
+  const refusedThen = (name: string) =>
+    'zzz' + enter + erase.repeat(3) + name + enter
+
+  await answer(init, [
+    enter,
+    enter,
+    enter,
+    enter,
+    refusedThen('flat'),
+    refusedThen('tailwind-css'),
+  ])
 
   expect(await init.exited).toBe(0)
   expect(await project.readJson('maratus.json')).toMatchObject({
-    srcDir: 'app',
-    componentsDir: 'widgets',
-    libDir: 'helpers',
-    themeDir: 'look',
     layout: { kind: 'flat' },
     style: 'tailwind-css',
   })
+})
+
+test.concurrent('PRD-023 offers the directories that are neither hidden nor ignored, and takes a new name', async () => {
+  await using project = await createProject({
+    files: {
+      // Enough of a repository for git to read its ignore rules.
+      '.git/HEAD': 'ref: refs/heads/main\n',
+      '.git/objects/': '',
+      '.git/refs/': '',
+      '.gitignore': 'z-ignored/\ndist/\n',
+      'c-kept/.hidden/': '',
+      'c-kept/dist/': '',
+      'c-kept/cache/': '',
+      'z-ignored/': '',
+    },
+  })
+  const init = project.runInTerminal('init')
+  // The last offered, wherever the cursor starts.
+  const last = down.repeat(9) + enter
+
+  await answer(init, [
+    last,
+    // A new name, though an offered one contains it.
+    'com' + enter,
+    // No hidden directory is offered, so this is a new name.
+    'hid' + last,
+    last,
+    enter,
+    enter,
+  ])
+
+  expect(await init.exited).toBe(0)
+  expect(await project.readJson('maratus.json')).toMatchObject({
+    srcDir: 'c-kept',
+    componentsDir: 'com',
+    libDir: 'hid',
+    // `dist` sorts after it, and is ignored.
+    themeDir: 'cache',
+  })
+})
+
+test.concurrent('NFR-002 sets every prompted option by flag without a terminal', async () => {
+  await using project = await createProject()
+
+  expect(await project.run('init', ...everyFlag)).toMatchObject({
+    exitCode: 0,
+  })
+
+  expect(await project.readJson('maratus.json')).toEqual(flagged)
+})
+
+test.concurrent.each([{ extra: [] }, { extra: ['--yes'] }])(
+  'NFR-002 asks nothing in a terminal for what flags set, with $extra',
+  async ({ extra }) => {
+    await using project = await createProject()
+
+    const init = project.runInTerminal('init', ...everyFlag, ...extra)
+
+    expect(await init.exited).toBe(0)
+    expect(await project.readJson('maratus.json')).toEqual(flagged)
+  },
+)
+
+test.concurrent.each([
+  { flag: '--layout', value: 'round', allowed: ['nested', 'flat'] },
+  {
+    flag: '--style',
+    value: 'sass',
+    allowed: ['css-files', 'css-modules', 'tailwind-css'],
+  },
+  // A directory may have any name but none.
+  { flag: '--src-dir', value: '', allowed: ['a value is required'] },
+  { flag: '--components-dir', value: '', allowed: ['a value is required'] },
+  { flag: '--lib-dir', value: '', allowed: ['a value is required'] },
+  { flag: '--theme-dir', value: '', allowed: ['a value is required'] },
+])(
+  'NFR-002 names $flag and what it allows for a bad value',
+  async ({ flag, value, allowed }) => {
+    await using project = await createProject()
+
+    const result = await project.run('init', flag, value)
+
+    expect(result.exitCode).not.toBe(0)
+    for (const text of [flag, ...allowed]) {
+      expect(result.stderr).toContain(text)
+    }
+    expect(await project.readTree('.')).toEqual({})
+  },
+)
+
+test.concurrent('PRD-030 prints no colour codes in prompts with NO_COLOR', async () => {
+  await using project = await createProject({ env: { NO_COLOR: '1' } })
+  const init = project.runInTerminal('init')
+
+  await answer(init, Array<string>(prompts.length).fill(enter))
+
+  expect(await init.exited).toBe(0)
+  expect(await init.output()).not.toMatch(colourCode)
 })
