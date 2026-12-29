@@ -1,0 +1,134 @@
+import type { PackageManagerScenario } from '../fakes/package-manager'
+import type { FakeName } from '../fakes/state'
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { delimiter, dirname, join, relative, resolve, sep } from 'node:path'
+import { installShim, shimEnv } from '../fakes/shim'
+import { readRecords } from '../fakes/state'
+import { spawnInTerminal } from './terminal'
+
+const packageManagers = ['bun', 'deno', 'npm', 'pnpm', 'yarn']
+
+function binaryUnderTest() {
+  const binary = process.env.MARATUS_BIN
+  if (!binary) {
+    throw new Error('set MARATUS_BIN to the maratus binary under test')
+  }
+  return resolve(binary)
+}
+
+/**
+ * A temporary project that runs the binary under test, with fake package
+ * managers on `PATH`. Dispose of it with `await using`.
+ */
+export async function createProject({
+  files = {},
+  packageManager = { registry: {} },
+}: {
+  /** Contents by path inside the project. A path ending in `/` is a folder. */
+  files?: Record<string, string>
+  packageManager?: PackageManagerScenario
+} = {}) {
+  const binary = binaryUnderTest()
+  const sandbox = await mkdtemp(join(tmpdir(), 'maratus-test-'))
+  const root = join(sandbox, 'project')
+  const bin = join(sandbox, 'bin')
+  const state = join(sandbox, 'state')
+  const temp = join(sandbox, 'tmp')
+
+  for (const directory of [root, bin, state, temp]) {
+    await mkdir(directory)
+  }
+  await Promise.all(packageManagers.map((name) => installShim(bin, name)))
+  await writeFile(join(state, 'scenario.json'), JSON.stringify(packageManager))
+  for (const [path, content] of Object.entries(files)) {
+    if (path.endsWith('/')) {
+      await mkdir(join(root, path), { recursive: true })
+      continue
+    }
+    await mkdir(dirname(join(root, path)), { recursive: true })
+    await writeFile(join(root, path), content)
+  }
+
+  const env: Record<string, string | undefined> = {
+    ...process.env,
+    ...shimEnv,
+    MARATUS_FAKE_STATE: state,
+    MARATUS_CONFIG_FILE: undefined,
+    TMPDIR: temp,
+    TMP: temp,
+    TEMP: temp,
+  }
+  // Windows spells it `Path`, and would otherwise see both.
+  const pathKey =
+    Object.keys(env).find((key) => key.toUpperCase() === 'PATH') ?? 'PATH'
+  env[pathKey] = `${bin}${delimiter}${env[pathKey] ?? ''}`
+
+  const terminals: Array<ReturnType<typeof spawnInTerminal>> = []
+
+  return {
+    async run(...args: string[]) {
+      const child = Bun.spawn([binary, ...args], {
+        cwd: root,
+        env,
+        stdin: 'ignore',
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+      const [stdout, stderr, exitCode] = await Promise.all([
+        new Response(child.stdout).text(),
+        new Response(child.stderr).text(),
+        child.exited,
+      ])
+      return { exitCode, stdout, stderr }
+    },
+
+    runInTerminal(...args: string[]) {
+      const terminal = spawnInTerminal([binary, ...args], { cwd: root, env })
+      terminals.push(terminal)
+      return terminal
+    },
+
+    async readJson(path: string) {
+      return JSON.parse(await readFile(join(root, path), 'utf8'))
+    },
+
+    /** Every file under `directory`, by its `/`-separated project path. */
+    async readTree(directory: string) {
+      const entries = await readdir(join(root, directory), {
+        recursive: true,
+        withFileTypes: true,
+      })
+      return Object.fromEntries(
+        await Promise.all(
+          entries
+            .filter((entry) => entry.isFile())
+            .map(async (entry) => {
+              const path = join(entry.parentPath, entry.name)
+              return [
+                relative(root, path).split(sep).join('/'),
+                await readFile(path, 'utf8'),
+              ]
+            }),
+        ),
+      )
+    },
+
+    /** What a fake was asked, oldest first. */
+    records(fake: FakeName) {
+      return readRecords(state, fake)
+    },
+
+    async [Symbol.asyncDispose]() {
+      await Promise.all(terminals.map((terminal) => terminal.close()))
+      await rm(sandbox, { recursive: true, force: true })
+    },
+  }
+}

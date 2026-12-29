@@ -19,6 +19,11 @@ cli-build output=CLI_BIN:
   go -C cli build -o ../{{output}} .
 
 [group('cli')]
+[group('test')]
+cli-test: cli-build
+  cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_BIN}}" bun test ./tests
+
+[group('cli')]
 [group('build')]
 cli-build-prod output=CLI_BIN:
   go -C cli build -o ../{{output}} -ldflags="-s -w" .

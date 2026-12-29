@@ -1,0 +1,82 @@
+// The CLI waits for a terminal to answer these before it prompts.
+const queries: Array<[query: string, answer: string]> = [
+  // OSC 11, the background colour.
+  ['\x1b]11;?', '\x1b]11;rgb:0000/0000/0000\x1b\\'],
+  // The cursor position.
+  ['\x1b[6n', '\x1b[1;1R'],
+]
+
+// The same bit on macOS and Linux. Windows has no such flags, and reads as 0.
+const ECHO = 0x8
+
+/** Runs a command in a pseudo-terminal, and answers as a terminal does. */
+export function spawnInTerminal(
+  command: string[],
+  options: { cwd: string; env: Record<string, string | undefined> },
+) {
+  const decoder = new TextDecoder()
+  let output = ''
+  let unread = 0
+  const answered = new Map<string, number>()
+  let wake = () => {}
+
+  const child = Bun.spawn(command, {
+    cwd: options.cwd,
+    env: { ...options.env, TERM: 'xterm-256color' },
+    terminal: {
+      // Tall, so no output scrolls away and is drawn again.
+      cols: 100,
+      rows: 100,
+      data(terminal, chunk) {
+        output += decoder.decode(chunk, { stream: true })
+        for (const [query, answer] of queries) {
+          let at = output.indexOf(query, answered.get(query))
+          while (at >= 0) {
+            terminal.write(answer)
+            answered.set(query, at + query.length)
+            at = output.indexOf(query, at + query.length)
+          }
+        }
+        wake()
+      },
+    },
+  })
+  const terminal = child.terminal!
+
+  return {
+    exited: child.exited,
+
+    /**
+     * Waits until output since the last keys includes `text`, and the program
+     * reads keys itself. A terminal that still echoes can lose them.
+     */
+    async shows(text: string) {
+      let exited = false
+      while (
+        !Bun.stripANSI(output.slice(unread)).includes(text) ||
+        terminal.localFlags & ECHO
+      ) {
+        if (exited) {
+          throw new Error(
+            `exited before showing "${text}":\n${Bun.stripANSI(output)}`,
+          )
+        }
+        await Promise.race([
+          new Promise<void>((resolve) => (wake = resolve)),
+          child.exited.then(() => (exited = true)),
+        ])
+      }
+    },
+
+    type(keys: string) {
+      unread = output.length
+      terminal.write(keys)
+    },
+
+    async close() {
+      child.kill()
+      await child.exited
+      terminal.close()
+    },
+  }
+}
