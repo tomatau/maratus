@@ -157,6 +157,7 @@ test.concurrent("PRD-005 does not count a component's devDependencies as declare
             version: '1.0.0',
             files: {
               'package.json': JSON.stringify({
+                version: '1.0.0',
                 devDependencies: { react: '^19.0.0' },
               }),
               'css-files/Menu.tsx': "import 'react'\n",

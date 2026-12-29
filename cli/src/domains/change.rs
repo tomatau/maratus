@@ -1,0 +1,108 @@
+//! What `add` may write without losing the person's work.
+
+use crate::domains::placement::ProjectPath;
+use crate::domains::record::{Record, Since};
+use crate::utils::{hash, paths};
+use std::path::{Path, PathBuf};
+
+pub struct Planned {
+  pub path: ProjectPath,
+  pub incoming: Vec<u8>,
+  /// What the project holds at `path`, if anything.
+  pub on_disk: Option<Vec<u8>>,
+}
+
+/// Only [`change`] builds one, so a blocked file cannot be written.
+pub struct Change {
+  writes: Vec<Write>,
+  record: Record,
+}
+
+struct Write {
+  path: ProjectPath,
+  key: String,
+  contents: Vec<u8>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum ChangeError {
+  #[error("cannot record the path {}", .0.display())]
+  Path(PathBuf),
+  /// Every file that stops the change.
+  #[error("files would be lost")]
+  Blocked(Vec<PathBuf>),
+}
+
+/// Settles each file against `record`, which lives in `folder`.
+pub fn change(
+  mut record: Record,
+  folder: &Path,
+  files: Vec<Planned>,
+  overwrite: bool,
+) -> Result<Change, ChangeError> {
+  let mut writes = Vec::new();
+  let mut blocked = Vec::new();
+  for file in files {
+    let path = file.path.path();
+    let key = paths::slash(&paths::relative(path, folder))
+      .ok_or_else(|| ChangeError::Path(path.into()))?;
+    if let Some(on_disk) = &file.on_disk {
+      if hash::text(on_disk) == hash::text(&file.incoming) {
+        record.set_file(key, &file.incoming, on_disk);
+        continue;
+      }
+      match record.since(&key, on_disk, &file.incoming) {
+        // As `add` left it, so only a new incoming file replaces it.
+        Some(Since {
+          person_changed: false,
+          incoming_changed,
+        }) => {
+          if !incoming_changed {
+            continue;
+          }
+        }
+        _ if overwrite => {}
+        // The person's change stands while there is nothing new.
+        Some(Since {
+          incoming_changed: false,
+          ..
+        }) => continue,
+        _ => {
+          blocked.push(path.into());
+          continue;
+        }
+      }
+    }
+    writes.push(Write {
+      path: file.path,
+      key,
+      contents: file.incoming,
+    });
+  }
+  if !blocked.is_empty() {
+    return Err(ChangeError::Blocked(blocked));
+  }
+  Ok(Change { writes, record })
+}
+
+impl Change {
+  pub fn writes(&self) -> impl Iterator<Item = (&Path, &[u8])> {
+    self
+      .writes
+      .iter()
+      .map(|write| (write.path.path(), write.contents.as_slice()))
+  }
+
+  /// The record to save, where `on_disk` reads back a written file, which
+  /// formatting may have changed.
+  pub fn into_record<E>(
+    mut self,
+    mut on_disk: impl FnMut(&Path) -> Result<Vec<u8>, E>,
+  ) -> Result<Record, E> {
+    for write in self.writes {
+      let left = on_disk(write.path.path())?;
+      self.record.set_file(write.key, &write.contents, &left);
+    }
+    Ok(self.record)
+  }
+}

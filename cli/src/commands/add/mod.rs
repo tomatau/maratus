@@ -6,9 +6,11 @@ use crate::clients::{codemods::CodemodError, package_manager::InstallError};
 use crate::config::ConfigError;
 use crate::domains::{
   catalogue::CatalogueError,
+  change::ChangeError,
   imports::ImportError,
   package::{PackageError, RangeConflict},
   placement::Collision,
+  record::RecordError,
   theme::ThemeError,
 };
 use crate::utils::{
@@ -22,6 +24,10 @@ pub struct Options {
   /// Components to add, by name; with none, pick from a list
   #[arg(value_name = "COMPONENT")]
   names: Vec<String>,
+
+  /// Replace files that you changed, or that add did not write
+  #[arg(long)]
+  overwrite: bool,
 }
 
 pub fn run(
@@ -30,8 +36,9 @@ pub fn run(
   config_file: &Path,
   options: Options,
 ) -> Result<(), AddError> {
-  let input = gather::gather(runner, project, config_file, options)?;
-  let plan = plan::plan(runner, project, &input)?;
+  let overwrite = options.overwrite;
+  let (input, record) = gather::gather(runner, project, config_file, options)?;
+  let plan = plan::plan(runner, project, &input, record, overwrite)?;
   let format_command = &input.config.format_command;
   apply::apply(runner, project, input.manager, format_command, plan)?;
   Ok(())
@@ -55,6 +62,15 @@ pub enum AddError {
   Json(PathBuf, serde_json::Error),
   #[error("cannot update {}: {}", .0.display(), .1)]
   Theme(PathBuf, ThemeError),
+  #[error("cannot use {}: {}", .0.display(), .1)]
+  Record(PathBuf, RecordError),
+  #[error(
+    "nothing was added, because these files were changed, or were not \
+     written by add:{0}\nUse --overwrite to replace them."
+  )]
+  Blocked(String),
+  #[error(transparent)]
+  Change(#[from] ChangeError),
   #[error(transparent)]
   Range(#[from] RangeConflict),
   #[error(transparent)]

@@ -75,7 +75,10 @@ This will install:
 - Integrations with your styling system
 - Required lib and hook features for the component(s)
 - A `maratus-theme.css` where you can wire up theming
-- A `maratus-components.json` for managing component versions
+- A `maratus-components.json` that records component versions, and the files that `add` wrote
+
+Running `add` again keeps the files that you changed. If a file you changed, or one that `add`
+did not write, would be lost, the command stops and lists it. `--overwrite` replaces those files.
 
 ### 4. Update your theme
 

@@ -7,17 +7,20 @@ use super::{
 use crate::clients::codemods::{CodemodRunner, RUNNER_PACKAGE};
 use crate::config::FileNaming;
 use crate::domains::{
+  change::{self, Change, ChangeError, Planned},
   imports,
-  package::{Additions, PackageName, PackagePath},
+  package::{Additions, Kind, PackageName, PackagePath},
   placement::{self, Placement, ProjectPath},
+  record::{Component, Record},
   theme,
 };
-use crate::utils::{files, process::Runner};
+use crate::utils::{files, paths, process::Runner};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub struct Plan {
-  pub files: Vec<(ProjectPath, Vec<u8>)>,
+  pub change: Change,
+  pub record_file: PathBuf,
   /// `name@range` for each npm package the project does not declare.
   pub npm_packages: Vec<String>,
   /// The theme file and its new text, when it changes.
@@ -41,6 +44,8 @@ pub fn plan(
   runner: &Runner,
   project: &Path,
   input: &Input,
+  mut record: Record,
+  overwrite: bool,
 ) -> Result<Plan, AddError> {
   let tokens = input
     .packages
@@ -53,6 +58,7 @@ pub fn plan(
       .map(|text| (input.theme_file.clone(), text));
 
   let placement = Placement::new(&input.config, &input.config_folder);
+  files::check_destination(&input.config_folder, &input.record_file)?;
   let mut staged = BTreeMap::new();
   for package in &input.packages {
     let entries = stage_package(&placement, package)?;
@@ -87,14 +93,44 @@ pub fn plan(
         Body::Script(text) => text.into_bytes(),
         Body::Asset(bytes) => bytes,
       };
-      (file.destination, bytes)
+      let on_disk = files::read_bytes_if_present(file.destination.path())?;
+      Ok(Planned {
+        path: file.destination,
+        incoming: bytes,
+        on_disk,
+      })
     })
-    .collect();
+    .collect::<Result<_, AddError>>()?;
+
+  for package in &input.packages {
+    if let Kind::Component = package.name.kind {
+      let component = Component {
+        package: package.name.installed_as(),
+        version: package.version.clone(),
+        style: input.config.style,
+      };
+      record.set_component(package.name.name.clone(), component);
+    }
+  }
+  let change = change::change(record, &input.config_folder, files, overwrite)
+    .map_err(|error| match error {
+    ChangeError::Blocked(blocked) => AddError::Blocked(list(&blocked, project)),
+    error => error.into(),
+  })?;
   Ok(Plan {
-    files,
+    change,
+    record_file: input.record_file.clone(),
     npm_packages,
     theme,
   })
+}
+
+/// One indented line for each path, as the person would type it.
+fn list(paths: &[PathBuf], project: &Path) -> String {
+  paths
+    .iter()
+    .map(|path| format!("\n  {}", paths::relative(path, project).display()))
+    .collect()
 }
 
 fn stage_package<'a>(
