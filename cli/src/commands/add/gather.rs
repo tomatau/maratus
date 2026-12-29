@@ -7,6 +7,7 @@ use crate::domains::package::{
   Dependencies, Kind, PackageName, PackagePath, ProjectDependencies,
 };
 use crate::domains::placement;
+use crate::domains::record::{self, Record};
 use crate::utils::files;
 use crate::utils::paths::clean;
 use crate::utils::process::Runner;
@@ -24,16 +25,25 @@ pub struct Input {
   pub project_dependencies: ProjectDependencies,
   pub theme_file: PathBuf,
   pub theme: Option<String>,
+  pub record_file: PathBuf,
   pub relative: Codemod,
   pub internal: Codemod,
 }
 
 pub struct FetchedPackage {
   pub name: PackageName,
+  pub version: String,
   pub source: PathBuf,
   pub dependencies: Dependencies,
   pub theme_tokens: Vec<String>,
   pub files: Vec<(PackagePath, Vec<u8>)>,
+}
+
+#[derive(Deserialize)]
+struct PackageJson {
+  version: String,
+  #[serde(flatten)]
+  dependencies: Dependencies,
 }
 
 #[derive(Default, Deserialize)]
@@ -47,13 +57,20 @@ pub fn gather(
   project: &Path,
   config_file: &Path,
   options: Options,
-) -> Result<Input, AddError> {
+) -> Result<(Input, Record), AddError> {
   let config_file = clean(&project.join(config_file));
   let config_folder = config_file.parent().unwrap_or(project).to_owned();
   let text = files::read(&config_file)?
     .ok_or_else(|| AddError::MissingConfig(config_file.clone()))?;
   let config = Config::parse(&text)
     .map_err(|error| AddError::Config(config_file, error))?;
+
+  let record_file = config_folder.join(record::FILE_NAME);
+  let record = match files::read(&record_file)? {
+    Some(text) => Record::parse(&text)
+      .map_err(|error| AddError::Record(record_file.clone(), error))?,
+    None => Record::default(),
+  };
 
   let package_json = project.join("package.json");
   let project_dependencies = match files::read(&package_json)? {
@@ -88,7 +105,7 @@ pub fn gather(
 
   let pending = components.into_iter().map(|(name, _)| name).collect();
   let packages = collect_packages(folder, manager, &config, pending)?;
-  Ok(Input {
+  let input = Input {
     config,
     config_folder,
     workspace,
@@ -97,9 +114,11 @@ pub fn gather(
     project_dependencies,
     theme_file,
     theme,
+    record_file,
     relative,
     internal,
-  })
+  };
+  Ok((input, record))
 }
 
 /// Asks which of the `available` components to add.
@@ -127,8 +146,10 @@ fn collect_packages(
       continue;
     }
     let root = manager.package_path(folder, &name.installed_as())?;
-    let dependencies: Dependencies =
-      read_json(&folder.join(&root).join("package.json"))?;
+    let PackageJson {
+      version,
+      dependencies,
+    } = read_json(&folder.join(&root).join("package.json"))?;
     let meta = match name.kind {
       Kind::Component => read_json(&folder.join(&root).join("meta.json"))?,
       Kind::Lib => Meta::default(),
@@ -149,6 +170,7 @@ fn collect_packages(
       .collect::<Result<_, AddError>>()?;
     packages.push(FetchedPackage {
       name,
+      version,
       source,
       dependencies,
       theme_tokens: meta.theme_tokens,

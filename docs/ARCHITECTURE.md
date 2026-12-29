@@ -5,10 +5,8 @@ Guiding principles live in [`docs/PRINCIPLES.md`](./PRINCIPLES.md). They inform 
 ## Styling
 
 - Source of truth: CSS Modules in component `src/`.
-- CLI aggregates installed component tokens into:
-  - `maratus-components.json`
-  - `maratus-theme.css`
-- `maratus-components.json` also records installed component versions for Maratus-managed upgrade and codemod decisions.
+- CLI aggregates installed component tokens into `maratus-theme.css`.
+- `maratus-components.json` records installed component versions for Maratus-managed upgrade and codemod decisions, and a hash of each file written, so that `add` keeps the consumer's changes.
 - Maratus structurally owns the `maratus-theme.css` file.
 - Consumers may edit token values, but should keep the single generated wrapper block intact.
 

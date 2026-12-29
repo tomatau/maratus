@@ -17,15 +17,18 @@ pub fn apply(
     println!("Installed {}", plan.npm_packages.join(", "));
   }
   let mut written = Vec::new();
-  for (path, contents) in plan.files {
-    files::write(path.path(), contents)?;
-    written.push(paths::relative(path.path(), project));
+  for (path, contents) in plan.change.writes() {
+    files::write(path, contents)?;
+    written.push(paths::relative(path, project));
   }
   if let Some((path, text)) = plan.theme {
     files::write(&path, text)?;
     written.push(paths::relative(&path, project));
   }
   format(runner, project, format_command, &written);
+  // Last, so its hashes are of the files as formatting left them.
+  let record = plan.change.into_record(files::read_bytes)?;
+  files::write(&plan.record_file, record.render())?;
   Ok(())
 }
 

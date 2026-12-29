@@ -106,6 +106,11 @@ export async function createProject({
       return terminal
     },
 
+    /** Changes what the fake package managers do from the next run. */
+    async setPackageManager(scenario: PackageManagerScenario) {
+      await writeFile(join(state, 'scenario.json'), JSON.stringify(scenario))
+    },
+
     async readJson(path: string) {
       return JSON.parse(await readFile(join(root, path), 'utf8'))
     },

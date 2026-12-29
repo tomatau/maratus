@@ -108,6 +108,19 @@ pub fn read_bytes(path: &Path) -> Result<Vec<u8>, FilesError> {
   })
 }
 
+pub fn read_bytes_if_present(
+  path: &Path,
+) -> Result<Option<Vec<u8>>, FilesError> {
+  match fs::read(path) {
+    Ok(bytes) => Ok(Some(bytes)),
+    Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+    Err(source) => Err(FilesError::Read {
+      path: path.to_owned(),
+      source,
+    }),
+  }
+}
+
 /// Returns regular files under a source folder, without following embedded
 /// links.
 pub fn tree(folder: &Path) -> Result<Vec<PathBuf>, FilesError> {
