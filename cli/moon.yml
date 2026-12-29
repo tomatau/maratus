@@ -19,3 +19,9 @@ tasks:
     args:
       - 'test'
       - './...'
+
+  lint:
+    command: 'bunx oxlint tests'
+
+  format-check:
+    command: 'bunx oxfmt --check tests'
