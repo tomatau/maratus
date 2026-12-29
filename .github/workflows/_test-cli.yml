@@ -1,0 +1,52 @@
+name: _Test CLI
+
+on:
+  workflow_call:
+    inputs:
+      cli-platform-matrix:
+        required: true
+        type: string
+
+# This moon release, and the proto it installs, still look for their plugins
+# under the old `moonrepo` name.
+env:
+  MOON_BUILTIN_REGISTRY_NAMESPACE: titon
+  PROTO_BUILTIN_REGISTRY_NAMESPACE: titon
+
+jobs:
+  test-cli:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(inputs.cli-platform-matrix) }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Moon toolchain
+        uses: titon/setup-toolchain@v0
+        with:
+          auto-install: true
+          auto-setup: true
+
+      - name: Download platform package artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.package }}
+          path: packages/${{ matrix.package }}
+
+      - name: Restore CLI executable bit
+        run: chmod +x "packages/${{ matrix.package }}/bin/${{ matrix.binary }}"
+
+      # Run from `cli`, so the root bunfig's DOM preload does not apply.
+      - name: Run CLI functional tests
+        working-directory: cli
+        env:
+          MARATUS_BIN: ../packages/${{ matrix.package }}/bin/${{ matrix.binary }}
+        run: bun test ./tests
