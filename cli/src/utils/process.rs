@@ -5,7 +5,7 @@
 
 use std::ffi::OsStr;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 pub struct Runner {
@@ -35,8 +35,21 @@ impl Runner {
     }
 }
 
+/// The file in `folder` that runs as `name`. Windows needs its extension.
+pub fn program_in(folder: &Path, name: &str) -> Option<PathBuf> {
+    let extensions: &[&str] = if cfg!(windows) {
+        &[".exe", ".cmd"]
+    } else {
+        &[""]
+    };
+    extensions
+        .iter()
+        .map(|extension| folder.join(format!("{name}{extension}")))
+        .find(|path| path.is_file())
+}
+
 #[cfg(windows)]
-fn windows_program(program: &Path) -> std::path::PathBuf {
+fn windows_program(program: &Path) -> PathBuf {
     if program.extension().is_some() {
         return program.into();
     }

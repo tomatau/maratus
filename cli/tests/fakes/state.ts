@@ -1,7 +1,7 @@
 import { appendFile, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-export type FakeName = 'package-manager' | 'codemod-runner'
+export type FakeName = 'package-manager' | 'codemod-runner' | 'formatter'
 
 export async function record(state: string, fake: FakeName, entry: object) {
   await appendFile(join(state, `${fake}.jsonl`), `${JSON.stringify(entry)}\n`)

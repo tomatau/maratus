@@ -30,7 +30,8 @@ pub fn run(
 ) -> Result<(), AddError> {
     let input = gather::gather(runner, project, config_file, options)?;
     let plan = plan::plan(runner, project, &input)?;
-    apply::apply(runner, project, input.manager, plan)?;
+    let format_command = &input.config.format_command;
+    apply::apply(runner, project, input.manager, format_command, plan)?;
     Ok(())
 }
 
