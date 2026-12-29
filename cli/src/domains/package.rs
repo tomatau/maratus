@@ -126,18 +126,22 @@ impl<'a> Additions<'a> {
         range: &'a str,
         by: &'a PackageName,
     ) -> Result<(), RangeConflict> {
-        match self.0.get(name) {
-            Some(&(first, first_by)) if first != range => Err(RangeConflict {
-                name: name.to_owned(),
-                first: format!("{} declares {first}", first_by.installed_as()),
-                second: format!("{} declares {range}", by.installed_as()),
-            }),
-            Some(_) => Ok(()),
-            None => {
-                self.0.insert(name.to_owned(), (range, by));
-                Ok(())
-            }
-        }
+        let wanted = match self.0.get(name) {
+            None => (range, by),
+            Some(&(first, first_by)) => match narrower(first, range) {
+                Some(chosen) if chosen == first => (first, first_by),
+                Some(_) => (range, by),
+                None => {
+                    return Err(RangeConflict {
+                        name: name.to_owned(),
+                        first: format!("{} declares {first}", first_by.installed_as()),
+                        second: format!("{} declares {range}", by.installed_as()),
+                    });
+                }
+            },
+        };
+        self.0.insert(name.to_owned(), wanted);
+        Ok(())
     }
 
     pub fn specs(self) -> Vec<String> {
@@ -146,6 +150,28 @@ impl<'a> Additions<'a> {
             .map(|(name, (range, _))| format!("{name}@{range}"))
             .collect()
     }
+}
+
+/// The range whose versions all satisfy the other too. Only equal ranges, and
+/// carets of one major version, are compared.
+fn narrower<'a>(first: &'a str, second: &'a str) -> Option<&'a str> {
+    if first == second {
+        return Some(first);
+    }
+    let (first_floor, second_floor) = (caret_floor(first)?, caret_floor(second)?);
+    (first_floor[0] == second_floor[0]).then_some(if first_floor > second_floor {
+        first
+    } else {
+        second
+    })
+}
+
+/// `^1.2.3` as its numbers. A `^0` range is narrower than a major, so it has none.
+fn caret_floor(range: &str) -> Option<[u64; 3]> {
+    let parts = range.strip_prefix('^')?.split('.');
+    let numbers: Vec<u64> = parts.map(str::parse).collect::<Result<_, _>>().ok()?;
+    let floor: [u64; 3] = numbers.try_into().ok()?;
+    (floor[0] > 0).then_some(floor)
 }
 
 #[derive(Debug, thiserror::Error)]
