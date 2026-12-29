@@ -11,13 +11,13 @@ use crate::domains::{
     placement::Collision,
     theme::ThemeError,
 };
-use crate::utils::{files::FilesError, process::Runner};
+use crate::utils::{files::FilesError, process::Runner, terminal::prompt::PromptError};
 use clap::Args;
 use std::path::{Path, PathBuf};
 
 #[derive(Args)]
 pub struct Options {
-    /// Components to add, by name
+    /// Components to add, by name; with none, pick from a list
     #[arg(value_name = "COMPONENT")]
     names: Vec<String>,
 }
@@ -40,8 +40,12 @@ pub enum AddError {
     MissingConfig(PathBuf),
     #[error("{}: {}", .0.display(), .1)]
     Config(PathBuf, ConfigError),
-    #[error("name at least one component to add")]
-    NoNames,
+    #[error("name at least one component to add, from: {0}")]
+    NoNames(String),
+    #[error("no components were selected; nothing was added")]
+    NothingSelected,
+    #[error("{0}; nothing was added")]
+    Prompt(#[from] PromptError),
     #[error("missing {}", .0.display())]
     MissingFile(PathBuf),
     #[error("cannot read {}: {}", .0.display(), .1)]

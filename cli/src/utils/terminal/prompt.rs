@@ -2,7 +2,7 @@
 //! turns colour off.
 
 use inquire::autocompletion::Replacement;
-use inquire::{Autocomplete, CustomUserError, InquireError, Select, Text};
+use inquire::{Autocomplete, CustomUserError, InquireError, MultiSelect, Select, Text};
 use std::fmt;
 
 #[derive(Debug, thiserror::Error)]
@@ -35,6 +35,17 @@ pub fn text(
 /// none match.
 pub fn select<T: fmt::Display>(title: &'static str, options: Vec<T>) -> Result<T, PromptError> {
     Select::new(title, options)
+        .prompt()
+        .map_err(|source| failure(title, source))
+}
+
+/// Asks for any number of `options`, in the order listed. Typing filters them.
+pub fn multi_select<T: fmt::Display>(
+    title: &'static str,
+    options: Vec<T>,
+) -> Result<Vec<T>, PromptError> {
+    MultiSelect::new(title, options)
+        .with_help_message("Space toggles, Enter confirms, Esc cancels, type to filter")
         .prompt()
         .map_err(|source| failure(title, source))
 }

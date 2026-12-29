@@ -79,6 +79,10 @@ impl Catalogue {
             .collect()
     }
 
+    pub fn names(&self) -> Vec<String> {
+        self.components.keys().cloned().collect()
+    }
+
     pub fn codemod(&self, name: &'static str) -> Result<&Codemod, CatalogueError> {
         self.codemods
             .get(name)
