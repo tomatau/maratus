@@ -2,6 +2,7 @@ mod prompts;
 
 use crate::config::{Layout, Style};
 use crate::utils::files::{self, FilesError};
+use crate::utils::process::Runner;
 use crate::utils::terminal::{self, prompt::PromptError};
 use clap::Args;
 use clap::builder::NonEmptyStringValueParser;
@@ -77,12 +78,12 @@ impl From<FilesError> for InitError {
     }
 }
 
-pub fn run(config_file: &Path, options: Options) -> Result<(), InitError> {
+pub fn run(runner: &Runner, config_file: &Path, options: Options) -> Result<(), InitError> {
     if !options.overwrite && files::exists(config_file)? {
         return Err(InitError::ConfigExists(config_file.to_owned()));
     }
     let ask = !options.yes && terminal::is_interactive();
-    let config = prompts::complete(config_file, options, ask)?;
+    let config = prompts::complete(runner, config_file, options, ask)?;
     files::write(config_file, &config.to_json())?;
     Ok(())
 }

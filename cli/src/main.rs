@@ -7,6 +7,7 @@ mod utils;
 use clap::{CommandFactory, Parser, Subcommand};
 use std::path::PathBuf;
 use std::process::ExitCode;
+use utils::process::Runner;
 
 const CONFIG_FILE_VARIABLE: &str = "MARATUS_CONFIG_FILE";
 const DEFAULT_CONFIG_FILE: &str = "maratus.json";
@@ -21,7 +22,6 @@ struct Cli {
 
     /// Show each external command that runs
     #[arg(long, global = true)]
-    #[expect(dead_code, reason = "`add` runs the first external commands")]
     debug: bool,
 
     #[command(subcommand)]
@@ -46,9 +46,10 @@ fn main() -> ExitCode {
         })
         .unwrap_or_else(|| DEFAULT_CONFIG_FILE.into());
 
+    let runner = Runner::new(cli.debug);
     let result = match cli.command {
         Some(Command::Init(options)) => {
-            commands::init::run(&config_file, options).map_err(|error| error.to_string())
+            commands::init::run(&runner, &config_file, options).map_err(|error| error.to_string())
         }
         None => Cli::command()
             .print_help()
