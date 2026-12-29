@@ -36,6 +36,11 @@ jobs:
           auto-install: true
           auto-setup: true
 
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          components: clippy,rustfmt
+
       - name: Run affected lint, format, and type checks
         run: |
           moon ci :lint :format-check :typecheck \

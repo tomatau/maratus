@@ -1,6 +1,6 @@
 // surface: maratus
 import { expect, test } from 'bun:test'
-import { createProject } from './harness/project'
+import { binaryUnderTest, createProject } from './harness/project'
 import { colourCode } from './harness/terminal'
 
 test.concurrent('PRD-025 prints help when run with no arguments', async () => {
@@ -28,4 +28,13 @@ test.concurrent('PRD-030 prints no colour codes in a terminal when NO_COLOR is s
 
   expect(output).toContain('Usage')
   expect(output).not.toMatch(colourCode)
+})
+
+test.concurrent('NFR-001 the gzipped binary stays under 1.5 MB', async () => {
+  const binary = await Bun.file(binaryUnderTest()).bytes()
+
+  const size = Bun.gzipSync(binary, { level: 9 }).byteLength
+
+  console.log(`gzipped binary: ${size} bytes`)
+  expect(size).toBeLessThan(1_500_000)
 })
