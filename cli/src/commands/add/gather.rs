@@ -137,10 +137,9 @@ fn pick(available: Vec<String>) -> Result<Vec<String>, AddError> {
   if !terminal::is_interactive() {
     return Err(AddError::NoNames(available.join(", ")));
   }
-  interrupt::check()?;
   let picked = interrupt::ending_the_process(|| {
     prompt::multi_select("Components to add", available)
-  })?;
+  })??;
   if picked.is_empty() {
     return Err(AddError::NothingSelected);
   }

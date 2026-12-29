@@ -23,11 +23,30 @@ pub fn watch() -> io::Result<()> {
 
 /// Runs a blocking `wait` that cannot be told to stop, so an interrupt ends the
 /// process instead. Hold nothing that would need undoing or removing over it.
-pub fn ending_the_process<T>(wait: impl FnOnce() -> T) -> T {
-  DEADLY.store(true, Ordering::SeqCst);
-  let result = wait();
-  DEADLY.store(false, Ordering::SeqCst);
-  result
+/// One noted before now stops it from running.
+pub fn ending_the_process<T>(
+  wait: impl FnOnce() -> T,
+) -> Result<T, Interrupted> {
+  let _deadly = Deadly::new();
+  // Checked once deadly, so that no interrupt falls between the two.
+  check()?;
+  Ok(wait())
+}
+
+/// Lets an interrupt end the process while it lives.
+struct Deadly;
+
+impl Deadly {
+  fn new() -> Self {
+    DEADLY.store(true, Ordering::SeqCst);
+    Self
+  }
+}
+
+impl Drop for Deadly {
+  fn drop(&mut self) {
+    DEADLY.store(false, Ordering::SeqCst);
+  }
 }
 
 pub fn pending() -> bool {
