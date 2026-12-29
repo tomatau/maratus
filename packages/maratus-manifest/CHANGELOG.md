@@ -1,5 +1,13 @@
 # @maratus/manifest
 
+## 0.8.8
+
+### Patch Changes
+
+- c7a3e9c: Renames the `UseSeparatorProps` type to `UseSeparatorOptions`, and exports `SeparatorMode`. Update any import of `UseSeparatorProps` to the new name.
+- c7a3e9c: - `Separator` no longer renders `as` as an HTML attribute.
+  - A vertical `<Separator as="hr">` now sets `aria-orientation="vertical"`. The `orientation` prop alone sets `aria-orientation`, so a consumer's own value no longer applies.
+
 ## 0.8.7
 
 ### Patch Changes
