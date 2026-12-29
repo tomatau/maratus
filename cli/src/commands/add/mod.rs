@@ -5,12 +5,8 @@ mod plan;
 use crate::clients::{codemods::CodemodError, package_manager::InstallError};
 use crate::config::ConfigError;
 use crate::domains::{
-  catalogue::CatalogueError,
-  change::ChangeError,
-  imports::ImportError,
-  package::{PackageError, RangeConflict},
-  placement::Collision,
-  record::RecordError,
+  catalogue::CatalogueError, change::ChangeError, imports::ImportError,
+  package::PackageError, placement::Collision, record::RecordError,
   theme::ThemeError,
 };
 use crate::utils::{
@@ -97,8 +93,6 @@ pub enum AddError {
   Stopped(#[from] Interrupted),
   #[error("interrupted; nothing was changed")]
   NothingChanged,
-  #[error(transparent)]
-  Range(#[from] RangeConflict),
   #[error(transparent)]
   Files(#[from] FilesError),
   #[error(transparent)]

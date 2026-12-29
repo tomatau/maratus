@@ -127,14 +127,15 @@ impl<'a> Additions<'a> {
     name: &str,
     range: &'a str,
     by: &'a PackageName,
-  ) -> Result<(), RangeConflict> {
+  ) -> Result<(), PackageError> {
+    check_spec(name, range, by)?;
     let wanted = match self.0.get(name) {
       None => (range, by),
       Some(&(first, first_by)) => match narrower(first, range) {
         Some(chosen) if chosen == first => (first, first_by),
         Some(_) => (range, by),
         None => {
-          return Err(RangeConflict {
+          return Err(PackageError::RangeConflict {
             name: name.to_owned(),
             first: format!("{} declares {first}", first_by.installed_as()),
             second: format!("{} declares {range}", by.installed_as()),
@@ -153,6 +154,45 @@ impl<'a> Additions<'a> {
       .map(|(name, (range, _))| format!("{name}@{range}"))
       .collect()
   }
+}
+
+/// Both go to the package manager as typed, so neither may be a flag, a URL, a
+/// path, or what a Windows shell would expand.
+fn check_spec(
+  name: &str,
+  range: &str,
+  by: &PackageName,
+) -> Result<(), PackageError> {
+  if npm_name(name) && version_range(range) {
+    return Ok(());
+  }
+  Err(PackageError::UnsafeSpec {
+    spec: format!("{name}@{range}"),
+    by: by.installed_as(),
+  })
+}
+
+fn npm_name(name: &str) -> bool {
+  let part = |part: &str| {
+    !part.is_empty()
+      && !part.starts_with('.')
+      && part
+        .bytes()
+        .all(|c| c.is_ascii_alphanumeric() || b"-._~".contains(&c))
+  };
+  match name.strip_prefix('@') {
+    Some(scoped) => scoped
+      .split_once('/')
+      .is_some_and(|(scope, name)| part(scope) && part(name)),
+    None => !name.starts_with('-') && part(name),
+  }
+}
+
+/// The characters of semver ranges, and of tags.
+fn version_range(range: &str) -> bool {
+  range
+    .bytes()
+    .all(|c| c.is_ascii_alphanumeric() || b" .-+^~<>=|*".contains(&c))
 }
 
 /// The range whose versions all satisfy the other too. Only equal ranges, and
@@ -180,19 +220,22 @@ fn caret_floor(range: &str) -> Option<[u64; 3]> {
 }
 
 #[derive(Debug, thiserror::Error)]
-#[error("cannot choose a range for {name}: {first}, and {second}")]
-pub struct RangeConflict {
-  name: String,
-  first: String,
-  second: String,
-}
-
-#[derive(Debug, thiserror::Error)]
 pub enum PackageError {
   #[error("invalid internal package name '{0}'")]
   InvalidName(String),
   #[error("invalid package path {}", .0.display())]
   InvalidPath(PathBuf),
+  #[error("cannot choose a range for {name}: {first}, and {second}")]
+  RangeConflict {
+    name: String,
+    first: String,
+    second: String,
+  },
+  #[error(
+    "cannot install '{spec}', which {by} declares: it needs an npm package \
+     name and a version range"
+  )]
+  UnsafeSpec { spec: String, by: String },
 }
 
 #[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
@@ -205,7 +248,10 @@ impl PackagePath {
         if let std::path::Component::Normal(name) = part {
           name
             .to_str()
-            .is_some_and(|name| !name.contains(['\\', ':']))
+            // A leading `-` would reach the formatter as a flag.
+            .is_some_and(|name| {
+              !name.starts_with('-') && !name.contains(['\\', ':'])
+            })
         } else {
           false
         }

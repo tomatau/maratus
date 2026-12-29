@@ -90,6 +90,22 @@ function declaring(name: string) {
 
 const flag = '--prefix=..'
 
+/** A `menu` that imports the npm package `name`, declared with `range`. */
+function needing(name: string, range: string) {
+  const source = `import '${name}'\n`
+  return menu({ source, peerDependencies: { [name]: range } })
+}
+
+const unsafeSpecs = [
+  ['clsx', 'file:../outside'],
+  ['clsx', 'https://example.invalid/clsx.tgz'],
+  ['clsx', 'owner/repository'],
+  ['clsx', '%PATH%'],
+  ['clsx', '1" && echo'],
+  ['clsx', '1\n2'],
+  ['clsx pwn', '1.0.0'],
+] as const
+
 const hostile: Array<{
   sends: string
   add?: string
@@ -119,15 +135,30 @@ const hostile: Array<{
     },
     said: 'rewrite-relative-imports',
   },
+  ...unsafeSpecs.map(([name, range]) => ({
+    sends: `the npm package ${JSON.stringify(`${name}@${range}`)}`,
+    scenario: { registry: needing(name, range) },
+    said: 'cannot install',
+  })),
+  {
+    sends: 'a file named as a flag',
+    scenario: {
+      registry: registryOf({
+        components: {
+          menu: {
+            version: '1.0.0',
+            files: { 'css-files/--config=evil.tsx': '' },
+          },
+        },
+        libs: {},
+      }),
+    },
+    said: 'invalid package path --config=evil.tsx',
+  },
   {
     // The install would read it as a flag that moves where it writes.
     sends: 'an npm package named as a flag',
-    scenario: {
-      registry: menu({
-        source: `import '${flag}'\n`,
-        peerDependencies: { [flag]: '1.0.0' },
-      }),
-    },
+    scenario: { registry: needing(flag, '1.0.0') },
     said: flag,
   },
 ]
@@ -178,6 +209,26 @@ test.concurrent.each(links)(
     expect(await everything(project)).toEqual(before)
   },
 )
+
+test.concurrent('NFR-003 does not copy from a source folder that is a symlink', async () => {
+  await using project = await newProject({ registry: {} })
+  const outside = join(project.root, '..', 'outside')
+  await project.setPackageManager({
+    registry: registryOf({
+      components: {
+        menu: { version: '1.0.0', links: { 'css-files': outside } },
+      },
+      libs: {},
+    }),
+  })
+  const before = await everything(project)
+
+  const result = await project.run('add', 'menu')
+
+  expect(result.exitCode).toBe(1)
+  expect(result.stderr).toContain('cannot copy through')
+  expect(await everything(project)).toEqual(before)
+})
 
 test.concurrent('NFR-003 writes to a componentsDir that the person puts outside the project', async () => {
   await using project = await newProject(
