@@ -5,6 +5,7 @@
 
 //! What files held before a change, to put back if the change fails.
 
+mod disk;
 mod held;
 
 use held::{Held, hold, put_back};

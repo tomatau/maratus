@@ -295,40 +295,39 @@ const behind = (project: { root: string }, name: string) =>
 // Windows asks for a privilege to link a file.
 const linking = test.skipIf(process.platform === 'win32')
 
-linking.concurrent(
-  'PRD-010 keeps each link, and restores what is behind it',
-  async () => {
-    const links = {
-      // The install replaces this one with a file.
-      'package.json': 'shared.json',
-      // It writes through this one.
-      'package-lock.json': 'lock.json',
-      // It writes through this one, to make its target.
-      'deno.lock': 'absent.lock',
-      // It leaves this one alone.
-      'pnpm-workspace.yaml': 'absent.yaml',
-    }
-    for (const lockfile of ['package-lock.json', 'deno.lock']) {
-      await using project = await linked(links, {
-        'shared.json': manifest,
-        'lock.json': 'mine\n',
-      })
-      await project.setPackageManager({
-        registry: second,
-        failsOn: 'tiny',
-        lockfile,
-      })
+const links = {
+  // The install replaces this one with a file.
+  'package.json': 'shared.json',
+  // It writes through this one.
+  'package-lock.json': 'lock.json',
+  // It writes through this one, to make its target.
+  'deno.lock': 'absent.lock',
+  // It leaves this one alone.
+  'pnpm-workspace.yaml': 'absent.yaml',
+}
 
-      expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 1 })
+linking.concurrent.each(['package-lock.json', 'deno.lock'])(
+  'PRD-010 keeps each link, and restores what is behind %s',
+  async (lockfile) => {
+    await using project = await linked(links, {
+      'shared.json': manifest,
+      'lock.json': 'mine\n',
+    })
+    await project.setPackageManager({
+      registry: second,
+      failsOn: 'tiny',
+      lockfile,
+    })
 
-      for (const [path, name] of Object.entries(links)) {
-        expect(await readlink(join(project.root, path))).toBe(`../${name}`)
-      }
-      expect(await behind(project, 'shared.json').text()).toBe(manifest)
-      expect(await behind(project, 'lock.json').text()).toBe('mine\n')
-      expect(await behind(project, 'absent.lock').exists()).toBe(false)
-      expect(await behind(project, 'absent.yaml').exists()).toBe(false)
+    expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 1 })
+
+    for (const [path, name] of Object.entries(links)) {
+      expect(await readlink(join(project.root, path))).toBe(`../${name}`)
     }
+    expect(await behind(project, 'shared.json').text()).toBe(manifest)
+    expect(await behind(project, 'lock.json').text()).toBe('mine\n')
+    expect(await behind(project, 'absent.lock').exists()).toBe(false)
+    expect(await behind(project, 'absent.yaml').exists()).toBe(false)
   },
 )
 
