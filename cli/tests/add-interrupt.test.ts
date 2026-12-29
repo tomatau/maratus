@@ -135,7 +135,7 @@ test.skipIf(!unix)("PRD-029 stops the child's own child too", async () => {
   await expectUndone(project, before, pids)
 })
 
-// Windows only: it has no process group to signal elsewhere at a terminal.
+// Windows only: at a Unix terminal, no group holds the child's own child.
 test.skipIf(unix)(
   "PRD-029 stops a child's child that ignores Ctrl-C",
   async () => {
