@@ -114,7 +114,10 @@ pub fn plan(
   }
   let change = change::change(record, &input.config_folder, files, overwrite)
     .map_err(|error| match error {
-    ChangeError::Blocked(blocked) => AddError::Blocked(list(&blocked, project)),
+    ChangeError::Blocked(blocked) => {
+      let shown = blocked.iter().map(|path| paths::relative(path, project));
+      AddError::blocked(shown)
+    }
     error => error.into(),
   })?;
   Ok(Plan {
@@ -123,14 +126,6 @@ pub fn plan(
     npm_packages,
     theme,
   })
-}
-
-/// One indented line for each path, as the person would type it.
-fn list(paths: &[PathBuf], project: &Path) -> String {
-  paths
-    .iter()
-    .map(|path| format!("\n  {}", paths::relative(path, project).display()))
-    .collect()
 }
 
 fn stage_package<'a>(

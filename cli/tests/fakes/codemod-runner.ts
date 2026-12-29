@@ -11,8 +11,14 @@ export async function runCodemodRunner(state: string, args: string[]) {
   const request = JSON.parse(await readFile(requestPath, 'utf8'))
   await record(state, 'codemod-runner', { request, cwd: process.cwd() })
 
-  const { codemodFailure, codemodExchange }: PackageManagerScenario =
-    JSON.parse(await readFile(join(state, 'scenario.json'), 'utf8'))
+  const scenario: PackageManagerScenario = JSON.parse(
+    await readFile(join(state, 'scenario.json'), 'utf8'),
+  )
+  const { failingCodemod, codemodExchange } = scenario
+  const codemodFailure =
+    !failingCodemod || failingCodemod === request.codemodPackageName
+      ? scenario.codemodFailure
+      : undefined
   if (codemodFailure === 'failure') {
     console.error('the fake codemod refused its input')
     process.exit(1)

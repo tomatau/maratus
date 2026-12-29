@@ -1,0 +1,226 @@
+// surface: maratus-add
+import type { PackageManagerScenario } from './fakes/package-manager'
+import { expect, test } from 'bun:test'
+import { chmod, stat, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { createProject } from './harness/project'
+import { registryOf } from './harness/registry'
+
+const config = {
+  srcDir: 'src',
+  componentsDir: 'components',
+  formatCommand: 'path-format',
+}
+const menu = 'src/components/menu/Menu.tsx'
+const manifest = '{"name":"app"}\n'
+
+/**
+ * `menu`, which needs a lib, npm packages, a codemod, and a theme. An
+ * `itemImport` of the lib needs the other codemod too.
+ */
+function release(number: 1 | 2, itemImport = '') {
+  const version = `${number}.0.0`
+  const extra: Record<string, string> =
+    number === 2 ? { 'css-files/Zeta.tsx': "import 'tiny'\n" } : {}
+  return {
+    clsx: { version: '2.1.1' },
+    tiny: { version: '1.0.0' },
+    ...registryOf({
+      components: {
+        menu: {
+          version,
+          dependencies: { '@maratus-lib/props': version },
+          peerDependencies: { clsx: '^2.1.1', tiny: '^1.0.0' },
+          files: {
+            'meta.json': JSON.stringify({ themeTokens: [`--ara-${number}`] }),
+            // The same at both releases, so a person's edit to it can stay.
+            'css-files/Menu.tsx': "import 'clsx'\nimport './Item'\n",
+            'css-files/Item.tsx': `${itemImport}// ${number}\n`,
+            ...extra,
+          },
+        },
+      },
+      libs: {
+        props: {
+          version,
+          files: { 'src/props.ts': `export const props = ${number}\n` },
+        },
+      },
+    }),
+  }
+}
+const [first, second] = [release(1), release(2)]
+
+function newProject(files: Record<string, string> = {}) {
+  return createProject({
+    files: {
+      'maratus.json': JSON.stringify(config),
+      'package.json': manifest,
+      ...files,
+    },
+    packageManager: { registry: first },
+  })
+}
+
+/** A project that already has `menu`, with `Menu.tsx` since edited. */
+async function edited() {
+  const project = await newProject()
+  expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 0 })
+  await writeFile(join(project.root, menu), 'mine\n')
+  await writeFile(join(project.root, 'package.json'), manifest)
+  return project
+}
+
+const projects = [
+  { name: 'a new project', create: () => newProject(), flags: [] },
+  { name: 'edited files', create: edited, flags: [] },
+  { name: '--overwrite', create: edited, flags: ['--overwrite'] },
+]
+
+/** A folder where `add` is about to write a file. */
+const inTheWay = (at: string) => ({ putsFolder: { asked: 'tiny', at } })
+
+const failures: Array<{
+  at: string
+  scenario: Partial<PackageManagerScenario>
+}> = [
+  { at: 'the manifest fetch', scenario: { failsOn: '@maratus/manifest' } },
+  {
+    at: 'the package fetch',
+    scenario: { failsOn: '@maratus-registry/menu' },
+  },
+  {
+    at: 'the relative imports codemod',
+    scenario: {
+      codemodFailure: 'failure',
+      failingCodemod: '@maratus-codemod/rewrite-relative-imports',
+    },
+  },
+  {
+    at: 'the internal imports codemod',
+    scenario: {
+      registry: release(2, "import '@maratus-lib/props'\n"),
+      codemodFailure: 'failure',
+      failingCodemod: '@maratus-codemod/rewrite-internal-imports',
+    },
+  },
+  {
+    at: 'the project install, after it edits files',
+    scenario: { failsOn: 'tiny', lockfile: 'package-lock.json' },
+  },
+  // The files are written in the order of their paths, then the theme, and
+  // the record last.
+  ...['src/components/menu/Zeta.tsx', 'src/styles/maratus-theme.css'].map(
+    (path) => ({
+      at: `the write of ${path}`,
+      scenario: { ...inTheWay(path), lockfile: 'package-lock.json' },
+    }),
+  ),
+]
+
+const cases = failures.flatMap((failure) =>
+  projects.map((project) => ({ ...failure, ...project })),
+)
+
+test.concurrent.each(
+  // An edited project already has a theme file, which cannot become a folder.
+  cases.filter(
+    ({ at, create }) => !(at.endsWith('theme.css') && create === edited),
+  ),
+)(
+  'PRD-009 PRD-010 PRD-013 leaves $name as it was after a failure at $at',
+  async ({ create, flags, scenario }) => {
+    await using project = await create()
+    await project.setPackageManager({ registry: second, ...scenario })
+    const before = await project.snapshot()
+
+    const result = await project.run('add', 'menu', ...flags)
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toStartWith('error: ')
+    expect(result.stdout).not.toContain('Installed')
+    expect(await project.snapshot()).toEqual(before)
+  },
+)
+
+test.concurrent('PRD-010 undoes everything when the record cannot be saved', async () => {
+  await using project = await newProject()
+  await project.setPackageManager({
+    registry: second,
+    ...inTheWay('maratus-components.json'),
+  })
+  const before = await project.snapshot()
+
+  const result = await project.run('add', 'menu')
+
+  expect(result.exitCode).toBe(1)
+  expect(result.stderr).toContain('maratus-components.json')
+  expect(await project.records('formatter')).toHaveLength(1)
+  expect(await project.snapshot()).toEqual(before)
+})
+
+test.concurrent("PRD-010 restores a lockfile in a parent folder's workspace", async () => {
+  await using project = await newProject({ '../yarn.lock': 'root\n' })
+  await project.setPackageManager({
+    registry: second,
+    failsOn: 'tiny',
+    lockfile: '../yarn.lock',
+  })
+
+  expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 1 })
+
+  const lockfile = Bun.file(join(project.root, '..', 'yarn.lock'))
+  expect(await lockfile.text()).toBe('root\n')
+})
+
+// Windows has no such permissions to restore.
+test.skipIf(process.platform === 'win32')(
+  'PRD-010 restores the permissions of a file that an install replaced',
+  async () => {
+    await using project = await newProject()
+    const path = join(project.root, 'package.json')
+    await chmod(path, 0o600)
+    await project.setPackageManager({ registry: second, failsOn: 'tiny' })
+
+    expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 1 })
+
+    expect((await stat(path)).mode & 0o777).toBe(0o600)
+  },
+)
+
+test.concurrent('PRD-010 names each file it cannot restore, and restores the rest', async () => {
+  await using project = await newProject()
+  await project.setPackageManager({
+    registry: second,
+    failsOn: 'tiny',
+    lockfile: 'package-lock.json',
+    putsFolder: { asked: 'tiny', at: 'package.json', holding: 'kept' },
+  })
+
+  const result = await project.run('add', 'menu')
+
+  expect(result.exitCode).toBe(1)
+  expect(result.stderr).toContain('fails on tiny')
+  expect(result.stderr).toMatch(/could not restore:\n {2}package\.json: /)
+  expect(Object.keys(await project.snapshot())).toEqual([
+    'maratus.json',
+    'package.json',
+    'package.json/kept',
+  ])
+})
+
+test.concurrent('PRD-013 leaves no Maratus package in the manifest or lockfile', async () => {
+  await using project = await newProject()
+  await project.setPackageManager({
+    registry: second,
+    lockfile: 'package-lock.json',
+  })
+
+  expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 0 })
+
+  const written = await project.snapshot()
+  expect(written['package.json']).toContain('clsx')
+  expect(
+    written['package.json']! + written['package-lock.json']!,
+  ).not.toContain('@maratus')
+})

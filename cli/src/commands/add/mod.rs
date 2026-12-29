@@ -14,7 +14,11 @@ use crate::domains::{
   theme::ThemeError,
 };
 use crate::utils::{
-  files::FilesError, process::Runner, terminal::prompt::PromptError,
+  files::FilesError,
+  paths,
+  process::Runner,
+  snapshot::{SnapshotError, Undone},
+  terminal::prompt::PromptError,
 };
 use clap::Args;
 use std::path::{Path, PathBuf};
@@ -71,6 +75,10 @@ pub enum AddError {
   Blocked(String),
   #[error(transparent)]
   Change(#[from] ChangeError),
+  #[error("{0}\ncould not restore:{1}")]
+  Unrestored(Box<AddError>, String),
+  #[error(transparent)]
+  Snapshot(#[from] SnapshotError),
   #[error(transparent)]
   Range(#[from] RangeConflict),
   #[error(transparent)]
@@ -89,4 +97,27 @@ pub enum AddError {
   Import(#[from] ImportError),
   #[error(transparent)]
   Plan(#[from] plan::PlanError),
+}
+
+impl AddError {
+  fn blocked(paths: impl Iterator<Item = PathBuf>) -> Self {
+    Self::Blocked(list(paths.map(|path| path.display().to_string())))
+  }
+
+  /// The first failure, and then each file that stayed changed.
+  fn undone(undone: Undone<Self>, project: &Path) -> Self {
+    if undone.left.is_empty() {
+      return undone.error;
+    }
+    let left = undone.left.iter().map(|(path, error)| {
+      let path = paths::relative(path, project);
+      format!("{}: {error}", path.display())
+    });
+    Self::Unrestored(Box::new(undone.error), list(left))
+  }
+}
+
+/// One indented line for each.
+fn list(lines: impl Iterator<Item = String>) -> String {
+  lines.map(|line| format!("\n  {line}")).collect()
 }

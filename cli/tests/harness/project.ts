@@ -136,6 +136,28 @@ export async function createProject({
       )
     },
 
+    /**
+     * Every file and folder of the project, apart from `node_modules`, with
+     * what each file holds.
+     */
+    async snapshot() {
+      const entries = await readdir(root, {
+        recursive: true,
+        withFileTypes: true,
+      })
+      const found = entries.map(async (entry) => {
+        const path = join(entry.parentPath, entry.name)
+        const name = relative(root, path).split(sep).join('/')
+        const held = entry.isFile() ? await readFile(path, 'utf8') : null
+        return [name, held] as const
+      })
+      return Object.fromEntries(
+        (await Promise.all(found))
+          .filter(([name]) => !name.split('/').includes('node_modules'))
+          .sort(([a], [b]) => a.localeCompare(b)),
+      )
+    },
+
     /** What a fake was asked, oldest first. */
     records(fake: FakeName) {
       return readRecords(state, fake)

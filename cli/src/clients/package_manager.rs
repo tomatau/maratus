@@ -1,3 +1,7 @@
+mod edits;
+
+pub use edits::editable_files;
+
 use crate::utils::files::{self, FilesError};
 use crate::utils::process::Runner;
 use std::ffi::OsStr;
