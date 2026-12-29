@@ -1,5 +1,5 @@
 import type { CodemodFailure } from './codemod-runner'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { installShim } from './shim'
 import { record } from './state'
@@ -16,6 +16,8 @@ export type FakePackage = {
   bin?: string[]
   /** Contents by path inside the package. */
   files?: Record<string, string>
+  /** Folders inside the package that link elsewhere, by path. */
+  links?: Record<string, string>
 }
 
 export type PackageManagerScenario = {
@@ -140,7 +142,7 @@ async function install(
   packageName: string,
   found: FakePackage,
 ) {
-  const { bin, files = {}, ...declared } = found
+  const { bin, files = {}, links = {}, ...declared } = found
   const all = {
     'package.json': JSON.stringify({ name: packageName, ...declared }),
     ...files,
@@ -149,6 +151,11 @@ async function install(
   for (const [path, content] of Object.entries(all)) {
     await mkdir(dirname(join(root, path)), { recursive: true })
     await writeFile(join(root, path), content)
+  }
+
+  for (const [path, target] of Object.entries(links)) {
+    // A junction needs no privilege on Windows.
+    await symlink(target, join(root, path), 'junction')
   }
 
   for (const program of bin ?? []) {

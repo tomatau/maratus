@@ -148,6 +148,15 @@ pub fn tree(folder: &Path) -> Result<Vec<PathBuf>, FilesError> {
     }
     Ok(())
   }
+  // `walk` checks only what is inside, so a linked `folder` is checked here.
+  let found =
+    fs::symlink_metadata(folder).map_err(|source| FilesError::List {
+      path: folder.to_owned(),
+      source,
+    })?;
+  if !found.is_dir() {
+    return Err(FilesError::UnsafePath(folder.to_owned()));
+  }
   let mut files = Vec::new();
   walk(folder, Path::new(""), &mut files)?;
   files.sort();
