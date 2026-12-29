@@ -1,6 +1,6 @@
 {
   "name": "@maratus-registry/choice-control",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "files": [
     "css-files",
@@ -12,7 +12,7 @@
   "dependencies": {
     "@maratus-lib/props": "0.6.0",
     "@maratus-lib/roving-focus": "0.1.0",
-    "@maratus-registry/field": "0.5.0"
+    "@maratus-registry/field": "0.6.0"
   },
   "peerDependencies": {
     "clsx": "^2.1.1",
