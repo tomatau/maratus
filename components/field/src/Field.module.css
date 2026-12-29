@@ -2,21 +2,32 @@
   --ara-field-fg: var(--ara-color-content-detail);
   --ara-field-spacing: var(--ara-spacing-x1);
   --ara-field-control-bg: var(--ara-color-control-bg);
+  --ara-field-control-bg--invalid: var(--ara-color-control-bg--invalid);
+  --ara-field-control-bg--loading: var(--ara-color-control-bg--loading);
+  --ara-field-control-bg--readonly: var(--ara-color-control-bg--readonly);
   --ara-field-control-border-style: solid;
   --ara-field-control-border-width: var(--ara-border-width-x1);
   --ara-field-control-detail: var(--ara-color-control-detail);
   --ara-field-control-detail--invalid: var(--ara-color-feedback-fg);
   --ara-field-control-detail--loading: var(--ara-color-control-detail--loading);
+  --ara-field-control-detail--readonly: var(
+    --ara-color-control-detail--readonly
+  );
   --ara-field-control-fg: var(--ara-color-control-fg);
   --ara-field-control-fg--invalid: var(--ara-color-feedback-fg);
   --ara-field-control-fg--loading: var(--ara-color-control-fg--loading);
   --ara-field-control-fg--readonly: var(--ara-color-control-fg--readonly);
   --ara-field-control-padding-block: var(--ara-spacing-x1);
   --ara-field-control-padding-inline: var(--ara-spacing-x1);
+  --ara-field-control-shadow: var(--ara-shadow-control);
+  --ara-field-control-shadow--invalid: var(--ara-shadow-control--invalid);
+  --ara-field-control-shadow--loading: var(--ara-shadow-control--loading);
+  --ara-field-control-shadow--readonly: var(--ara-shadow-control--readonly);
   --ara-field-description-fg: var(--ara-color-content-detail);
   --ara-field-error-message-fg: var(--ara-color-feedback-fg);
   --ara-field-error-message-spacing: var(--ara-spacing-x1);
   --ara-field-label-fg: var(--ara-color-content-fg);
+  --ara-field-label-fg--invalid: var(--ara-color-content-fg);
   --ara-field-label-fg--loading: var(--ara-color-content-detail);
   --ara-field-label-fg--readonly: var(--ara-color-content-detail);
   --ara-field-required-mark-fg: var(--ara-color-feedback-fg);
@@ -37,6 +48,10 @@
   content: ' *';
 }
 
+.label[data-invalid] {
+  color: var(--ara-field-label-fg--invalid);
+}
+
 .label[data-readonly] {
   color: var(--ara-field-label-fg--readonly);
 }
@@ -50,22 +65,30 @@
   border-color: var(--ara-field-control-detail);
   border-style: var(--ara-field-control-border-style);
   border-width: var(--ara-field-control-border-width);
+  box-shadow: var(--ara-field-control-shadow);
   color: var(--ara-field-control-fg);
   padding-block: var(--ara-field-control-padding-block);
   padding-inline: var(--ara-field-control-padding-inline);
 }
 
 :where(.fieldControl[aria-invalid='true']) {
+  background-color: var(--ara-field-control-bg--invalid);
   border-color: var(--ara-field-control-detail--invalid);
+  box-shadow: var(--ara-field-control-shadow--invalid);
   color: var(--ara-field-control-fg--invalid);
 }
 
 :where(.fieldControl[data-loading]) {
+  background-color: var(--ara-field-control-bg--loading);
   border-color: var(--ara-field-control-detail--loading);
+  box-shadow: var(--ara-field-control-shadow--loading);
   color: var(--ara-field-control-fg--loading);
 }
 
 :where(.fieldControl[readonly], .fieldControl[aria-readonly='true']) {
+  background-color: var(--ara-field-control-bg--readonly);
+  border-color: var(--ara-field-control-detail--readonly);
+  box-shadow: var(--ara-field-control-shadow--readonly);
   color: var(--ara-field-control-fg--readonly);
 }
 

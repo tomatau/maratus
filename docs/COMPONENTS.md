@@ -110,7 +110,7 @@ type ExampleProps = {
 ### State Tokens
 
 - A state rule sets every property group its base rule styles, such as `bg`, `detail`, `fg`, and `shadow`, each through its own component token, so a consumer can restyle the whole state.
-- Map each state token to the theme token for the same property and state. When the theme has none, add one, such as `--ara-color-control-bg--invalid`, rather than borrowing another state's.
+- Default each state token to the theme token that gives the state its intended look. That is usually the one for the same property and state. Share another theme token when the two should change together, such as an invalid control and its error message. Add a theme token when none fits.
 - Keep a fallback in component CSS when an unset token would remove a cue users rely on, such as an underline or focus ring. Use `revert` when the browser default supplies that cue for every element the selector matches, and a fixed value otherwise. Leave other tokens without fallbacks.
 - A field control styles the field-level states, invalid, loading, and readonly, on its own root, through the same theme tokens field uses, so one theme token restyles a state on every control.
 
@@ -119,7 +119,7 @@ type ExampleProps = {
 - Prefer native pseudo-classes and native attributes where available.
 - Pair native selectors with component state attributes when the state can also come from non-native roots or shared runtime state.
 - Use empty-string `data-*` attributes for boolean state hooks.
-- Use semantic state names such as `data-loading`, `data-focus-visible`, `data-required`, and `data-readonly`.
+- Use semantic state names such as `data-loading`, `data-focus-visible`, `data-required`, `data-readonly`, and `data-invalid`.
 - Style ARIA-backed states through their observable attributes where appropriate, such as `[aria-disabled='true']`, `[aria-invalid='true']`, and `[aria-readonly='true']`.
 
 ## State

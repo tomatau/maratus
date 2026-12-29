@@ -95,6 +95,7 @@ export type UseLabelOptions = Omit<
 >
 
 export type LabelRootProps = ComponentPropsWithRef<'label'> & {
+  'data-invalid'?: ''
   'data-loading'?: ''
   'data-readonly'?: ''
   'data-required'?: ''

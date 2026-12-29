@@ -20,6 +20,9 @@ export const VALUE_MISSING_ERROR_MAP = new Map<ValidityErrorKey, string>([
 
 export const VALUE_MISSING_ERRORS = new Set<FieldErrorKey>(['valueMissing'])
 
+export const HOOK_COLOUR = 'rgb(1, 2, 3)'
+export const HOOK_LENGTH = '7px'
+
 export const commonRootProps = COMMON_ROOT_PROPS
 
 export const relationshipRootProps = RELATIONSHIP_ROOT_PROPS

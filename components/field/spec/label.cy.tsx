@@ -3,7 +3,9 @@ import { FieldRoot, Label } from '../src'
 import {
   FIELD_LABEL,
   FIELD_NAME,
+  HOOK_COLOUR,
   InputControl,
+  VALUE_MISSING_ERRORS,
   relationshipRootProps,
 } from './fieldHarness'
 
@@ -11,7 +13,7 @@ const LOCAL_LABEL = 'Local label'
 
 type LabelFieldState = Pick<
   FieldRootProps,
-  'isLoading' | 'isReadOnly' | 'isRequired'
+  'activeErrors' | 'isLoading' | 'isReadOnly' | 'isRequired'
 >
 
 const STATE_HOOK_CASES = [
@@ -30,7 +32,34 @@ const STATE_HOOK_CASES = [
     fieldState: { isLoading: true },
     title: 'PRD-019 exposes loading state with data-loading',
   },
+  {
+    attribute: 'data-invalid',
+    fieldState: { activeErrors: VALUE_MISSING_ERRORS },
+    title: 'PRD-030 exposes invalid state with data-invalid',
+  },
 ] satisfies { attribute: string; fieldState: LabelFieldState; title: string }[]
+
+const STATE_STYLE_CASES = [
+  {
+    fieldState: { activeErrors: VALUE_MISSING_ERRORS },
+    state: 'invalid',
+    variable: '--ara-field-label-fg--invalid',
+  },
+  {
+    fieldState: { isLoading: true },
+    state: 'loading',
+    variable: '--ara-field-label-fg--loading',
+  },
+  {
+    fieldState: { isReadOnly: true },
+    state: 'readonly',
+    variable: '--ara-field-label-fg--readonly',
+  },
+] satisfies {
+  fieldState: LabelFieldState
+  state: string
+  variable: Cypress.StyleHook['variable']
+}[]
 
 describe('Label', () => {
   it('REQ-002 points the label at the generated control id', () => {
@@ -94,9 +123,53 @@ describe('Label', () => {
     it(title, () => {
       mountLabel(fieldState)
 
-      cy.getByTestId('label').should('have.attr', attribute)
+      cy.getByTestId('label').should('have.attr', attribute, '')
     })
   }
+
+  it('PRD-030 leaves data-invalid off without visible errors', () => {
+    mountLabel()
+
+    cy.getByTestId('label').should('not.have.attr', 'data-invalid')
+  })
+
+  it('PRD-018 takes its foreground from its component token', () => {
+    mountLabel()
+
+    cy.getByTestId('label').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-label-fg',
+    })
+  })
+
+  for (const { fieldState, state, variable } of STATE_STYLE_CASES) {
+    it(`PRD-031 takes its ${state} foreground from ${variable}`, () => {
+      mountLabel(fieldState)
+
+      cy.getByTestId('label').assertStyleHook({
+        property: 'color',
+        value: HOOK_COLOUR,
+        variable,
+      })
+    })
+  }
+
+  it('PRD-032 marks a required label with an asterisk in the required mark colour', () => {
+    mountLabel({ isRequired: true })
+
+    cy.getByTestId('label').should(($label) => {
+      const { content } = getComputedStyle($label.get(0), '::after')
+
+      expect(content).to.equal('" *"')
+    })
+    cy.getByTestId('label').assertStyleHook({
+      property: 'color',
+      pseudo: '::after',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-required-mark-fg',
+    })
+  })
 })
 
 function mountLabel(fieldState: LabelFieldState = {}) {
