@@ -151,20 +151,23 @@ test.concurrent("PRD-005 does not count a component's devDependencies as declare
   await using project = await projectWith(
     {},
     {
-      registry: registryOf({
-        components: {
-          menu: {
-            version: '1.0.0',
-            files: {
-              'package.json': JSON.stringify({
-                version: '1.0.0',
-                devDependencies: { react: '^19.0.0' },
-              }),
-              'css-files/Menu.tsx': "import 'react'\n",
+      registry: {
+        react: { version: '19.2.0' },
+        ...registryOf({
+          components: {
+            menu: {
+              version: '1.0.0',
+              files: {
+                'package.json': JSON.stringify({
+                  version: '1.0.0',
+                  devDependencies: { react: '^19.0.0' },
+                }),
+                'css-files/Menu.tsx': "import 'react'\n",
+              },
             },
           },
-        },
-      }),
+        }),
+      },
     },
   )
 
@@ -172,6 +175,7 @@ test.concurrent("PRD-005 does not count a component's devDependencies as declare
 
   expect(result.exitCode).not.toBe(0)
   expect(result.stderr).toContain('react')
+  expect(await installs(project)).toEqual([])
 })
 
 /** The registry with this range of `react` on the lib. */
