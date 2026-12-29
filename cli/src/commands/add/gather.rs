@@ -8,6 +8,7 @@ use crate::domains::placement;
 use crate::utils::files;
 use crate::utils::paths::clean;
 use crate::utils::process::Runner;
+use crate::utils::terminal::{self, prompt};
 use serde::{Deserialize, de::DeserializeOwned};
 use std::collections::{BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -50,9 +51,6 @@ pub fn gather(
     let text =
         files::read(&config_file)?.ok_or_else(|| AddError::MissingConfig(config_file.clone()))?;
     let config = Config::parse(&text).map_err(|error| AddError::Config(config_file, error))?;
-    if options.names.is_empty() {
-        return Err(AddError::NoNames);
-    }
 
     let package_json = project.join("package.json");
     let project_dependencies = match files::read(&package_json)? {
@@ -70,7 +68,12 @@ pub fn gather(
         .join(manager.package_path(folder, MANIFEST_PACKAGE)?)
         .join("dist/index.json");
     let manifest = Catalogue::parse(&read_required(&manifest_path)?)?;
-    let components = manifest.components(&options.names)?;
+    let names = if options.names.is_empty() {
+        pick(manifest.names())?
+    } else {
+        options.names
+    };
+    let components = manifest.components(&names)?;
     let relative = manifest.codemod(RELATIVE)?.clone();
     let internal = manifest.codemod(INTERNAL)?.clone();
     let specs = components
@@ -94,6 +97,18 @@ pub fn gather(
         relative,
         internal,
     })
+}
+
+/// Asks which of the `available` components to add.
+fn pick(available: Vec<String>) -> Result<Vec<String>, AddError> {
+    if !terminal::is_interactive() {
+        return Err(AddError::NoNames(available.join(", ")));
+    }
+    let picked = prompt::multi_select("Components to add", available)?;
+    if picked.is_empty() {
+        return Err(AddError::NothingSelected);
+    }
+    Ok(picked)
 }
 
 fn collect_packages(
