@@ -173,26 +173,49 @@ test.concurrent("PRD-005 does not count a component's devDependencies as declare
   expect(result.stderr).toContain('react')
 })
 
-test.concurrent('PRD-012 stops when two packages ask for different ranges, naming both', async () => {
-  const clashing = {
-    ...registry,
-    '@maratus-lib/props': {
-      version: '1.0.0',
-      peerDependencies: { react: '^18.0.0' },
-      files: { 'src/props.ts': "import 'react'\n" },
-    },
-  }
-  await using project = await projectWith({}, { registry: clashing })
-
-  const result = await project.run('add', 'button')
-
-  expect(result.exitCode).not.toBe(0)
-  for (const word of ['react', '^18.0.0', '^19.0.0', 'button', 'props']) {
-    expect(result.stderr).toContain(word)
-  }
-  expect(await installs(project)).toEqual([])
-  expect(Object.keys(await project.readTree('.')).sort()).toEqual([
-    'maratus.json',
-    'package.json',
-  ])
+/** The registry with this range of `react` on the lib. */
+const libWantsReact = (range: string) => ({
+  ...registry,
+  '@maratus-lib/props': {
+    version: '1.0.0',
+    peerDependencies: { react: range },
+    files: { 'src/props.ts': "import 'react'\n" },
+  },
 })
+
+// Today's published libs ask for more than the components do.
+test.concurrent.each(['^19.0.1', '^19.1.1'])(
+  'PRD-012 installs the higher of two caret ranges in one major: %s',
+  async (range) => {
+    await using project = await projectWith(
+      {},
+      { registry: libWantsReact(range) },
+    )
+
+    expect(await project.run('add', 'button')).toMatchObject({ exitCode: 0 })
+
+    expect((await installs(project))[0]).toContain(`react@${range}`)
+  },
+)
+
+test.concurrent.each(['^18.0.0', '~19.1.0'])(
+  'PRD-012 stops at ranges it cannot reconcile, naming both: ^19.0.0 and %s',
+  async (range) => {
+    await using project = await projectWith(
+      {},
+      { registry: libWantsReact(range) },
+    )
+
+    const result = await project.run('add', 'button')
+
+    expect(result.exitCode).not.toBe(0)
+    for (const word of ['react', range, '^19.0.0', 'button', 'props']) {
+      expect(result.stderr).toContain(word)
+    }
+    expect(await installs(project)).toEqual([])
+    expect(Object.keys(await project.readTree('.')).sort()).toEqual([
+      'maratus.json',
+      'package.json',
+    ])
+  },
+)
