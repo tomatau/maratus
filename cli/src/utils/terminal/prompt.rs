@@ -5,22 +5,15 @@ use inquire::autocompletion::Replacement;
 use inquire::{Autocomplete, CustomUserError, InquireError, Select, Text};
 use std::fmt;
 
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum PromptError {
+    #[error("cancelled")]
     Cancelled,
+    #[error("cannot ask for {title}: {source}")]
     Failed {
         title: &'static str,
         source: InquireError,
     },
-}
-
-impl fmt::Display for PromptError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Cancelled => formatter.write_str("cancelled"),
-            Self::Failed { title, source } => write!(formatter, "cannot ask for {title}: {source}"),
-        }
-    }
 }
 
 /// Asks for a line of text. Enter alone takes `default`. `suggest` lists what

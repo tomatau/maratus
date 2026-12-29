@@ -2,7 +2,6 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::fmt;
 use std::str::FromStr;
 
 #[derive(Debug, Serialize)]
@@ -71,24 +70,17 @@ impl FromStr for Style {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum ConfigError {
+    #[error("not a config: {0}")]
     Syntax(serde_json::Error),
+    #[error("componentsDir is required")]
     MissingComponentsDir,
+    #[error("invalid {key}: {source}")]
     Value {
-        key: &'static str,
+        key: String,
         source: serde_json::Error,
     },
-}
-
-impl fmt::Display for ConfigError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Syntax(source) => write!(formatter, "not a config: {source}"),
-            Self::MissingComponentsDir => formatter.write_str("componentsDir is required"),
-            Self::Value { key, source } => write!(formatter, "invalid {key}: {source}"),
-        }
-    }
 }
 
 // What a file may hold. Unknown keys, such as `$schema`, are ignored.
@@ -144,9 +136,8 @@ impl Default for Config {
 impl Config {
     /// Reads a config file's text. A missing or empty option takes its default,
     /// except `srcDir`, which then means the config's own folder.
-    #[expect(dead_code, reason = "`add` reads the config")]
     pub fn parse(text: &str) -> Result<Self, ConfigError> {
-        let file: Raw = serde_json::from_str(text).map_err(ConfigError::Syntax)?;
+        let file = read(text)?;
         let defaults = Self::default();
         let layout = file.layout.unwrap_or_default();
         let filenames = file.filenames.unwrap_or_default();
@@ -180,6 +171,22 @@ impl Config {
     }
 }
 
+/// A value of the wrong type is reported by its key.
+fn read(text: &str) -> Result<Raw, ConfigError> {
+    let mut json = serde_json::Deserializer::from_str(text);
+    let file = serde_path_to_error::deserialize(&mut json).map_err(|error| {
+        let key = error.path().to_string();
+        let source = error.into_inner();
+        if key == "." || !source.is_data() {
+            ConfigError::Syntax(source)
+        } else {
+            ConfigError::Value { key, source }
+        }
+    })?;
+    json.end().map_err(ConfigError::Syntax)?;
+    Ok(file)
+}
+
 fn filled(value: Option<String>) -> Option<String> {
     value.filter(|value| !value.is_empty())
 }
@@ -196,5 +203,8 @@ fn choice<T: for<'de> Deserialize<'de>>(
         // Read as a name, so the error lists the allowed ones.
         Some(other) => other.to_string(),
     };
-    T::deserialize(Value::String(name)).map_err(|source| ConfigError::Value { key, source })
+    T::deserialize(Value::String(name)).map_err(|source| ConfigError::Value {
+        key: key.into(),
+        source,
+    })
 }

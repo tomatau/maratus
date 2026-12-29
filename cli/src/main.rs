@@ -30,6 +30,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Add named components to the project
+    Add(commands::add::Options),
     /// Initialize Maratus config
     Init(commands::init::Options),
 }
@@ -48,6 +50,12 @@ fn main() -> ExitCode {
 
     let runner = Runner::new(cli.debug);
     let result = match cli.command {
+        Some(Command::Add(options)) => std::env::current_dir()
+            .map_err(|error| format!("could not locate the project: {error}"))
+            .and_then(|project| {
+                commands::add::run(&runner, &project, &config_file, options)
+                    .map_err(|error| error.to_string())
+            }),
         Some(Command::Init(options)) => {
             commands::init::run(&runner, &config_file, options).map_err(|error| error.to_string())
         }
