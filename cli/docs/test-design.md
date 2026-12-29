@@ -37,8 +37,8 @@ unchanged. `MARATUS_BIN` names the binary under test.
 - **Real:** the binary, the filesystem, and the terminal.
 - **Faked:** the package manager, by a script on `PATH` that records its arguments and
   folder. It installs small fixture packages into the folder it runs in, and can edit
-  `package.json`, write a lockfile, or fail. The format command is the same kind of
-  script.
+  `package.json`, write a lockfile, fail, or wait to be stopped. The format command is
+  the same kind of script.
 - **Faked:** the codemod runner, by a script that the fake package manager installs with
   the fixture packages. It records each request, and replies from the contract cases or
   with the sources unchanged. It can also fail, or send a malformed reply.

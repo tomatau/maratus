@@ -222,11 +222,14 @@ version = "0.0.0"
 dependencies = [
  "clap",
  "inquire",
+ "libc",
  "serde",
  "serde_json",
  "serde_path_to_error",
+ "signal-hook",
  "tempfile",
  "thiserror",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

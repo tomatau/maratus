@@ -90,8 +90,10 @@ commands::add
   `package.json` and the lockfile included, and restores them if a later step fails.
   `clients::package_manager` lists the files an install may change.
 - **`node_modules` is not restored.** It is derived, and the next install corrects it.
-- **An interrupt is an ordinary failure.** The child process stops, its step returns an
-  error, and the same undo runs. Nothing relies on cleanup during a crash.
+- **An interrupt is an ordinary failure.** A handler only notes it. `utils::process` then
+  stops the child, its step returns an error, and the same undo runs. Nothing relies on
+  cleanup during a crash. Over the component picker nothing is held, so there an
+  interrupt ends the process.
 
 `init` is the same shape: read, ask, build a `Config`, and write it once.
 

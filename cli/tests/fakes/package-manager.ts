@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { installShim } from './shim'
 import { record } from './state'
+import { waitToBeStopped } from './wait'
 
 export type FakePackage = {
   version: string
@@ -28,6 +29,10 @@ export type PackageManagerScenario = {
   failingCodemod?: string
   /** Puts a folder at `at`, in place of any file, when asked for `asked`. */
   putsFolder?: { asked: string; at: string; holding?: string }
+  /** Waits to be stopped, after its other effects, when asked for `asked`. */
+  waitsOn?: { asked: string; withChild?: boolean; ignoringTerm?: boolean }
+  /** The formatter waits to be stopped, after it changes the files. */
+  formatterWaits?: boolean
   /** The formatter changes nothing, and fails. */
   formatterFails?: boolean
   /** What the codemod runner replies to this exact request. */
@@ -104,6 +109,10 @@ export async function runPackageManager(
     if (putsFolder.holding) {
       await writeFile(join(folder, putsFolder.holding), '')
     }
+  }
+
+  if (scenario.waitsOn && installed.has(scenario.waitsOn.asked)) {
+    await waitToBeStopped(state, scenario.waitsOn)
   }
 
   if (scenario.failsOn && installed.has(scenario.failsOn)) {

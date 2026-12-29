@@ -2,6 +2,7 @@ import type { PackageManagerScenario } from './package-manager'
 import { appendFile, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { record } from './state'
+import { waitToBeStopped } from './wait'
 
 /** Marks each file it is given. Arguments that start with `-` are not files. */
 export async function runFormatter(
@@ -16,7 +17,7 @@ export async function runFormatter(
     from: resolve(process.env.MARATUS_FAKE_FROM ?? ''),
   })
 
-  const { formatterFails }: PackageManagerScenario = JSON.parse(
+  const { formatterFails, formatterWaits }: PackageManagerScenario = JSON.parse(
     await readFile(join(state, 'scenario.json'), 'utf8'),
   )
   if (formatterFails) {
@@ -27,5 +28,8 @@ export async function runFormatter(
 
   for (const file of args.filter((arg) => /\.(css|tsx?)$/.test(arg))) {
     await appendFile(file, '/* formatted */\n')
+  }
+  if (formatterWaits) {
+    await waitToBeStopped(state)
   }
 }

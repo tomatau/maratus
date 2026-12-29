@@ -9,6 +9,7 @@ use crate::domains::package::{
 use crate::domains::placement;
 use crate::domains::record::{self, Record};
 use crate::utils::files;
+use crate::utils::interrupt;
 use crate::utils::paths::clean;
 use crate::utils::process::Runner;
 use crate::utils::terminal::{self, prompt};
@@ -80,16 +81,14 @@ pub fn gather(
   let theme_file = placement::theme_file(&config, &config_folder);
   let theme = files::read(&theme_file)?;
   let manager = PackageManager::detect(project)?;
-  let workspace = files::workspace(project)?;
-  let folder = workspace.path();
-  manager.prepare(folder)?;
-  manager.install(runner, folder, MANIFEST_PACKAGE, &[])?;
-  let manifest_path = folder
-    .join(manager.package_path(folder, MANIFEST_PACKAGE)?)
-    .join("dist/index.json");
-  let manifest = Catalogue::parse(&read_required(&manifest_path)?)?;
+  let mut workspace = new_workspace(project, manager)?;
+  let manifest = fetch_manifest(runner, workspace.path(), manager)?;
   let names = if options.names.is_empty() {
-    pick(manifest.names())?
+    // Not held over the prompt, where an interrupt ends the process at once.
+    drop(workspace);
+    let picked = pick(manifest.names())?;
+    workspace = new_workspace(project, manager)?;
+    picked
   } else {
     options.names
   };
@@ -101,6 +100,7 @@ pub fn gather(
     .map(|(_, release)| release.spec())
     .chain([relative.release.spec()])
     .collect::<Result<Vec<_>, _>>()?;
+  let folder = workspace.path();
   manager.install(runner, folder, &internal.release.spec()?, &specs)?;
 
   let pending = components.into_iter().map(|(name, _)| name).collect();
@@ -121,12 +121,37 @@ pub fn gather(
   Ok((input, record))
 }
 
+/// An empty folder for `manager` to install into, removed when dropped.
+fn new_workspace(
+  project: &Path,
+  manager: PackageManager,
+) -> Result<tempfile::TempDir, AddError> {
+  let workspace = files::workspace(project)?;
+  manager.prepare(workspace.path())?;
+  Ok(workspace)
+}
+
+fn fetch_manifest(
+  runner: &Runner,
+  folder: &Path,
+  manager: PackageManager,
+) -> Result<Catalogue, AddError> {
+  manager.install(runner, folder, MANIFEST_PACKAGE, &[])?;
+  let path = folder
+    .join(manager.package_path(folder, MANIFEST_PACKAGE)?)
+    .join("dist/index.json");
+  Ok(Catalogue::parse(&read_required(&path)?)?)
+}
+
 /// Asks which of the `available` components to add.
 fn pick(available: Vec<String>) -> Result<Vec<String>, AddError> {
   if !terminal::is_interactive() {
     return Err(AddError::NoNames(available.join(", ")));
   }
-  let picked = prompt::multi_select("Components to add", available)?;
+  interrupt::check()?;
+  let picked = interrupt::ending_the_process(|| {
+    prompt::multi_select("Components to add", available)
+  })?;
   if picked.is_empty() {
     return Err(AddError::NothingSelected);
   }

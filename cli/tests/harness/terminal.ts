@@ -52,6 +52,10 @@ export function spawnInTerminal(
   return {
     exited: child.exited,
 
+    kill(signal: NodeJS.Signals) {
+      child.kill(signal)
+    },
+
     /** Everything the program printed, once it has exited. */
     async output() {
       await closed

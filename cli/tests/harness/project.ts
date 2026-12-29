@@ -80,25 +80,38 @@ export async function createProject({
   env[pathKey] = `${bin}${delimiter}${env[pathKey] ?? ''}`
 
   const terminals: Array<ReturnType<typeof spawnInTerminal>> = []
+  const children: Bun.Subprocess[] = []
+
+  function start(...args: string[]) {
+    const child = Bun.spawn([binary, ...args], {
+      cwd: root,
+      env,
+      stdin: 'ignore',
+      stdout: 'pipe',
+      stderr: 'pipe',
+    })
+    children.push(child)
+    const result = Promise.all([
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text(),
+      child.exited,
+    ]).then(([stdout, stderr, exitCode]) => ({ exitCode, stdout, stderr }))
+    return {
+      kill: (signal: NodeJS.Signals) => child.kill(signal),
+      exited: child.exited,
+      result,
+    }
+  }
+
+  const run = (...args: string[]) => start(...args).result
 
   return {
     root,
 
-    async run(...args: string[]) {
-      const child = Bun.spawn([binary, ...args], {
-        cwd: root,
-        env,
-        stdin: 'ignore',
-        stdout: 'pipe',
-        stderr: 'pipe',
-      })
-      const [stdout, stderr, exitCode] = await Promise.all([
-        new Response(child.stdout).text(),
-        new Response(child.stderr).text(),
-        child.exited,
-      ])
-      return { exitCode, stdout, stderr }
-    },
+    run,
+
+    /** Runs the binary, and hands it back while it runs, to signal it. */
+    start,
 
     runInTerminal(...args: string[]) {
       const terminal = spawnInTerminal([binary, ...args], { cwd: root, env })
@@ -158,6 +171,31 @@ export async function createProject({
       )
     },
 
+    /** The names of what the binary has left in the temporary folder. */
+    async temporaryFiles() {
+      const names = await readdir(temp)
+      return names.filter((name) => name.startsWith('maratus-'))
+    },
+
+    /**
+     * The next thing a waiting fake says after the first `skip`, which fails
+     * if the binary ends first.
+     */
+    async waiting(exited: Promise<unknown>, skip = 0) {
+      let ended = false
+      void exited.then(() => (ended = true))
+      for (;;) {
+        const found = (await readRecords(state, 'waiting'))[skip]
+        if (found) {
+          return found
+        }
+        if (ended) {
+          throw new Error('the binary ended before any fake waited')
+        }
+        await Bun.sleep(5)
+      }
+    },
+
     /** What a fake was asked, oldest first. */
     records(fake: FakeName) {
       return readRecords(state, fake)
@@ -165,6 +203,9 @@ export async function createProject({
 
     async [Symbol.asyncDispose]() {
       await Promise.all(terminals.map((terminal) => terminal.close()))
+      for (const child of children) {
+        child.kill()
+      }
       await rm(sandbox, { recursive: true, force: true })
     },
   }

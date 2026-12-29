@@ -15,12 +15,14 @@ use crate::domains::{
 };
 use crate::utils::{
   files::FilesError,
+  interrupt::{self, Interrupted},
   paths,
   process::Runner,
   snapshot::{SnapshotError, Undone},
   terminal::prompt::PromptError,
 };
 use clap::Args;
+use std::io;
 use std::path::{Path, PathBuf};
 
 #[derive(Args)]
@@ -35,6 +37,16 @@ pub struct Options {
 }
 
 pub fn run(
+  runner: &Runner,
+  project: &Path,
+  config_file: &Path,
+  options: Options,
+) -> Result<(), AddError> {
+  interrupt::watch().map_err(AddError::Watch)?;
+  add(runner, project, config_file, options).map_err(AddError::or_interrupted)
+}
+
+fn add(
   runner: &Runner,
   project: &Path,
   config_file: &Path,
@@ -79,6 +91,12 @@ pub enum AddError {
   Unrestored(Box<AddError>, String),
   #[error(transparent)]
   Snapshot(#[from] SnapshotError),
+  #[error("cannot watch for interrupts: {0}")]
+  Watch(io::Error),
+  #[error(transparent)]
+  Stopped(#[from] Interrupted),
+  #[error("interrupted; nothing was changed")]
+  NothingChanged,
   #[error(transparent)]
   Range(#[from] RangeConflict),
   #[error(transparent)]
@@ -102,6 +120,17 @@ pub enum AddError {
 impl AddError {
   fn blocked(paths: impl Iterator<Item = PathBuf>) -> Self {
     Self::Blocked(list(paths.map(|path| path.display().to_string())))
+  }
+
+  /// Whatever failed while an interrupt was pending, failed because of it.
+  fn or_interrupted(self) -> Self {
+    match self {
+      error if !interrupt::pending() => error,
+      Self::Unrestored(_, left) => {
+        Self::Unrestored(Box::new(Interrupted.into()), left)
+      }
+      _ => Self::NothingChanged,
+    }
   }
 
   /// The first failure, and then each file that stayed changed.

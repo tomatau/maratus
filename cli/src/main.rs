@@ -7,10 +7,12 @@ mod utils;
 use clap::{CommandFactory, Parser, Subcommand};
 use std::path::PathBuf;
 use std::process::ExitCode;
-use utils::process::Runner;
+use utils::{interrupt, process::Runner};
 
 const CONFIG_FILE_VARIABLE: &str = "MARATUS_CONFIG_FILE";
 const DEFAULT_CONFIG_FILE: &str = "maratus.json";
+/// What a shell reports for a program that Ctrl-C ended.
+const INTERRUPTED: u8 = 130;
 
 /// Maratus CLI tool for installing accessible React components
 #[derive(Parser)]
@@ -69,7 +71,11 @@ fn main() -> ExitCode {
     Ok(()) => ExitCode::SUCCESS,
     Err(message) => {
       eprintln!("error: {message}");
-      ExitCode::FAILURE
+      if interrupt::pending() {
+        ExitCode::from(INTERRUPTED)
+      } else {
+        ExitCode::FAILURE
+      }
     }
   }
 }
