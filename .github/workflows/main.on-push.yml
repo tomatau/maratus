@@ -70,9 +70,7 @@ jobs:
       head-sha: ${{ github.sha }}
 
   test-cli:
-    needs:
-      - ci-context
-      - build-cli
+    needs: ci-context
     if: ${{ needs.ci-context.outputs.cli_affected == 'true' }}
     uses: ./.github/workflows/_test-cli.yml
     with:

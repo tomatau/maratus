@@ -16,7 +16,7 @@ import { spawnInTerminal } from './terminal'
 
 const packageManagers = ['bun', 'deno', 'npm', 'pnpm', 'yarn']
 
-function binaryUnderTest() {
+export function binaryUnderTest() {
   const binary = process.env.MARATUS_BIN
   if (!binary) {
     throw new Error('set MARATUS_BIN to the maratus binary under test')

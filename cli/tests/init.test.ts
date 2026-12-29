@@ -1,4 +1,5 @@
 // surface: maratus-init
+// NFR-004: CI runs these on every published platform.
 import type { spawnInTerminal } from './harness/terminal'
 import { expect, test } from 'bun:test'
 import { createProject } from './harness/project'
