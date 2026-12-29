@@ -1,8 +1,11 @@
 //! What `add` may write without losing the person's work.
 
+mod decision;
+
 use crate::domains::placement::ProjectPath;
-use crate::domains::record::{Record, Since};
-use crate::utils::{hash, paths};
+use crate::domains::record::Record;
+use crate::utils::paths;
+use decision::{Decision, decide};
 use std::path::{Path, PathBuf};
 
 pub struct Planned {
@@ -50,47 +53,37 @@ pub fn change(
     let path = file.path.path();
     let key = paths::slash(&paths::relative(path, folder))
       .ok_or_else(|| ChangeError::Path(path.into()))?;
-    if let Some(on_disk) = &file.on_disk {
-      if hash::text(on_disk) == hash::text(&file.incoming) {
-        // The first owner keeps a file that two packages ship alike.
-        let owner = record.owner(&key).unwrap_or(&file.package).to_owned();
-        record.set_file(key, owner, &file.incoming, on_disk);
-        continue;
-      }
-      match record.since(&key, &file.package, on_disk, &file.incoming) {
-        // As `add` left it, so only a new incoming file replaces it.
-        Some(Since {
-          person_changed: false,
-          incoming_changed,
-        }) => {
-          if !incoming_changed {
-            continue;
-          }
-        }
-        _ if overwrite => {}
-        // The person's change stands while there is nothing new.
-        Some(Since {
-          incoming_changed: false,
-          ..
-        }) => continue,
-        _ => {
-          blocked.push(path.into());
-          continue;
-        }
-      }
+    match decide(&record, &key, &file, overwrite) {
+      Decision::Write => writes.push(Write::new(key, file)),
+      Decision::Adopt => adopt(&mut record, key, &file),
+      Decision::Block => blocked.push(path.into()),
+      Decision::Leave => {}
     }
-    writes.push(Write {
-      path: file.path,
-      key,
-      package: file.package,
-      contents: file.incoming,
-      on_disk: file.on_disk,
-    });
   }
   if !blocked.is_empty() {
     return Err(ChangeError::Blocked(blocked));
   }
   Ok(Change { writes, record })
+}
+
+/// Records a file that already holds the incoming text.
+fn adopt(record: &mut Record, key: String, file: &Planned) {
+  // The first owner keeps a file that two packages ship alike.
+  let owner = record.owner(&key).unwrap_or(&file.package).to_owned();
+  // What is on disk hashes as the incoming text does.
+  record.set_file(key, owner, &file.incoming, &file.incoming);
+}
+
+impl Write {
+  fn new(key: String, file: Planned) -> Self {
+    Self {
+      path: file.path,
+      key,
+      package: file.package,
+      contents: file.incoming,
+      on_disk: file.on_disk,
+    }
+  }
 }
 
 impl Change {

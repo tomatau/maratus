@@ -1,8 +1,14 @@
+mod distinct;
+mod naming;
+mod project_path;
+
+pub use distinct::{Collision, check_distinct};
+pub use project_path::ProjectPath;
+
 use crate::config::{Config, FileNaming, Layout};
-use crate::domains::package::{Kind, PackageName, PackagePath};
+use crate::domains::package::{Kind, PackageName};
 use crate::domains::theme;
 use crate::utils::paths::clean;
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub struct Placement<'a> {
@@ -73,109 +79,4 @@ pub fn theme_file(config: &Config, config_folder: &Path) -> PathBuf {
       .join(&config.theme_dir)
       .join(theme::FILE_NAME),
   )
-}
-
-pub struct ProjectPath(PathBuf);
-
-#[derive(Debug, thiserror::Error)]
-#[error("multiple files would use {}", .0.display())]
-pub struct Collision(PathBuf);
-
-/// Each path must be one file's alone, and none may be another's folder. Case
-/// is ignored on every platform, as macOS and Windows ignore it.
-pub fn check_distinct<'a>(
-  paths: impl IntoIterator<Item = &'a Path>,
-) -> Result<(), Collision> {
-  let mut seen = BTreeMap::new();
-  for path in paths {
-    if seen.insert(folded(path), path).is_some() {
-      return Err(Collision(path.into()));
-    }
-  }
-  let nested = seen
-    .iter()
-    .find(|(key, _)| key.ancestors().skip(1).any(|up| seen.contains_key(up)));
-  match nested {
-    Some((_, path)) => Err(Collision(path.to_path_buf())),
-    None => Ok(()),
-  }
-}
-
-fn folded(path: &Path) -> PathBuf {
-  path.to_string_lossy().to_lowercase().into()
-}
-
-impl ProjectPath {
-  pub fn new(
-    placement: &Placement<'_>,
-    package: &PackageName,
-    path: &PackagePath,
-    kind: FileNaming,
-  ) -> Self {
-    Self(
-      placement
-        .destination(package)
-        .join(renamed(package, path, kind)),
-    )
-  }
-
-  pub fn path(&self) -> &Path {
-    &self.0
-  }
-}
-
-fn renamed(
-  package: &PackageName,
-  path: &PackagePath,
-  naming: FileNaming,
-) -> PathBuf {
-  let path = path.path();
-  let base = path
-    .file_name()
-    .and_then(|value| value.to_str())
-    .expect("validated package path");
-  let changed = match naming {
-    FileNaming::KebabCase => {
-      let (stem, ext) = base.rsplit_once('.').unwrap_or((base, ""));
-      if stem == "index" || stem.is_empty() {
-        return path.to_owned();
-      }
-      let mut name = kebab_case(stem);
-      if base.contains('.') {
-        name.push('.');
-        name.push_str(ext);
-      }
-      name
-    }
-    FileNaming::MatchExport if package.kind == Kind::Component => {
-      let suffix = [".module.css", ".css"].into_iter().find(|suffix| {
-        base.strip_suffix(suffix).is_some_and(|stem| {
-          stem == package.name || stem == package.name.replace('-', "")
-        })
-      });
-      let Some(suffix) = suffix else {
-        return path.to_owned();
-      };
-      let title: String = package
-        .name
-        .split('-')
-        .filter(|part| !part.is_empty())
-        .map(|part| part[..1].to_ascii_uppercase() + &part[1..])
-        .collect();
-      title + suffix
-    }
-    FileNaming::MatchExport => return path.to_owned(),
-  };
-  path.with_file_name(changed)
-}
-
-fn kebab_case(name: &str) -> String {
-  let mut result = String::with_capacity(name.len());
-  for c in name.chars() {
-    if c.is_ascii_uppercase() && !result.is_empty() {
-      result.push('-');
-    }
-    result.push(c.to_ascii_lowercase());
-  }
-  result
 }
