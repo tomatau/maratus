@@ -6,6 +6,6 @@
 
 ## Product Requirements
 
-| ID      | Requirement                                                                                    | Surfaces                 | Applicability |
-| ------- | ---------------------------------------------------------------------------------------------- | ------------------------ | ------------- |
-| PRD-001 | The codemod returns the agreed rewritten sources for the CLI's relative import contract cases. | `rewriteRelativeImports` | Current       |
+| ID      | Requirement                                                                                                       | Surfaces                 | Applicability |
+| ------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------- |
+| PRD-001 | When a package's files are renamed or moved, the relative imports between them point to the new names and places. | `rewriteRelativeImports` | Current       |
