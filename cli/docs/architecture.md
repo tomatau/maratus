@@ -67,11 +67,12 @@ It decides everything first, then changes the project once.
 ```text
 commands::add
   ├─ gather
-  │    ├─ utils::files               read the config, record, theme file, and package.json
+  │    ├─ utils::files               read the config
   │    ├─ clients::package_manager   fetch the manifest into a temporary folder
   │    ├─ domains::catalogue         version supported? names known?
   │    ├─ utils::terminal            pick components, only when no names were given
-  │    └─ clients::package_manager   fetch components, libs, and codemods
+  │    ├─ clients::package_manager   fetch components, libs, and codemods
+  │    └─ utils::files               read the record, theme file, and package.json
   ├─ plan
   │    ├─ domains::placement         source file → project file
   │    ├─ clients::codemods          rewrite the imports
@@ -86,9 +87,11 @@ commands::add
 - **Only `apply` touches the project.** A failure before it has nothing to undo.
 - **Maratus's own packages never enter the project.** The project's package manager
   installs them into a temporary folder.
-- **One undo covers the rest.** `utils::snapshot` keeps the files about to change,
-  `package.json` and the lockfile included, and restores them if a later step fails.
-  `clients::package_manager` lists the files an install may change.
+- **One undo covers the rest.** `utils::snapshot` keeps each file just before `add`
+  changes it, and restores them if a later step fails. Before an install, it keeps the
+  files that `clients::package_manager` lists, such as `package.json` and the lockfile.
+- **A person can edit during a run.** The record, theme file, and `package.json` are read
+  late. A file that is no longer as `plan` saw it stops the run, and stays.
 - **`node_modules` is not restored.** It is derived, and the next install corrects it.
 - **An interrupt is an ordinary failure.** A handler only notes it. `utils::process` then
   stops the child, its step returns an error, and the same undo runs. Nothing relies on

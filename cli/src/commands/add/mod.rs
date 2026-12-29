@@ -81,6 +81,8 @@ pub enum AddError {
      write them for this package:{0}\nUse --overwrite to replace them."
   )]
   Blocked(String),
+  #[error("{} changed while add ran, so nothing was added", .0.display())]
+  Changed(PathBuf),
   #[error(transparent)]
   Change(#[from] ChangeError),
   #[error("{0}\ncould not restore:{1}")]

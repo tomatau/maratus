@@ -25,6 +25,7 @@ struct Write {
   key: String,
   package: String,
   contents: Vec<u8>,
+  on_disk: Option<Vec<u8>>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -83,6 +84,7 @@ pub fn change(
       key,
       package: file.package,
       contents: file.incoming,
+      on_disk: file.on_disk,
     });
   }
   if !blocked.is_empty() {
@@ -92,11 +94,12 @@ pub fn change(
 }
 
 impl Change {
-  pub fn writes(&self) -> impl Iterator<Item = (&Path, &[u8])> {
-    self
-      .writes
-      .iter()
-      .map(|write| (write.path.path(), write.contents.as_slice()))
+  /// Each file's path, what to write there, and what was there.
+  pub fn writes(&self) -> impl Iterator<Item = (&Path, &[u8], Option<&[u8]>)> {
+    self.writes.iter().map(|write| {
+      let on_disk = write.on_disk.as_deref();
+      (write.path.path(), write.contents.as_slice(), on_disk)
+    })
   }
 
   /// The record to save, where `on_disk` reads back a written file, which

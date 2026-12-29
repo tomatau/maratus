@@ -1,11 +1,13 @@
+mod current;
+
+pub use current::Current;
+
 use super::{AddError, Options};
 use crate::clients::codemods::{INTERNAL, RELATIVE};
 use crate::clients::package_manager::PackageManager;
 use crate::config::Config;
 use crate::domains::catalogue::{Catalogue, Codemod, MANIFEST_PACKAGE};
-use crate::domains::package::{
-  Dependencies, Kind, PackageName, PackagePath, ProjectDependencies,
-};
+use crate::domains::package::{Dependencies, Kind, PackageName, PackagePath};
 use crate::domains::placement;
 use crate::domains::record::{self, Record};
 use crate::utils::files;
@@ -23,9 +25,8 @@ pub struct Input {
   pub workspace: tempfile::TempDir,
   pub manager: PackageManager,
   pub packages: Vec<FetchedPackage>,
-  pub project_dependencies: ProjectDependencies,
+  pub current: Current,
   pub theme_file: PathBuf,
-  pub theme: Option<String>,
   pub record_file: PathBuf,
   pub relative: Codemod,
   pub internal: Codemod,
@@ -67,19 +68,7 @@ pub fn gather(
     .map_err(|error| AddError::Config(config_file, error))?;
 
   let record_file = config_folder.join(record::FILE_NAME);
-  let record = match files::read(&record_file)? {
-    Some(text) => Record::parse(&text)
-      .map_err(|error| AddError::Record(record_file.clone(), error))?,
-    None => Record::default(),
-  };
-
-  let package_json = project.join("package.json");
-  let project_dependencies = match files::read(&package_json)? {
-    Some(text) => parse_json(&package_json, &text)?,
-    None => ProjectDependencies::default(),
-  };
   let theme_file = placement::theme_file(&config, &config_folder);
-  let theme = files::read(&theme_file)?;
   let manager = PackageManager::detect(project)?;
   let mut workspace = new_workspace(project, manager)?;
   let manifest = fetch_manifest(runner, workspace.path(), manager)?;
@@ -105,15 +94,15 @@ pub fn gather(
 
   let pending = components.into_iter().map(|(name, _)| name).collect();
   let packages = collect_packages(folder, manager, &config, pending)?;
+  let (current, record) = current::current(project, &theme_file, &record_file)?;
   let input = Input {
     config,
     config_folder,
     workspace,
     manager,
     packages,
-    project_dependencies,
+    current,
     theme_file,
-    theme,
     record_file,
     relative,
     internal,

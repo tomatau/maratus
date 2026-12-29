@@ -23,8 +23,17 @@ pub struct Plan {
   pub record_file: PathBuf,
   /// `name@range` for each npm package the project does not declare.
   pub npm_packages: Vec<String>,
-  /// The theme file and its new text, when it changes.
-  pub theme: Option<(PathBuf, String)>,
+  /// What `record_file` held when the record was read.
+  pub record_seen: Option<String>,
+  /// The theme file, when it changes.
+  pub theme: Option<Theme>,
+}
+
+pub struct Theme {
+  pub path: PathBuf,
+  pub seen: Option<String>,
+  pub linked: bool,
+  pub text: String,
 }
 
 struct StagedFile<'a> {
@@ -52,10 +61,15 @@ pub fn plan(
     .iter()
     .flat_map(|package| package.theme_tokens.iter().cloned())
     .collect();
-  let theme =
-    theme::add_tokens(input.theme.as_deref(), input.config.style, &tokens)
-      .map_err(|error| AddError::Theme(input.theme_file.clone(), error))?
-      .map(|text| (input.theme_file.clone(), text));
+  let seen = input.current.theme.as_deref();
+  let theme = theme::add_tokens(seen, input.config.style, &tokens)
+    .map_err(|error| AddError::Theme(input.theme_file.clone(), error))?
+    .map(|text| Theme {
+      path: input.theme_file.clone(),
+      seen: seen.map(str::to_owned),
+      linked: input.current.theme_linked,
+      text,
+    });
 
   let placement = Placement::new(&input.config, &input.config_folder);
   files::check_destination(&input.config_folder, &input.record_file)?;
@@ -127,6 +141,7 @@ pub fn plan(
   Ok(Plan {
     change,
     record_file: input.record_file.clone(),
+    record_seen: input.current.record_text.clone(),
     npm_packages,
     theme,
   })
@@ -195,7 +210,7 @@ fn npm_packages(
       let used =
         imports::external(path, &specifiers, &written, &package.dependencies)?;
       for name in used {
-        if !input.project_dependencies.declares(name) {
+        if !input.current.dependencies.declares(name) {
           let range = package.dependencies.range(name);
           let range = range.expect("an external import is declared");
           additions.require(name, range, &package.name)?;
