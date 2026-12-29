@@ -1,0 +1,198 @@
+// surface: maratus-add
+import type { PackageManagerScenario } from './fakes/package-manager'
+import { expect, test } from 'bun:test'
+import { createProject } from './harness/project'
+import { registryOf } from './harness/registry'
+
+const config = JSON.stringify({ srcDir: 'src', componentsDir: 'components' })
+
+const npm = {
+  clsx: { version: '2.1.1' },
+  optional: { version: '1.0.0' },
+  plain: { version: '3.0.0' },
+  react: { version: '19.2.0' },
+  unused: { version: '1.0.0' },
+}
+
+// `button` imports a package of each kind, and its lib imports `react` too.
+const registry = {
+  ...npm,
+  ...registryOf({
+    components: {
+      button: {
+        version: '1.0.0',
+        dependencies: { '@maratus-lib/props': '1.0.0', plain: '~3.0.0' },
+        peerDependencies: {
+          clsx: '^2.1.1',
+          react: '^19.0.0',
+          unused: '^1.0.0',
+        },
+        optionalDependencies: { optional: '>=1 <2' },
+        files: {
+          'meta.json': JSON.stringify({ themeTokens: ['--ara-color'] }),
+          'css-files/Button.tsx': `import { clsx } from 'clsx'
+import 'optional'
+import 'plain/sub'
+import type { ReactNode } from 'react'
+`,
+        },
+      },
+    },
+    libs: {
+      props: {
+        version: '1.0.0',
+        peerDependencies: { react: '^19.0.0' },
+        files: { 'src/props.ts': "import 'react'\n" },
+      },
+    },
+  }),
+}
+
+const all = ['clsx@^2.1.1', 'optional@>=1 <2', 'plain@~3.0.0', 'react@^19.0.0']
+
+async function projectWith(
+  packageJson: object | undefined,
+  packageManager: Partial<PackageManagerScenario> = {},
+  files: Record<string, string> = {},
+) {
+  return createProject({
+    files: {
+      'maratus.json': config,
+      ...(packageJson && { 'package.json': JSON.stringify(packageJson) }),
+      ...files,
+    },
+    packageManager: { registry, ...packageManager },
+  })
+}
+
+/** What the package manager was asked to run in the project. */
+async function installs(project: Awaited<ReturnType<typeof createProject>>) {
+  const records = await project.records('package-manager')
+  return records
+    .filter(({ cwd }) => cwd === project.root)
+    .map(({ name, args }) => [name, ...args])
+}
+
+const managers = [
+  { lockfile: 'package-lock.json', command: ['npm', 'install'], scheme: '' },
+  { lockfile: 'bun.lock', command: ['bun', 'add'], scheme: '' },
+  { lockfile: 'pnpm-lock.yaml', command: ['pnpm', 'add'], scheme: '' },
+  { lockfile: 'yarn.lock', command: ['yarn', 'add'], scheme: '' },
+  { lockfile: 'deno.lock', command: ['deno', 'add'], scheme: 'npm:' },
+]
+
+// The range reaches a `.cmd` shim on Windows, where `^`, `>` and `<` are syntax.
+test.concurrent.each(managers)(
+  'PRD-012 installs the imported packages at their ranges with $command',
+  async ({ lockfile, command, scheme }) => {
+    await using project = await projectWith({}, {}, { [lockfile]: '' })
+
+    const result = await project.run('add', 'button')
+
+    expect(result).toMatchObject({ exitCode: 0 })
+    expect(await installs(project)).toEqual([
+      [...command, ...all.map((spec) => scheme + spec)],
+    ])
+    expect((await project.readJson('package.json')).dependencies).toEqual({
+      clsx: '^2.1.1',
+      optional: '>=1 <2',
+      plain: '~3.0.0',
+      react: '^19.0.0',
+    })
+    for (const spec of all) {
+      expect(result.stdout).toContain(spec)
+    }
+  },
+)
+
+const declared = [
+  'dependencies',
+  'devDependencies',
+  'peerDependencies',
+  'optionalDependencies',
+]
+
+test.concurrent.each(declared)(
+  'PRD-012 leaves a package declared in %s alone',
+  async (field) => {
+    await using project = await projectWith({ [field]: { react: '18.0.0' } })
+
+    expect(await project.run('add', 'button')).toMatchObject({ exitCode: 0 })
+
+    expect(await installs(project)).toEqual([
+      ['npm', 'install', ...all.filter((spec) => !spec.startsWith('react@'))],
+    ])
+    expect((await project.readJson('package.json'))[field].react).toBe('18.0.0')
+  },
+)
+
+test.concurrent('PRD-012 runs no package manager in the project when nothing is missing', async () => {
+  const dependencies = { clsx: '2', optional: '1', plain: '3', react: '19' }
+  await using project = await projectWith({ dependencies })
+
+  const result = await project.run('add', 'button')
+
+  expect(result).toMatchObject({ exitCode: 0, stdout: '' })
+  expect(await installs(project)).toEqual([])
+})
+
+test.concurrent('PRD-012 writes no file when the install fails', async () => {
+  await using project = await projectWith(undefined, { failsOn: 'clsx' })
+
+  const result = await project.run('add', 'button')
+
+  expect(result.exitCode).not.toBe(0)
+  expect(result.stderr).toContain('clsx@^2.1.1')
+  const paths = Object.keys(await project.readTree('.'))
+  expect(paths.filter((path) => path.startsWith('src/'))).toEqual([])
+})
+
+test.concurrent("PRD-005 does not count a component's devDependencies as declared", async () => {
+  await using project = await projectWith(
+    {},
+    {
+      registry: registryOf({
+        components: {
+          menu: {
+            version: '1.0.0',
+            files: {
+              'package.json': JSON.stringify({
+                devDependencies: { react: '^19.0.0' },
+              }),
+              'css-files/Menu.tsx': "import 'react'\n",
+            },
+          },
+        },
+      }),
+    },
+  )
+
+  const result = await project.run('add', 'menu')
+
+  expect(result.exitCode).not.toBe(0)
+  expect(result.stderr).toContain('react')
+})
+
+test.concurrent('PRD-012 stops when two packages ask for different ranges, naming both', async () => {
+  const clashing = {
+    ...registry,
+    '@maratus-lib/props': {
+      version: '1.0.0',
+      peerDependencies: { react: '^18.0.0' },
+      files: { 'src/props.ts': "import 'react'\n" },
+    },
+  }
+  await using project = await projectWith({}, { registry: clashing })
+
+  const result = await project.run('add', 'button')
+
+  expect(result.exitCode).not.toBe(0)
+  for (const word of ['react', '^18.0.0', '^19.0.0', 'button', 'props']) {
+    expect(result.stderr).toContain(word)
+  }
+  expect(await installs(project)).toEqual([])
+  expect(Object.keys(await project.readTree('.')).sort()).toEqual([
+    'maratus.json',
+    'package.json',
+  ])
+})

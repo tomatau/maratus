@@ -3,10 +3,12 @@ use crate::clients::codemods::{INTERNAL, RELATIVE};
 use crate::clients::package_manager::PackageManager;
 use crate::config::Config;
 use crate::domains::catalogue::{Catalogue, Codemod, MANIFEST_PACKAGE};
-use crate::domains::package::{Dependencies, PackageName, PackagePath};
+use crate::domains::package::{Dependencies, Kind, PackageName, PackagePath, ProjectDependencies};
+use crate::domains::placement;
 use crate::utils::files;
 use crate::utils::paths::clean;
 use crate::utils::process::Runner;
+use serde::{Deserialize, de::DeserializeOwned};
 use std::collections::{BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 
@@ -16,7 +18,9 @@ pub struct Input {
     pub workspace: tempfile::TempDir,
     pub manager: PackageManager,
     pub packages: Vec<FetchedPackage>,
-    pub project_dependencies: Dependencies,
+    pub project_dependencies: ProjectDependencies,
+    pub theme_file: PathBuf,
+    pub theme: Option<String>,
     pub relative: Codemod,
     pub internal: Codemod,
 }
@@ -25,7 +29,14 @@ pub struct FetchedPackage {
     pub name: PackageName,
     pub source: PathBuf,
     pub dependencies: Dependencies,
+    pub theme_tokens: Vec<String>,
     pub files: Vec<(PackagePath, Vec<u8>)>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Meta {
+    theme_tokens: Vec<String>,
 }
 
 pub fn gather(
@@ -43,10 +54,13 @@ pub fn gather(
         return Err(AddError::NoNames);
     }
 
-    let project_dependencies = match files::read(&project.join("package.json"))? {
-        Some(text) => parse_dependencies(project, &text)?,
-        None => Dependencies::default(),
+    let package_json = project.join("package.json");
+    let project_dependencies = match files::read(&package_json)? {
+        Some(text) => parse_json(&package_json, &text)?,
+        None => ProjectDependencies::default(),
     };
+    let theme_file = placement::theme_file(&config, &config_folder);
+    let theme = files::read(&theme_file)?;
     let manager = PackageManager::detect(project)?;
     let workspace = files::workspace(project)?;
     let folder = workspace.path();
@@ -75,6 +89,8 @@ pub fn gather(
         manager,
         packages,
         project_dependencies,
+        theme_file,
+        theme,
         relative,
         internal,
     })
@@ -93,8 +109,11 @@ fn collect_packages(
             continue;
         }
         let root = manager.package_path(folder, &name.installed_as())?;
-        let package_json = folder.join(&root).join("package.json");
-        let dependencies = parse_dependencies(&folder.join(&root), &read_required(&package_json)?)?;
+        let dependencies: Dependencies = read_json(&folder.join(&root).join("package.json"))?;
+        let meta = match name.kind {
+            Kind::Component => read_json(&folder.join(&root).join("meta.json"))?,
+            Kind::Lib => Meta::default(),
+        };
         pending.extend(dependencies.internal()?);
         let source = root.join(name.source_folder(config.style));
         let paths = files::tree(&folder.join(&source))?
@@ -113,6 +132,7 @@ fn collect_packages(
             name,
             source,
             dependencies,
+            theme_tokens: meta.theme_tokens,
             files,
         });
     }
@@ -123,7 +143,10 @@ fn read_required(path: &Path) -> Result<String, AddError> {
     files::read(path)?.ok_or_else(|| AddError::MissingFile(path.to_owned()))
 }
 
-fn parse_dependencies(folder: &Path, text: &str) -> Result<Dependencies, AddError> {
-    serde_json::from_str(text)
-        .map_err(|error| AddError::PackageJson(folder.join("package.json"), error))
+fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T, AddError> {
+    parse_json(path, &read_required(path)?)
+}
+
+fn parse_json<T: DeserializeOwned>(path: &Path, text: &str) -> Result<T, AddError> {
+    serde_json::from_str(text).map_err(|error| AddError::Json(path.to_owned(), error))
 }

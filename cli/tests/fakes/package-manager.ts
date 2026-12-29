@@ -9,6 +9,8 @@ export type FakePackage = {
   dependencies?: Record<string, string>
   /** Declared, and not installed. */
   peerDependencies?: Record<string, string>
+  /** Declared, and not installed. */
+  optionalDependencies?: Record<string, string>
   /** Programs the package links into `node_modules/.bin`. */
   bin?: string[]
   /** Contents by path inside the package. */
@@ -17,8 +19,6 @@ export type FakePackage = {
 
 export type PackageManagerScenario = {
   registry: Record<string, FakePackage>
-  /** Adds the named packages to the folder's `package.json`. */
-  savesDependencies?: boolean
   /** Writes a lockfile of this name. */
   lockfile?: string
   /** Fails, after its other effects, when asked for this package. */
@@ -53,7 +53,10 @@ export async function runPackageManager(
     }
 
     const found = scenario.registry[packageName]
-    if (!found || (version !== 'latest' && version !== found.version)) {
+    const wanted =
+      version === 'latest' ||
+      Bun.semver.satisfies(found?.version ?? '', version)
+    if (!found || !wanted) {
       throw new Error(`no ${packageName}@${version} in the fake registry`)
     }
 
@@ -71,15 +74,14 @@ export async function runPackageManager(
     }
   }
 
-  if (scenario.savesDependencies) {
-    await saveDependencies(
-      cwd,
-      requested.map(({ packageName }) => [
-        packageName,
-        scenario.registry[packageName]!.version,
-      ]),
-    )
-  }
+  // As real ones do, it declares what it was asked for.
+  await saveDependencies(
+    cwd,
+    requested.map(({ packageName, version }) => [
+      packageName,
+      version === 'latest' ? scenario.registry[packageName]!.version : version,
+    ]),
+  )
 
   if (scenario.lockfile) {
     await writeFile(
@@ -113,14 +115,9 @@ async function install(
   packageName: string,
   found: FakePackage,
 ) {
-  const { version, dependencies, peerDependencies, bin, files = {} } = found
+  const { bin, files = {}, ...declared } = found
   const all = {
-    'package.json': JSON.stringify({
-      name: packageName,
-      version,
-      dependencies,
-      peerDependencies,
-    }),
+    'package.json': JSON.stringify({ name: packageName, ...declared }),
     ...files,
   }
 

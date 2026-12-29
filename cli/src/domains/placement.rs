@@ -1,5 +1,6 @@
 use crate::config::{Config, FileNaming, Layout};
 use crate::domains::package::{Kind, PackageName, PackagePath};
+use crate::domains::theme;
 use crate::utils::paths::clean;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -60,6 +61,16 @@ impl<'a> Placement<'a> {
             Kind::Lib => self.config.filenames.lib,
         }
     }
+}
+
+/// An absolute `themeDir` stands alone, and any other is under `srcDir`.
+pub fn theme_file(config: &Config, config_folder: &Path) -> PathBuf {
+    clean(
+        &config_folder
+            .join(&config.src_dir)
+            .join(&config.theme_dir)
+            .join(theme::FILE_NAME),
+    )
 }
 
 pub struct ProjectPath(PathBuf);
