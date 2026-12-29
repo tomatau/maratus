@@ -10,7 +10,11 @@ use windows_sys::core::BOOL;
 
 pub fn watch(_: &Arc<AtomicBool>, _: &Arc<AtomicBool>) -> io::Result<()> {
   // SAFETY: `note` only touches an atomic, and parks its own thread.
-  if unsafe { SetConsoleCtrlHandler(Some(note), 1) } == 0 {
+  let noting = unsafe { SetConsoleCtrlHandler(Some(note), 1) };
+  // A shell can start this process with Ctrl-C ignored, handler or not.
+  // SAFETY: with no handler, this only clears that setting.
+  let heard = unsafe { SetConsoleCtrlHandler(None, 0) };
+  if noting == 0 || heard == 0 {
     return Err(io::Error::last_os_error());
   }
   Ok(())
