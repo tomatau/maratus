@@ -135,6 +135,24 @@ test.skipIf(!unix)("PRD-029 stops the child's own child too", async () => {
   await expectUndone(project, before, pids)
 })
 
+// Windows only: it has no process group to signal elsewhere at a terminal.
+test.skipIf(unix)(
+  "PRD-029 stops a child's child that ignores Ctrl-C",
+  async () => {
+    await using project = await newProject({
+      waitsOn: { asked: 'clsx', withChild: true, childIgnoresInterrupt: true },
+    })
+    const before = await project.snapshot()
+    const terminal = project.runInTerminal('add', 'menu')
+    const { pids } = await project.waiting(terminal.exited)
+
+    terminal.type('\x03')
+
+    expect(await terminal.exited).toBe(130)
+    await expectUndone(project, before, pids)
+  },
+)
+
 test.skipIf(!unix)(
   'PRD-029 kills a child that ignores SIGTERM, despite a second interrupt',
   async () => {

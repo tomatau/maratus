@@ -18,12 +18,11 @@ pub fn output(mut command: Command) -> io::Result<Output> {
     .stdin(Stdio::null())
     .stdout(Stdio::piped())
     .stderr(Stdio::piped());
-  let tree = platform::Tree::isolate(&mut command);
-  let mut child = command.spawn()?;
+  let (mut child, tree) = platform::Tree::spawn(command)?;
   // Read while waiting, so that a full pipe cannot block the child.
   let stdout = drain(child.stdout.take());
   let stderr = drain(child.stderr.take());
-  let status = wait(&mut child, tree, [&stdout, &stderr])?;
+  let status = wait(&mut child, &tree, [&stdout, &stderr])?;
   Ok(Output {
     status,
     stdout: collect(stdout)?,
@@ -35,7 +34,7 @@ type Pipe = JoinHandle<io::Result<Vec<u8>>>;
 
 fn wait(
   child: &mut Child,
-  tree: platform::Tree,
+  tree: &platform::Tree,
   pipes: [&Pipe; 2],
 ) -> io::Result<std::process::ExitStatus> {
   loop {

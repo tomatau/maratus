@@ -43,7 +43,12 @@ export type PackageManagerScenario = {
   /** Paths in the project to make read-only, when asked for `failsOn`. */
   readOnly?: string[]
   /** Waits to be stopped, after its other effects, when asked for `asked`. */
-  waitsOn?: { asked: string; withChild?: boolean; ignoringTerm?: boolean }
+  waitsOn?: {
+    asked: string
+    withChild?: boolean
+    childIgnoresInterrupt?: boolean
+    ignoringTerm?: boolean
+  }
   /** The formatter waits to be stopped, after it changes the files. */
   formatterWaits?: boolean
   /** The formatter changes nothing, and fails. */
