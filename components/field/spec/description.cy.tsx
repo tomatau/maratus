@@ -3,6 +3,7 @@ import {
   FIELD_DESCRIPTION,
   FIELD_LABEL,
   FIELD_NAME,
+  HOOK_COLOUR,
   InputControl,
   relationshipRootProps,
 } from './fieldHarness'
@@ -63,6 +64,16 @@ describe('Description', () => {
     cy.getByTestId('control').assertReferences('aria-describedby', [
       'description',
     ])
+  })
+
+  it('PRD-018 takes its foreground from its component token', () => {
+    mountDescription()
+
+    cy.getByTestId('description').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-description-fg',
+    })
   })
 })
 

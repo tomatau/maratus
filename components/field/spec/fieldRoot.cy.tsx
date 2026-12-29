@@ -11,6 +11,8 @@ import {
   FIELD_DESCRIPTION,
   FIELD_LABEL,
   FIELD_NAME,
+  HOOK_COLOUR,
+  HOOK_LENGTH,
   InputControl,
   VALUE_MISSING_ERROR_MAP,
   VALUE_MISSING_ERRORS,
@@ -190,5 +192,28 @@ describe('FieldRoot', () => {
         'This email is already registered.',
       ])
     cy.getByTestId('control').should('have.attr', 'aria-invalid', 'true')
+  })
+
+  it('PRD-018 takes its foreground and spacing from component tokens', () => {
+    cy.mount(
+      <FieldRoot
+        data-testid="field"
+        label={FIELD_LABEL}
+        name={FIELD_NAME}
+      >
+        <InputControl />
+      </FieldRoot>,
+    )
+
+    cy.getByTestId('field').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-fg',
+    })
+    cy.getByTestId('field').assertStyleHook({
+      property: 'row-gap',
+      value: HOOK_LENGTH,
+      variable: '--ara-field-spacing',
+    })
   })
 })

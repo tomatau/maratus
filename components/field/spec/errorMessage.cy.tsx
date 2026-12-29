@@ -3,6 +3,8 @@ import { ErrorMessage, FieldRoot } from '../src'
 import {
   FIELD_LABEL,
   FIELD_NAME,
+  HOOK_COLOUR,
+  HOOK_LENGTH,
   InputControl,
   VALUE_MISSING_ERROR_MAP,
   VALUE_MISSING_ERRORS,
@@ -91,6 +93,21 @@ describe('ErrorMessage', () => {
 
     cy.getByTestId('error').should('match', 'section')
     cy.getByTestId('control').assertReferences('aria-errormessage', ['error'])
+  })
+
+  it('PRD-018 takes its foreground and spacing from component tokens', () => {
+    mountErrorMessage()
+
+    cy.getByTestId('error').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-error-message-fg',
+    })
+    cy.getByTestId('error').find('p').assertStyleHook({
+      property: 'margin-top',
+      value: HOOK_LENGTH,
+      variable: '--ara-field-error-message-spacing',
+    })
   })
 })
 

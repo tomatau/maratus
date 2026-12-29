@@ -4,6 +4,17 @@ Product decisions, including API shape, newest first: the choice made, why,
 and the alternatives ruled out. Implementation details, bug fixes, and
 anything a requirement or doc already states stay out; link to them instead.
 
+## An invalid label keeps its colour by default (2026-12-29)
+
+- **Decision:** the label exposes `data-invalid`, and its invalid foreground
+  token uses the same theme token as its default one (PRD-030, PRD-031).
+- **Why:** field owns labels and errors, so a consumer can restyle an invalid
+  label with one token. The error message and control already show the error,
+  and a shared theme token changes both label colours together.
+- **Ruled out:** the feedback colour by default, which would change the label
+  of every invalid field, and a fallback in the CSS, which hides the default
+  from the token list.
+
 ## A loading field stays editable (2026-12-28)
 
 - **Decision:** loading marks the field busy and leaves its control editable
