@@ -68,6 +68,26 @@ function climbingName(name: string) {
   return registry
 }
 
+/**
+ * A `menu` whose own `package.json` declares `name`, which the registry does not
+ * install.
+ */
+function declaring(name: string) {
+  const packageJson = { version: '1.0.0', dependencies: { [name]: '1.0.0' } }
+  return registryOf({
+    components: {
+      menu: {
+        version: '1.0.0',
+        files: {
+          'package.json': JSON.stringify(packageJson),
+          'css-files/Menu.tsx': '',
+        },
+      },
+    },
+    libs: {},
+  })
+}
+
 const flag = '--prefix=..'
 
 const hostile: Array<{
@@ -75,17 +95,21 @@ const hostile: Array<{
   add?: string
   scenario: PackageManagerScenario
   said: string
+  /** How many installs run before the refusal. */
+  installs?: number
 }> = [
   {
     sends: 'a manifest name with ..',
     add: '../../../evil',
     scenario: { registry: climbingName('../../../evil') },
-    said: '../../../evil',
+    said: 'invalid manifest release',
+    // The manifest's alone.
+    installs: 1,
   },
   ...['@maratus-lib/..', '@maratus-registry/../../evil'].map((name) => ({
     sends: `the dependency ${name}`,
-    scenario: { registry: menu({ dependencies: { [name]: '1.0.0' } }) },
-    said: name,
+    scenario: { registry: declaring(name) },
+    said: `invalid internal package name '${name}'`,
   })),
   {
     sends: 'a codemod reply with another path',
@@ -110,7 +134,7 @@ const hostile: Array<{
 
 test.concurrent.each(hostile)(
   'NFR-003 writes nothing when a package sends $sends',
-  async ({ add = 'menu', scenario, said }) => {
+  async ({ add = 'menu', scenario, said, installs }) => {
     await using project = await newProject(scenario)
     const before = await everything(project)
 
@@ -118,6 +142,9 @@ test.concurrent.each(hostile)(
 
     expect(result.exitCode).toBe(1)
     expect(result.stderr).toContain(said)
+    if (installs) {
+      expect(await project.records('package-manager')).toHaveLength(installs)
+    }
     expect(await everything(project)).toEqual(before)
   },
 )
