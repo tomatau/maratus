@@ -16,59 +16,60 @@ const DEFAULT_CONFIG_FILE: &str = "maratus.json";
 #[derive(Parser)]
 #[command(name = "maratus", disable_help_subcommand = true)]
 struct Cli {
-    /// Config file [env: MARATUS_CONFIG_FILE] [default: maratus.json]
-    #[arg(short, long, global = true, value_name = "PATH")]
-    config_file: Option<PathBuf>,
+  /// Config file [env: MARATUS_CONFIG_FILE] [default: maratus.json]
+  #[arg(short, long, global = true, value_name = "PATH")]
+  config_file: Option<PathBuf>,
 
-    /// Show each external command that runs
-    #[arg(long, global = true)]
-    debug: bool,
+  /// Show each external command that runs
+  #[arg(long, global = true)]
+  debug: bool,
 
-    #[command(subcommand)]
-    command: Option<Command>,
+  #[command(subcommand)]
+  command: Option<Command>,
 }
 
 #[derive(Subcommand)]
 enum Command {
-    /// Add named components to the project
-    Add(commands::add::Options),
-    /// Initialize Maratus config
-    Init(commands::init::Options),
+  /// Add named components to the project
+  Add(commands::add::Options),
+  /// Initialize Maratus config
+  Init(commands::init::Options),
 }
 
 #[expect(clippy::disallowed_methods, reason = "main reads the environment")]
 fn main() -> ExitCode {
-    let cli = Cli::parse();
-    let config_file = cli
-        .config_file
-        .or_else(|| {
-            std::env::var_os(CONFIG_FILE_VARIABLE)
-                .filter(|value| !value.is_empty())
-                .map(PathBuf::from)
-        })
-        .unwrap_or_else(|| DEFAULT_CONFIG_FILE.into());
+  let cli = Cli::parse();
+  let config_file = cli
+    .config_file
+    .or_else(|| {
+      std::env::var_os(CONFIG_FILE_VARIABLE)
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+    })
+    .unwrap_or_else(|| DEFAULT_CONFIG_FILE.into());
 
-    let runner = Runner::new(cli.debug);
-    let result = match cli.command {
-        Some(Command::Add(options)) => std::env::current_dir()
-            .map_err(|error| format!("could not locate the project: {error}"))
-            .and_then(|project| {
-                commands::add::run(&runner, &project, &config_file, options)
-                    .map_err(|error| error.to_string())
-            }),
-        Some(Command::Init(options)) => {
-            commands::init::run(&runner, &config_file, options).map_err(|error| error.to_string())
-        }
-        None => Cli::command()
-            .print_help()
-            .map_err(|error| format!("could not print help: {error}")),
-    };
-
-    match result {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(message) => {
-            eprintln!("error: {message}");
-            ExitCode::FAILURE
-        }
+  let runner = Runner::new(cli.debug);
+  let result = match cli.command {
+    Some(Command::Add(options)) => std::env::current_dir()
+      .map_err(|error| format!("could not locate the project: {error}"))
+      .and_then(|project| {
+        commands::add::run(&runner, &project, &config_file, options)
+          .map_err(|error| error.to_string())
+      }),
+    Some(Command::Init(options)) => {
+      commands::init::run(&runner, &config_file, options)
+        .map_err(|error| error.to_string())
     }
+    None => Cli::command()
+      .print_help()
+      .map_err(|error| format!("could not print help: {error}")),
+  };
+
+  match result {
+    Ok(()) => ExitCode::SUCCESS,
+    Err(message) => {
+      eprintln!("error: {message}");
+      ExitCode::FAILURE
+    }
+  }
 }
