@@ -4,7 +4,7 @@ use crate::clients::{
   package_manager::{self, PackageManager},
 };
 use crate::domains::formatting;
-use crate::utils::{files, paths, process::Runner, snapshot};
+use crate::utils::{files, interrupt, paths, process::Runner, snapshot};
 use std::path::{Path, PathBuf};
 
 /// Undoes every change to the project if any step fails.
@@ -60,6 +60,7 @@ fn write(
 ) -> Result<(), AddError> {
   let mut written = Vec::new();
   for (path, contents) in plan.change.writes() {
+    interrupt::check()?;
     files::write(path, contents)?;
     written.push(paths::relative(path, project));
   }
@@ -68,9 +69,12 @@ fn write(
     written.push(paths::relative(&path, project));
   }
   format(runner, project, format_command, &written);
+  interrupt::check()?;
   // Last, so its hashes are of the files as formatting left them.
   let record = plan.change.into_record(files::read_bytes)?;
   files::write(&plan.record_file, record.render())?;
+  // The last chance, before the changes are kept.
+  interrupt::check()?;
   Ok(())
 }
 
@@ -91,7 +95,10 @@ fn format(
     },
     Err(error) => Err(error.to_string()),
   };
-  if let Err(failure) = failure {
+  // An interrupted formatter is no failure of its own.
+  if let Err(failure) = failure
+    && !interrupt::pending()
+  {
     eprintln!("warning: formatCommand `{format_command}` failed: {failure}");
   }
 }

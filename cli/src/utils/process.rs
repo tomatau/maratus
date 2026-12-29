@@ -3,6 +3,8 @@
   reason = "this is where the CLI runs programs"
 )]
 
+mod child;
+
 use std::ffi::OsStr;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -33,10 +35,9 @@ impl Runner {
     }
     #[cfg(windows)]
     let program = windows_program(program);
-    Command::new(program)
-      .args(args)
-      .current_dir(folder)
-      .output()
+    let mut command = Command::new(program);
+    command.args(args).current_dir(folder);
+    child::output(command)
   }
 }
 
