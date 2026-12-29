@@ -1,11 +1,10 @@
 mod edits;
+mod install;
 
 pub use edits::editable_files;
+pub use install::InstallError;
 
 use crate::utils::files::{self, FilesError};
-use crate::utils::process::Runner;
-use std::ffi::OsStr;
-use std::io;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy)]
@@ -43,53 +42,6 @@ impl PackageManager {
     Ok(())
   }
 
-  pub fn install(
-    self,
-    runner: &Runner,
-    folder: &Path,
-    first: &str,
-    rest: &[String],
-  ) -> Result<(), InstallError> {
-    let (program, verb) = match self {
-      Self::Bun => ("bun", "add"),
-      Self::Pnpm => ("pnpm", "add"),
-      Self::Npm => ("npm", "install"),
-      Self::Yarn => ("yarn", "add"),
-      Self::Deno => ("deno", "add"),
-    };
-    let specs = std::iter::once(first).chain(rest.iter().map(String::as_str));
-    let args: Vec<_> = std::iter::once(verb.to_owned())
-      .chain(specs.map(|spec| {
-        if let Self::Deno = self {
-          format!("npm:{spec}")
-        } else {
-          spec.to_owned()
-        }
-      }))
-      .collect();
-    let args: Vec<_> = args.iter().map(OsStr::new).collect();
-    let output = runner
-      .output(Path::new(program), &args, folder)
-      .map_err(|error| InstallError::Run { program, error })?;
-    if output.status.success() {
-      return Ok(());
-    }
-    let message = String::from_utf8_lossy(if output.stderr.is_empty() {
-      &output.stdout
-    } else {
-      &output.stderr
-    });
-    Err(InstallError::Failed {
-      program,
-      specs: std::iter::once(first)
-        .chain(rest.iter().map(String::as_str))
-        .collect::<Vec<_>>()
-        .join(" "),
-      status: output.status,
-      message: message.trim().to_owned(),
-    })
-  }
-
   pub fn package_path(
     self,
     folder: &Path,
@@ -108,20 +60,4 @@ impl PackageManager {
     }
     Ok(path)
   }
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum InstallError {
-  #[error("cannot run {program}: {error}")]
-  Run {
-    program: &'static str,
-    error: io::Error,
-  },
-  #[error("{program} could not install {specs} ({status}): {message}")]
-  Failed {
-    program: &'static str,
-    specs: String,
-    status: std::process::ExitStatus,
-    message: String,
-  },
 }
