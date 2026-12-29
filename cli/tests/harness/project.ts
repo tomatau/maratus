@@ -5,6 +5,7 @@ import {
   mkdtemp,
   readdir,
   readFile,
+  realpath,
   rm,
   writeFile,
 } from 'node:fs/promises'
@@ -40,7 +41,8 @@ export async function createProject({
   env?: Record<string, string>
 } = {}) {
   const binary = binaryUnderTest()
-  const sandbox = await mkdtemp(join(tmpdir(), 'maratus-test-'))
+  // Resolved, so it compares with the folder a child process reports.
+  const sandbox = await realpath(await mkdtemp(join(tmpdir(), 'maratus-test-')))
   const root = join(sandbox, 'project')
   const bin = join(sandbox, 'bin')
   const state = join(sandbox, 'state')
@@ -79,6 +81,8 @@ export async function createProject({
   const terminals: Array<ReturnType<typeof spawnInTerminal>> = []
 
   return {
+    root,
+
     async run(...args: string[]) {
       const child = Bun.spawn([binary, ...args], {
         cwd: root,

@@ -1,3 +1,4 @@
+import type { CodemodFailure } from './codemod-runner'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { installShim } from './shim'
@@ -6,6 +7,8 @@ import { record } from './state'
 export type FakePackage = {
   version: string
   dependencies?: Record<string, string>
+  /** Declared, and not installed. */
+  peerDependencies?: Record<string, string>
   /** Programs the package links into `node_modules/.bin`. */
   bin?: string[]
   /** Contents by path inside the package. */
@@ -20,6 +23,9 @@ export type PackageManagerScenario = {
   lockfile?: string
   /** Fails, after its other effects, when asked for this package. */
   failsOn?: string
+  codemodFailure?: CodemodFailure
+  /** What the codemod runner replies to this exact request. */
+  codemodExchange?: { request: object; reply: object }
 }
 
 export async function runPackageManager(
@@ -51,7 +57,12 @@ export async function runPackageManager(
       throw new Error(`no ${packageName}@${version} in the fake registry`)
     }
 
-    await install(cwd, packageName, found)
+    // pnpm and Deno link only the requested packages at the top level.
+    const store = stores[name]
+    const hoisted =
+      store && !requested.some((r) => r.packageName === packageName)
+    const modules = join(cwd, 'node_modules', hoisted ? store : '')
+    await install(cwd, join(modules, packageName), packageName, found)
     installed.add(packageName)
     for (const [dependency, range] of Object.entries(
       found.dependencies ?? {},
@@ -83,6 +94,11 @@ export async function runPackageManager(
   }
 }
 
+const stores: Record<string, string> = {
+  pnpm: '.pnpm/node_modules',
+  deno: '.deno/node_modules',
+}
+
 function parseSpec(spec: string) {
   const at = spec.lastIndexOf('@')
 
@@ -91,14 +107,19 @@ function parseSpec(spec: string) {
     : { packageName: spec, version: 'latest' }
 }
 
-async function install(cwd: string, packageName: string, found: FakePackage) {
-  const root = join(cwd, 'node_modules', packageName)
-  const { version, dependencies, bin, files = {} } = found
+async function install(
+  cwd: string,
+  root: string,
+  packageName: string,
+  found: FakePackage,
+) {
+  const { version, dependencies, peerDependencies, bin, files = {} } = found
   const all = {
     'package.json': JSON.stringify({
       name: packageName,
       version,
       dependencies,
+      peerDependencies,
     }),
     ...files,
   }
