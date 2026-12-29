@@ -1,8 +1,18 @@
 import type { ChoicesControlMode } from '../src'
+import type { FieldRootProps } from '@maratus-component/field'
 import { FieldRoot } from '@maratus-component/field'
 import { ChoicesControl } from '../src'
 
+type StyledFieldState = Pick<
+  FieldRootProps,
+  'activeErrors' | 'isLoading' | 'isReadOnly'
+>
+
 const HOOK_COLOUR = 'rgb(1, 2, 3)'
+const READONLY_INVALID = {
+  activeErrors: new Set(['customServerError']),
+  isReadOnly: true,
+}
 const ROOT_CLASS = 'consumer-root'
 const ITEM_CLASS = 'consumer-item'
 
@@ -113,13 +123,68 @@ describe('ChoicesControl default styles', () => {
       variable: '--ara-choices-control-item-bg--checked',
     })
   })
+
+  it('GPRD-012 puts loading over readonly and invalid, and keeps their hooks', () => {
+    mountMode('listbox', { ...READONLY_INVALID, isLoading: true })
+
+    cy.getByTestId('control').should('have.attr', 'data-loading', '')
+    cy.getByTestId('control').should('have.attr', 'aria-readonly', 'true')
+    cy.getByTestId('control').should('have.attr', 'aria-invalid', 'true')
+    cy.getByTestId('control').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-choices-control-fg--loading',
+    })
+  })
+
+  it('GPRD-012 puts disabled over readonly and invalid', () => {
+    cy.mount(
+      <FieldRoot
+        label="Styled field"
+        name="styled-field"
+        {...READONLY_INVALID}
+      >
+        <ChoicesControl
+          aria-disabled
+          mode="listbox"
+        >
+          {({ choicesControlProps }) => (
+            <div
+              data-testid="control"
+              {...choicesControlProps}
+            />
+          )}
+        </ChoicesControl>
+      </FieldRoot>,
+    )
+
+    cy.getByTestId('control').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-choices-control-fg--disabled',
+    })
+  })
+
+  it('GPRD-012 puts readonly over invalid', () => {
+    mountMode('listbox', READONLY_INVALID)
+
+    cy.getByTestId('control').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-choices-control-fg--readonly',
+    })
+  })
 })
 
-function mountMode(mode: ChoicesControlMode) {
+function mountMode(
+  mode: ChoicesControlMode,
+  fieldState: StyledFieldState = {},
+) {
   cy.mount(
     <FieldRoot
       label="Styled field"
       name="styled-field"
+      {...fieldState}
     >
       <button data-testid="before">Before</button>
       {renderMode(mode)}

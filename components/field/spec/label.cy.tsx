@@ -155,6 +155,33 @@ describe('Label', () => {
     })
   }
 
+  it('GPRD-012 puts loading over readonly and invalid, and keeps their hooks', () => {
+    mountLabel({
+      activeErrors: VALUE_MISSING_ERRORS,
+      isLoading: true,
+      isReadOnly: true,
+    })
+
+    cy.getByTestId('label').should('have.attr', 'data-loading', '')
+    cy.getByTestId('label').should('have.attr', 'data-readonly', '')
+    cy.getByTestId('label').should('have.attr', 'data-invalid', '')
+    cy.getByTestId('label').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-label-fg--loading',
+    })
+  })
+
+  it('GPRD-012 puts readonly over invalid', () => {
+    mountLabel({ activeErrors: VALUE_MISSING_ERRORS, isReadOnly: true })
+
+    cy.getByTestId('label').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-field-label-fg--readonly',
+    })
+  })
+
   it('PRD-032 marks a required label with an asterisk in the required mark colour', () => {
     mountLabel({ isRequired: true })
 

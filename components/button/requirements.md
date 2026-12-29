@@ -112,6 +112,7 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 | GPRD-009 | `Button`    | Current       |
 | GPRD-010 | `Button`    | Current       |
 | GPRD-011 | `Button`    | Current       |
+| GPRD-012 | `Button`    | Current       |
 
 ## Consumer Responsibilities
 

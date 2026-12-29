@@ -83,6 +83,20 @@
   color: var(--ara-boolean-control-fg--checked);
 }
 
+.booleanControl[aria-invalid='true'] {
+  background-color: var(--ara-boolean-control-bg--invalid);
+  border-color: var(--ara-boolean-control-detail--invalid);
+  box-shadow: var(--ara-boolean-control-shadow--invalid);
+  color: var(--ara-boolean-control-fg--invalid);
+}
+
+.booleanControl[aria-readonly='true'] {
+  background-color: var(--ara-boolean-control-bg--readonly);
+  border-color: var(--ara-boolean-control-detail--readonly);
+  box-shadow: var(--ara-boolean-control-shadow--readonly);
+  color: var(--ara-boolean-control-fg--readonly);
+}
+
 .booleanControl:disabled,
 .booleanControl[aria-disabled='true'] {
   background-color: var(--ara-boolean-control-bg--disabled);
@@ -91,23 +105,9 @@
   color: var(--ara-boolean-control-fg--disabled);
 }
 
-.booleanControl[aria-invalid='true'] {
-  background-color: var(--ara-boolean-control-bg--invalid);
-  border-color: var(--ara-boolean-control-detail--invalid);
-  box-shadow: var(--ara-boolean-control-shadow--invalid);
-  color: var(--ara-boolean-control-fg--invalid);
-}
-
 .booleanControl[data-loading] {
   background-color: var(--ara-boolean-control-bg--loading);
   border-color: var(--ara-boolean-control-detail--loading);
   box-shadow: var(--ara-boolean-control-shadow--loading);
   color: var(--ara-boolean-control-fg--loading);
-}
-
-.booleanControl[aria-readonly='true'] {
-  background-color: var(--ara-boolean-control-bg--readonly);
-  border-color: var(--ara-boolean-control-detail--readonly);
-  box-shadow: var(--ara-boolean-control-shadow--readonly);
-  color: var(--ara-boolean-control-fg--readonly);
 }

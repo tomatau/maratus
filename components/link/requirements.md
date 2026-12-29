@@ -128,6 +128,7 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 | GPRD-008 | `Link`    | Current       |
 | GPRD-009 | `Link`    | Current       |
 | GPRD-010 | `Link`    | Current       |
+| GPRD-012 | `Link`    | Current       |
 
 ## Consumer Responsibilities
 

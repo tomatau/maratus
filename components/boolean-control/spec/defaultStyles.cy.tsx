@@ -5,6 +5,10 @@ import {
 } from './booleanControlField'
 
 const HOOK_COLOUR = 'rgb(1, 2, 3)'
+const READONLY_INVALID = {
+  activeErrors: new Set(['customServerError']),
+  isReadOnly: true,
+}
 
 const ROOT_CASES = [
   {
@@ -87,6 +91,46 @@ describe('BooleanControl default styles', () => {
       property: 'accent-color',
       value: HOOK_COLOUR,
       variable: '--ara-boolean-control-bg--checked',
+    })
+  })
+
+  it('GPRD-012 puts loading over disabled, readonly, and invalid, and keeps their hooks', () => {
+    mountNativeCheckbox({
+      control: { disabled: true },
+      field: { ...READONLY_INVALID, isLoading: true },
+    })
+
+    cy.getByTestId('control').should('have.attr', 'data-loading', '')
+    cy.getByTestId('control').should('be.disabled')
+    cy.getByTestId('control').should('have.attr', 'aria-readonly', 'true')
+    cy.getByTestId('control').should('have.attr', 'aria-invalid', 'true')
+    cy.getByTestId('control').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-boolean-control-fg--loading',
+    })
+  })
+
+  it('GPRD-012 puts disabled over readonly and invalid', () => {
+    mountNativeCheckbox({
+      control: { disabled: true },
+      field: READONLY_INVALID,
+    })
+
+    cy.getByTestId('control').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-boolean-control-fg--disabled',
+    })
+  })
+
+  it('GPRD-012 puts readonly over invalid', () => {
+    mountNativeCheckbox({ field: READONLY_INVALID })
+
+    cy.getByTestId('control').assertStyleHook({
+      property: 'color',
+      value: HOOK_COLOUR,
+      variable: '--ara-boolean-control-fg--readonly',
     })
   })
 })

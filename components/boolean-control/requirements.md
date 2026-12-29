@@ -127,6 +127,7 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 | GPRD-009 | `BooleanControl`    | Current       |
 | GPRD-010 | `BooleanControl`    | Current       |
 | GPRD-011 | `BooleanControl`    | Current       |
+| GPRD-012 | `BooleanControl`    | Current       |
 
 ## Normative Sources
 

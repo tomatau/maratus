@@ -78,18 +78,18 @@
   color: var(--ara-field-control-fg--invalid);
 }
 
-:where(.fieldControl[data-loading]) {
-  background-color: var(--ara-field-control-bg--loading);
-  border-color: var(--ara-field-control-detail--loading);
-  box-shadow: var(--ara-field-control-shadow--loading);
-  color: var(--ara-field-control-fg--loading);
-}
-
 :where(.fieldControl[readonly], .fieldControl[aria-readonly='true']) {
   background-color: var(--ara-field-control-bg--readonly);
   border-color: var(--ara-field-control-detail--readonly);
   box-shadow: var(--ara-field-control-shadow--readonly);
   color: var(--ara-field-control-fg--readonly);
+}
+
+:where(.fieldControl[data-loading]) {
+  background-color: var(--ara-field-control-bg--loading);
+  border-color: var(--ara-field-control-detail--loading);
+  box-shadow: var(--ara-field-control-shadow--loading);
+  color: var(--ara-field-control-fg--loading);
 }
 
 .description {

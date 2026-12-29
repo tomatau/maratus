@@ -120,6 +120,20 @@
   outline-width: var(--ara-choices-control-focus-width);
 }
 
+.choicesControl[aria-invalid='true'] {
+  background-color: var(--ara-choices-control-bg--invalid);
+  border-color: var(--ara-choices-control-detail--invalid);
+  box-shadow: var(--ara-choices-control-shadow--invalid);
+  color: var(--ara-choices-control-fg--invalid);
+}
+
+.choicesControl[aria-readonly='true'] {
+  background-color: var(--ara-choices-control-bg--readonly);
+  border-color: var(--ara-choices-control-detail--readonly);
+  box-shadow: var(--ara-choices-control-shadow--readonly);
+  color: var(--ara-choices-control-fg--readonly);
+}
+
 .choicesControl:disabled,
 .choicesControl[aria-disabled='true'] {
   background-color: var(--ara-choices-control-bg--disabled);
@@ -128,25 +142,11 @@
   color: var(--ara-choices-control-fg--disabled);
 }
 
-.choicesControl[aria-invalid='true'] {
-  background-color: var(--ara-choices-control-bg--invalid);
-  border-color: var(--ara-choices-control-detail--invalid);
-  box-shadow: var(--ara-choices-control-shadow--invalid);
-  color: var(--ara-choices-control-fg--invalid);
-}
-
 .choicesControl[data-loading] {
   background-color: var(--ara-choices-control-bg--loading);
   border-color: var(--ara-choices-control-detail--loading);
   box-shadow: var(--ara-choices-control-shadow--loading);
   color: var(--ara-choices-control-fg--loading);
-}
-
-.choicesControl[aria-readonly='true'] {
-  background-color: var(--ara-choices-control-bg--readonly);
-  border-color: var(--ara-choices-control-detail--readonly);
-  box-shadow: var(--ara-choices-control-shadow--readonly);
-  color: var(--ara-choices-control-fg--readonly);
 }
 
 .choicesControlItem {

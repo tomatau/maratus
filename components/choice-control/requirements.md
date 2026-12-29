@@ -181,6 +181,7 @@ How the root [`requirements.md`](../../requirements.md) applies to this package.
 | GPRD-009 | `ChoiceControl`    | Current       |
 | GPRD-010 | `ChoiceControl`    | Current       |
 | GPRD-011 | `ChoiceControl`    | Current       |
+| GPRD-012 | `ChoiceControl`    | Current       |
 
 ## Normative Sources
 

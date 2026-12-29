@@ -110,6 +110,20 @@
   outline-width: var(--ara-choice-control-focus-width);
 }
 
+.choiceControl[aria-invalid='true'] {
+  background-color: var(--ara-choice-control-bg--invalid);
+  border-color: var(--ara-choice-control-detail--invalid);
+  box-shadow: var(--ara-choice-control-shadow--invalid);
+  color: var(--ara-choice-control-fg--invalid);
+}
+
+.choiceControl[aria-readonly='true'] {
+  background-color: var(--ara-choice-control-bg--readonly);
+  border-color: var(--ara-choice-control-detail--readonly);
+  box-shadow: var(--ara-choice-control-shadow--readonly);
+  color: var(--ara-choice-control-fg--readonly);
+}
+
 .choiceControl:disabled,
 .choiceControl[aria-disabled='true'] {
   background-color: var(--ara-choice-control-bg--disabled);
@@ -118,25 +132,11 @@
   color: var(--ara-choice-control-fg--disabled);
 }
 
-.choiceControl[aria-invalid='true'] {
-  background-color: var(--ara-choice-control-bg--invalid);
-  border-color: var(--ara-choice-control-detail--invalid);
-  box-shadow: var(--ara-choice-control-shadow--invalid);
-  color: var(--ara-choice-control-fg--invalid);
-}
-
 .choiceControl[data-loading] {
   background-color: var(--ara-choice-control-bg--loading);
   border-color: var(--ara-choice-control-detail--loading);
   box-shadow: var(--ara-choice-control-shadow--loading);
   color: var(--ara-choice-control-fg--loading);
-}
-
-.choiceControl[aria-readonly='true'] {
-  background-color: var(--ara-choice-control-bg--readonly);
-  border-color: var(--ara-choice-control-detail--readonly);
-  box-shadow: var(--ara-choice-control-shadow--readonly);
-  color: var(--ara-choice-control-fg--readonly);
 }
 
 .choiceControlItem {
