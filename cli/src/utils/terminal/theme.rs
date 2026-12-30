@@ -1,15 +1,30 @@
-//! How prompts look: the palette over `inquire`'s own layout.
+//! How prompts look: a heading of our own over `inquire`'s layout.
 
 use super::{colour_disabled, palette};
+use clap::builder::styling::Ansi256Color;
 use inquire::ui::{Color, RenderConfig, StyleSheet, Styled};
 
 const POINTER: &str = "▸";
 const CHECKED_BOX: &str = "[x]";
 const UNCHECKED_BOX: &str = "[ ]";
 
-/// An answered prompt's value, on the line under its title.
-pub fn answer(value: &str) -> String {
-  format!("{POINTER} {value}")
+/// The line over a prompt: what it asks for, then why.
+pub fn heading(title: &str, hint: &str) {
+  // `anstream` readies a Windows console before the first prompt does.
+  anstream::eprintln!("{} {}", paint(palette::TITLE, title), muted(hint));
+}
+
+/// `inquire` measures and filters an option without these codes.
+pub fn muted(text: &str) -> String {
+  paint(palette::HINT, text)
+}
+
+fn paint(index: u8, text: &str) -> String {
+  if colour_disabled() {
+    return text.to_owned();
+  }
+  let style = Ansi256Color(index).on_default();
+  format!("{style}{text}{style:#}")
 }
 
 pub fn render_config() -> RenderConfig<'static> {
@@ -17,28 +32,27 @@ pub fn render_config() -> RenderConfig<'static> {
   if colour_disabled() {
     return config;
   }
-  config.prompt = colour(palette::TITLE);
   config.help_message = colour(palette::HINT);
   config.default_value = colour(palette::HINT);
   config.text_input = colour(palette::ACTIVE);
   config.answer = colour(palette::ACTIVE);
   config.selected_option = Some(colour(palette::ACTIVE));
+  config.prompt_prefix.style = colour(palette::CURSOR);
+  config.answered_prompt_prefix.style = colour(palette::CURSOR);
   config.highlighted_option_prefix.style = colour(palette::CURSOR);
   config.selected_checkbox.style = colour(palette::CHECKED);
   config.unselected_checkbox.style = colour(palette::UNCHECKED);
   config
 }
 
-/// The glyphs and line breaks, which hold without colour too.
+/// The glyphs, which hold without colour too.
 fn shape() -> RenderConfig<'static> {
-  let mut config = RenderConfig::empty()
-    .with_prompt_prefix(Styled::new(""))
-    .with_answered_prompt_prefix(Styled::new(""))
+  RenderConfig::empty()
+    .with_prompt_prefix(Styled::new(POINTER))
+    .with_answered_prompt_prefix(Styled::new(POINTER))
     .with_highlighted_option_prefix(Styled::new(POINTER))
     .with_selected_checkbox(Styled::new(CHECKED_BOX))
-    .with_unselected_checkbox(Styled::new(UNCHECKED_BOX));
-  config.answer_from_new_line = true;
-  config
+    .with_unselected_checkbox(Styled::new(UNCHECKED_BOX))
 }
 
 fn colour(index: u8) -> StyleSheet {

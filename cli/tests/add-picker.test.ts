@@ -9,7 +9,7 @@ const space = ' '
 const down = '\x1b[B'
 const escape = '\x1b'
 const interrupt = '\x03'
-const title = 'Components to add'
+const title = 'Select components to add'
 
 const component = (name: string) => ({
   version: '1.0.0',

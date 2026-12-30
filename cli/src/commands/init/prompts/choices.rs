@@ -2,8 +2,17 @@
 
 use crate::commands::init::InitError;
 use crate::config::{Layout, Style};
-use crate::utils::terminal::prompt;
+use crate::utils::terminal::{muted, prompt, prompt::Question};
 use std::fmt;
+
+const LAYOUT: Question = Question {
+  title: "Components layout",
+  hint: "Choose nested directories per component, or a flat list of files.",
+};
+const STYLE: Question = Question {
+  title: "Style mode",
+  hint: "Choose how component styles are installed in your project.",
+};
 
 pub fn layout(
   flag: Option<Layout>,
@@ -13,10 +22,10 @@ pub fn layout(
   match flag {
     Some(flag) => Ok(flag),
     None if ask => choose(
-      "Components layout",
+      LAYOUT,
       vec![
-        Choice(Layout::Nested, "nested  one directory per component"),
-        Choice(Layout::Flat, "flat    files directly in components"),
+        Choice(Layout::Nested, "nested", "one directory per component"),
+        Choice(Layout::Flat, "flat  ", "files directly in components"),
       ],
     ),
     None => Ok(default),
@@ -31,31 +40,37 @@ pub fn style(
   match flag {
     Some(flag) => Ok(flag),
     None if ask => choose(
-      "Style mode",
+      STYLE,
       vec![
-        Choice(Style::CssFiles, "css-files     a .css file per component"),
+        Choice(Style::CssFiles, "css-files   ", "a .css file per component"),
         Choice(
           Style::CssModules,
-          "css-modules   a .module.css file per component",
+          "css-modules ",
+          "a .module.css file per component",
         ),
-        Choice(Style::TailwindCss, "tailwind-css  a Tailwind-layered file"),
+        Choice(
+          Style::TailwindCss,
+          "tailwind-css",
+          "a Tailwind-layered file",
+        ),
       ],
     ),
     None => Ok(default),
   }
 }
 
-struct Choice<T>(T, &'static str);
+/// A value, its label padded to the column, and what it means.
+struct Choice<T>(T, &'static str, &'static str);
 
 impl<T> fmt::Display for Choice<T> {
   fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-    formatter.write_str(self.1)
+    write!(formatter, "{}  {}", self.1, muted(self.2))
   }
 }
 
 fn choose<T>(
-  title: &'static str,
+  question: Question,
   choices: Vec<Choice<T>>,
 ) -> Result<T, InitError> {
-  Ok(prompt::select(title, choices)?.0)
+  Ok(prompt::select(question, choices)?.0)
 }

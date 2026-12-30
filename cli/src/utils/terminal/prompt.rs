@@ -2,17 +2,25 @@
 
 use super::theme;
 use inquire::autocompletion::Replacement;
-use inquire::list_option::ListOption;
 use inquire::{
   Autocomplete, CustomUserError, InquireError, MultiSelect, Select, Text,
 };
 use std::fmt;
 
+/// Its `inquire` message is empty: the heading says what is asked.
+const NO_MESSAGE: &str = "";
+
+#[derive(Clone, Copy)]
+pub struct Question {
+  pub title: &'static str,
+  pub hint: &'static str,
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum PromptError {
   #[error("cancelled")]
   Cancelled,
-  #[error("cannot ask for {title}: {source}")]
+  #[error("the \"{title}\" prompt failed: {source}")]
   Failed {
     title: &'static str,
     source: InquireError,
@@ -22,55 +30,44 @@ pub enum PromptError {
 /// Asks for a line of text. Enter alone takes `default`. `suggest` lists what
 /// to offer for the text so far; arrows choose one, and Tab fills it in.
 pub fn text(
-  title: &'static str,
+  question: Question,
   default: &str,
   suggest: impl Fn(&str) -> Vec<String> + Clone + 'static,
 ) -> Result<String, PromptError> {
-  Text::new(title)
+  theme::heading(question.title, question.hint);
+  Text::new(NO_MESSAGE)
     .with_render_config(theme::render_config())
-    .with_formatter(&|value| theme::answer(value))
     .with_default(default)
     .with_autocomplete(Suggestions(suggest))
     .with_help_message("Type a name, or pick one with the arrows")
     .prompt()
-    .map_err(|source| failure(title, source))
+    .map_err(|source| failure(question.title, source))
 }
 
 /// Asks for one of `options`. Typing filters them, and Enter does nothing while
 /// none match.
 pub fn select<T: fmt::Display>(
-  title: &'static str,
+  question: Question,
   options: Vec<T>,
 ) -> Result<T, PromptError> {
-  Select::new(title, options)
+  theme::heading(question.title, question.hint);
+  Select::new(NO_MESSAGE, options)
     .with_render_config(theme::render_config())
-    .with_formatter(&|option| theme::answer(&option.value.to_string()))
     .prompt()
-    .map_err(|source| failure(title, source))
+    .map_err(|source| failure(question.title, source))
 }
 
 /// Asks for any number of `options`, in the order listed. Typing filters them.
 pub fn multi_select<T: fmt::Display>(
-  title: &'static str,
+  question: Question,
   options: Vec<T>,
 ) -> Result<Vec<T>, PromptError> {
-  MultiSelect::new(title, options)
+  theme::heading(question.title, question.hint);
+  MultiSelect::new(NO_MESSAGE, options)
     .with_render_config(theme::render_config())
-    .with_formatter(&|options| theme::answer(&joined(options)))
-    .with_help_message(
-      "Space toggles, Enter confirms, Esc cancels, type to filter",
-    )
+    .without_help_message()
     .prompt()
-    .map_err(|source| failure(title, source))
-}
-
-/// The chosen options on one line.
-fn joined<T: fmt::Display>(options: &[ListOption<&T>]) -> String {
-  let values: Vec<String> = options
-    .iter()
-    .map(|option| option.value.to_string())
-    .collect();
-  values.join(", ")
+    .map_err(|source| failure(question.title, source))
 }
 
 fn failure(title: &'static str, source: InquireError) -> PromptError {
