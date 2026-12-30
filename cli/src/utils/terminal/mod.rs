@@ -1,3 +1,4 @@
+mod cursor;
 pub mod help;
 mod palette;
 pub mod progress;

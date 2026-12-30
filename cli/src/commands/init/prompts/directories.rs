@@ -77,12 +77,7 @@ fn directory(
   let existing = files::folders(parent)?;
   let ignored = git::ignored(runner, parent, &existing);
   let offered = directories::offered(first, existing, &ignored);
-  let answer = prompt::text(question, first[0], move |typed| {
+  Ok(prompt::text(question, first[0], move |typed| {
     directories::matching(&offered, typed)
-  })?;
-
-  Ok(match answer.trim() {
-    "" => first[0].to_owned(),
-    name => name.to_owned(),
-  })
+  })?)
 }

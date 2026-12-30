@@ -5,6 +5,8 @@ use clap::builder::styling::Ansi256Color;
 use inquire::ui::{Color, RenderConfig, StyleSheet, Styled};
 
 pub(super) const POINTER: &str = "▸";
+/// `inquire` adds a space, so typing starts where option names do.
+const LIVE_PREFIX: &str = " ";
 const CHECKED_BOX: &str = "[x]";
 const UNCHECKED_BOX: &str = "[ ]";
 
@@ -33,11 +35,10 @@ pub fn render_config() -> RenderConfig<'static> {
     return config;
   }
   config.help_message = colour(palette::HINT);
-  config.default_value = colour(palette::HINT);
+  config.placeholder = colour(palette::HINT);
   config.text_input = colour(palette::ACTIVE);
   config.answer = colour(palette::ACTIVE);
   config.selected_option = Some(colour(palette::ACTIVE));
-  config.prompt_prefix.style = colour(palette::CURSOR);
   config.answered_prompt_prefix.style = colour(palette::CURSOR);
   config.highlighted_option_prefix.style = colour(palette::CURSOR);
   config.selected_checkbox.style = colour(palette::CHECKED);
@@ -48,7 +49,7 @@ pub fn render_config() -> RenderConfig<'static> {
 /// The glyphs, which hold without colour too.
 fn shape() -> RenderConfig<'static> {
   RenderConfig::empty()
-    .with_prompt_prefix(Styled::new(POINTER))
+    .with_prompt_prefix(Styled::new(LIVE_PREFIX))
     .with_answered_prompt_prefix(Styled::new(POINTER))
     .with_highlighted_option_prefix(Styled::new(POINTER))
     .with_selected_checkbox(Styled::new(CHECKED_BOX))
