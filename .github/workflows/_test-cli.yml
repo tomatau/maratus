@@ -52,4 +52,5 @@ jobs:
         working-directory: cli
         env:
           MARATUS_BIN: ../packages/${{ matrix.package }}/bin/${{ matrix.binary }}
-        run: bun test ./tests
+        # Bun's default of 20 at once times tests out on Windows' few cores.
+        run: bun test --max-concurrency 8 ./tests
