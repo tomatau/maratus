@@ -2,14 +2,14 @@
 
 Sets up Maratus in a project, and copies components into it.
 
-A Rust rewrite is replacing the Go CLI here. The Go code is frozen, and goes when the
-rewrite is published.
-
 - What it does: [requirements.md](requirements.md)
 - Where code goes: [docs/architecture.md](docs/architecture.md)
 - How it is tested: [docs/test-design.md](docs/test-design.md)
 
-Build and test it with `just cli-test`. `just cli-rust-lint` lints it, and `just cli-rust-format`
-formats it. `just cli-build` and `just test-integration cli` still build and test the Go CLI.
+`just cli-build` builds it, and `just cli-test` tests it. `just cli-lint` lints it, and
+`just cli-format` formats it.
+
+The npm package `@maratus/cli` wraps one binary for each platform: macOS arm64, Linux x64, and
+Windows x64. CI builds each once, then tests, smoke tests, and publishes that build.
 
 `.prototools` pins the Rust toolchain. A Cargo from elsewhere, such as Homebrew, ignores the pin.

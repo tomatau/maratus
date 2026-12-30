@@ -42,7 +42,7 @@ Run them for every package a change touches before opening a pull request.
 
 ## Try Components in a Consumer
 
-From the repository root, the CLI uses the workspaces in `repo.yml` rather than npm. It does not run a package manager or edit dependency files. After `bun i` has linked the workspaces, run `just build` to build the local registry, manifest, and codemods, and `just cli-rust-build` to build `cli/target/release/maratus`.
+From the repository root, the CLI uses the workspaces in `repo.yml` rather than npm. It does not run a package manager or edit dependency files. After `bun i` has linked the workspaces, run `just build` to build the local registry, manifest, and codemods, and `just cli-build` to build `cli/target/release/maratus`.
 
 ### Consumer Apps
 
