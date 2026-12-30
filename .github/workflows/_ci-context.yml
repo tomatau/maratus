@@ -263,8 +263,6 @@ jobs:
                 "runner": "macos-latest",
                 "package": "maratus-cli-darwin-arm64",
                 "rust-target": "aarch64-apple-darwin",
-                "goos": "darwin",
-                "goarch": "arm64",
                 "binary": "maratus"
               },
               {
@@ -272,8 +270,6 @@ jobs:
                 "runner": "ubuntu-latest",
                 "package": "maratus-cli-linux-x64",
                 "rust-target": "x86_64-unknown-linux-musl",
-                "goos": "linux",
-                "goarch": "amd64",
                 "binary": "maratus"
               },
               {
@@ -281,8 +277,6 @@ jobs:
                 "runner": "windows-latest",
                 "package": "maratus-cli-win32-x64",
                 "rust-target": "x86_64-pc-windows-msvc",
-                "goos": "windows",
-                "goarch": "amd64",
                 "binary": "maratus.exe"
               }
             ]
