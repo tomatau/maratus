@@ -65,6 +65,16 @@ jobs:
     with:
       cli-platform-matrix: ${{ needs.ci-context.outputs.cli_platform_matrix }}
 
+  test-cli-system:
+    needs: ci-context
+    if: >-
+      ${{
+        needs.ci-context.outputs.cli_system_affected == 'true' ||
+        needs.ci-context.outputs.cli_affected == 'true' ||
+        needs.ci-context.outputs.manifest_affected == 'true'
+      }}
+    uses: ./.github/workflows/_test-cli-system.yml
+
   cli-smoke:
     needs:
       - ci-context
@@ -94,6 +104,7 @@ jobs:
       - test-unit
       - test-functional
       - test-cli
+      - test-cli-system
       - cli-smoke
     if: >-
       ${{
@@ -108,6 +119,7 @@ jobs:
         contains(fromJson('["success","skipped"]'), needs.test-unit.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-functional.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-cli.result) &&
+        needs.test-cli-system.result == 'success' &&
         contains(fromJson('["success","skipped"]'), needs.cli-smoke.result)
       }}
     uses: ./.github/workflows/_npm-publish-stable.yml
