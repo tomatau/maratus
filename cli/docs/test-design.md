@@ -25,14 +25,17 @@ language. `MARATUS_BIN` names the binary under test.
 - **System, before release:** the built binary with the real codemods, registry, and lib
   packages. Every component is added, and a few configs between them cover each style,
   layout, barrel, and file naming option. Every import must resolve, and the result must
-  typecheck. This runs in its own job on `main`, and a failure blocks the stable publish.
+  typecheck. The suite checks stylesheet paths separately because TypeScript's wildcard
+  declarations do not prove the files exist. It runs from the repository root in local
+  workspace mode, so no package manager is needed during installation. This runs in its
+  own job on `main`, and a failure blocks the stable publish.
 - **Contract, in pull requests:** see below.
 - **Functional, most tests:** Bun tests, one table per behaviour, run concurrently, with
   fake codemods.
 - **Unit:** none planned. A table earns a place only for an algorithm whose cases are
   hard to see through `add`.
 
-## Boundaries
+## Functional test boundaries
 
 - **Real:** the binary, the filesystem, and the terminal. A few cases run the binary
   through the npm package's wrapper, laid out as an install lays it out.

@@ -32,6 +32,11 @@ cli-format:
 cli-test: cli-build
   cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_BIN}}" bun test ./tests
 
+[group('cli')]
+[group('test')]
+cli-test-system: cli-build build
+  cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_BIN}}" bun test ./system-tests
+
 [group('test')]
 test workspace='' package='':
   @if [ -n "{{workspace}}" ] && [ -n "{{package}}" ]; then \

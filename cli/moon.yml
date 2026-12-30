@@ -5,7 +5,7 @@ dependsOn:
 
 tasks:
   lint:
-    script: 'bunx oxlint tests && cargo clippy --all-targets --locked -- -D warnings'
+    script: 'bunx oxlint tests system-tests && cargo clippy --all-targets --locked -- -D warnings'
 
   format-check:
-    script: 'bunx oxfmt --check tests && cargo fmt --check'
+    script: 'bunx oxfmt --check tests system-tests && cargo fmt --check'
