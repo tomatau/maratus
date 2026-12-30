@@ -7,16 +7,22 @@ mod utils;
 use clap::{CommandFactory, Parser, Subcommand};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use utils::{interrupt, process::Runner};
+use utils::{interrupt, process::Runner, terminal::help};
 
 const CONFIG_FILE_VARIABLE: &str = "MARATUS_CONFIG_FILE";
 const DEFAULT_CONFIG_FILE: &str = "maratus.json";
 /// What a shell reports for a program that Ctrl-C ended.
 const INTERRUPTED: u8 = 130;
+const ABOUT: &str = "CLI tool for installing accessible React components";
 
-/// Maratus CLI tool for installing accessible React components
 #[derive(Parser)]
-#[command(name = "maratus", disable_help_subcommand = true)]
+#[command(
+  name = "maratus",
+  about = help::about("Maratus", ABOUT),
+  color = help::colour_choice(),
+  styles = help::STYLES,
+  disable_help_subcommand = true
+)]
 struct Cli {
   /// Config file [env: MARATUS_CONFIG_FILE] [default: maratus.json]
   #[arg(short, long, global = true, value_name = "PATH")]

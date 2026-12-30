@@ -15,13 +15,21 @@ test.concurrent('PRD-025 prints help when run with no arguments', async () => {
   expect(stdout).toContain('--config-file')
 })
 
-test.concurrent('PRD-030 prints no colour codes into a pipe', async () => {
-  await using project = await createProject()
+const pipes = [
+  { name: 'a pipe', env: {} },
+  { name: 'a pipe with colour forced', env: { CLICOLOR_FORCE: '1' } },
+]
 
-  const { stdout } = await project.run()
+test.concurrent.each(pipes)(
+  'PRD-030 prints no colour codes into $name',
+  async ({ env }) => {
+    await using project = await createProject({ env })
 
-  expect(stdout).not.toMatch(colourCode)
-})
+    const { stdout } = await project.run()
+
+    expect(stdout).not.toMatch(colourCode)
+  },
+)
 
 test.concurrent('PRD-030 prints no colour codes in a terminal when NO_COLOR is set', async () => {
   await using project = await createProject({ env: { NO_COLOR: '1' } })

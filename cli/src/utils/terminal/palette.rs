@@ -1,0 +1,12 @@
+//! The terminal colours, named by role, as 256-colour indexes.
+
+const VIOLET: u8 = 183;
+const AQUA: u8 = 6;
+const GREY: u8 = 8;
+
+pub const TITLE: u8 = VIOLET;
+pub const HINT: u8 = GREY;
+pub const CURSOR: u8 = AQUA;
+pub const ACTIVE: u8 = AQUA;
+pub const CHECKED: u8 = VIOLET;
+pub const UNCHECKED: u8 = GREY;
