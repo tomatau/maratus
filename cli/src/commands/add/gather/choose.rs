@@ -12,7 +12,7 @@ use std::path::Path;
 const MANIFEST_ENTRY: &str = "dist/index.json";
 const COMPONENTS: Question = Question {
   title: "Select components to add",
-  hint: "(space to toggle, enter to confirm)",
+  hint: "(type to filter, space to toggle, enter to confirm)",
 };
 
 pub struct Chosen {

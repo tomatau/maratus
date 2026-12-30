@@ -32,7 +32,6 @@ const prompts = [
 
 const enter = '\r'
 const down = '\x1b[B'
-const erase = '\x7f'
 const escape = '\x1b'
 const interrupt = '\x03'
 
@@ -152,9 +151,15 @@ test.concurrent('PRD-021 saves the answers to the prompts', async () => {
 
   await answer(
     init,
-    ['app', 'widgets', 'helpers', 'look', 'flat', 'tailwind-css'].map(
-      (typed) => typed + enter,
-    ),
+    [
+      'app',
+      'widgets',
+      'helpers',
+      'look',
+      // `flat`, then `tailwind-css`.
+      down,
+      down + down,
+    ].map((keys) => keys + enter),
   )
 
   expect(await init.exited).toBe(0)
@@ -178,25 +183,24 @@ test.concurrent.each(
   expect(await project.readTree('.')).toEqual({})
 })
 
-test.concurrent('PRD-022 keeps a layout or style prompt open until an option matches', async () => {
+test.concurrent('PRD-021 PRD-022 takes the defaults for empty answers, and ignores text at a list', async () => {
   await using project = await createProject()
   const init = project.runInTerminal('init')
-  const refusedThen = (name: string) =>
-    'zzz' + enter + erase.repeat(3) + name + enter
 
   await answer(init, [
     enter,
     enter,
     enter,
     enter,
-    refusedThen('flat'),
-    refusedThen('tailwind-css'),
+    'zzz' + down + enter,
+    'zzz' + down + down + enter,
   ])
 
   expect(await init.exited).toBe(0)
-  expect(await project.readJson('maratus.json')).toMatchObject({
-    layout: { kind: 'flat' },
-    style: 'tailwind-css',
+  expect(await project.readJson('maratus.json')).toEqual({
+    ...defaults,
+    layout: flagged.layout,
+    style: flagged.style,
   })
 })
 

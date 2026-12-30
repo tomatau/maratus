@@ -6,8 +6,9 @@ const queries: Array<[query: string, answer: string]> = [
   ['\x1b[6n', '\x1b[1;1R'],
 ]
 
-// Drawn once the prompt reads keys itself. Its title comes sooner.
-const pointer = '▸'
+// An option or the help, which a prompt draws once it reads keys itself. Its
+// title comes sooner.
+const drawn = /▸|↑↓/
 
 // Not a bare reset, which Windows' terminal itself opens with.
 // oxlint-disable-next-line no-control-regex -- an escape is what it matches.
@@ -70,7 +71,7 @@ export function spawnInTerminal(
       let exited = false
       const ready = () => {
         const [, prompt] = Bun.stripANSI(output.slice(unread)).split(text)
-        return prompt?.includes(pointer)
+        return prompt !== undefined && drawn.test(prompt)
       }
       while (!ready()) {
         if (exited) {

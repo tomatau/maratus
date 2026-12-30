@@ -1,6 +1,6 @@
 //! Questions in a terminal. Every way out restores the terminal.
 
-use super::theme;
+use super::{cursor::Blinking, theme};
 use inquire::autocompletion::Replacement;
 use inquire::{
   Autocomplete, CustomUserError, InquireError, MultiSelect, Select, Text,
@@ -27,25 +27,34 @@ pub enum PromptError {
   },
 }
 
-/// Asks for a line of text. Enter alone takes `default`. `suggest` lists what
-/// to offer for the text so far; arrows choose one, and Tab fills it in.
+/// Asks for a line of text. An empty answer takes `default`. `suggest` lists
+/// what to offer for the text so far; arrows choose one, and Tab fills it in.
 pub fn text(
   question: Question,
   default: &str,
   suggest: impl Fn(&str) -> Vec<String> + Clone + 'static,
 ) -> Result<String, PromptError> {
   theme::heading(question.title, question.hint);
+  // No `inquire` default, which would move the cursor by its length.
+  let placeholder =
+    format!("Type to filter or name a folder (default: {default})");
+  let filled = |typed: &str| match typed.trim() {
+    "" => default.to_owned(),
+    name => name.to_owned(),
+  };
+  let _cursor = Blinking::start();
   Text::new(NO_MESSAGE)
     .with_render_config(theme::render_config())
-    .with_default(default)
+    .with_placeholder(&placeholder)
+    .with_formatter(&filled)
     .with_autocomplete(Suggestions(suggest))
-    .with_help_message("Type a name, or pick one with the arrows")
+    .with_help_message("↑↓ to pick a folder, Tab to fill it in")
     .prompt()
+    .map(|answer| filled(&answer))
     .map_err(|source| failure(question.title, source))
 }
 
-/// Asks for one of `options`. Typing filters them, and Enter does nothing while
-/// none match.
+/// Asks for one of `options`, with the arrows. Typing does nothing.
 pub fn select<T: fmt::Display>(
   question: Question,
   options: Vec<T>,
@@ -53,6 +62,8 @@ pub fn select<T: fmt::Display>(
   theme::heading(question.title, question.hint);
   Select::new(NO_MESSAGE, options)
     .with_render_config(theme::render_config())
+    .without_filtering()
+    .with_help_message("↑↓ to move, enter to select")
     .prompt()
     .map_err(|source| failure(question.title, source))
 }
@@ -63,6 +74,7 @@ pub fn multi_select<T: fmt::Display>(
   options: Vec<T>,
 ) -> Result<Vec<T>, PromptError> {
   theme::heading(question.title, question.hint);
+  let _cursor = Blinking::start();
   MultiSelect::new(NO_MESSAGE, options)
     .with_render_config(theme::render_config())
     .without_help_message()
