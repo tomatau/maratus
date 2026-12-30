@@ -60,51 +60,24 @@ jobs:
       run:
         shell: bash
 
-    env:
-      GOOS: ${{ matrix.goos }}
-      GOARCH: ${{ matrix.goarch }}
-      CLI_PLATFORM_PACKAGE: ${{ matrix.package }}
-      CLI_BINARY_NAME: ${{ matrix.binary }}
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
         with:
-          fetch-depth: 0
+          targets: ${{ matrix.rust-target }}
 
-      - name: Ensure local main branch
-        run: |
-          if ! git show-ref --verify --quiet refs/heads/main; then
-            git branch main origin/main
-          fi
-
-      - name: Set up Moon toolchain
-        uses: titon/setup-toolchain@v0
-        with:
-          auto-install: true
-          auto-setup: true
-
-      - if: failure()
-        name: Debug Moon toolchain failure
-        shell: bash
-        run: |
-          pwd
-          find . -maxdepth 2 \( -name '*.log' -o -name 'proto*' -o -name 'moon*' \) -print || true
-          find "$RUNNER_TEMP" -maxdepth 3 \( -name '*.log' -o -name 'proto*' -o -name 'moon*' \) -print || true
-          for file in \
-            ./*.log \
-            ./.moon/*.log \
-            "$RUNNER_TEMP"/*.log \
-            "$RUNNER_TEMP"/proto* \
-            "$RUNNER_TEMP"/moon*; do
-            if [ -f "$file" ]; then
-              echo "===== $file ====="
-              cat "$file"
-            fi
-          done
-
+      # From `cli`, so Cargo reads `cli/.cargo/config.toml`.
       - name: Build platform CLI binary
-        run: moon run cli-go:build
+        working-directory: cli
+        run: cargo build --release --locked --target "${{ matrix.rust-target }}"
+
+      - name: Put the binary in its platform package
+        run: |
+          cp "cli/target/${{ matrix.rust-target }}/release/${{ matrix.binary }}" \
+            "packages/${{ matrix.package }}/bin/"
 
       - name: Upload platform package artefact
         uses: actions/upload-artifact@v7
