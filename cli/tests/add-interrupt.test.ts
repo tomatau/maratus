@@ -25,8 +25,9 @@ const nothingChanged = 'interrupted; nothing was changed'
 
 type Scenario = Omit<PackageManagerScenario, 'registry'>
 
-function newProject(scenario: Scenario) {
+function newProject(scenario: Scenario, { throughWrapper = false } = {}) {
   return createProject({
+    throughWrapper,
     files: {
       'maratus.json': JSON.stringify({
         srcDir: 'src',
@@ -91,6 +92,43 @@ test.concurrent.each(points)(
 
     expect(await terminal.exited).toBe(130)
     expect(await terminal.output()).toContain(nothingChanged)
+    await expectUndone(project, before, pids)
+  },
+)
+
+test('PRD-029 the npm wrapper waits for the undo on Ctrl-C', async () => {
+  await using project = await newProject(
+    { waitsOn: { asked: 'clsx' } },
+    { throughWrapper: true },
+  )
+  const before = await project.snapshot()
+  const terminal = project.runInTerminal('add', 'menu')
+  const { pids } = await project.waiting(terminal.exited)
+
+  terminal.type('\x03')
+
+  expect(await terminal.exited).toBe(130)
+  expect(await terminal.output()).toContain(nothingChanged)
+  await expectUndone(project, before, pids)
+})
+
+// Sent to the wrapper alone, so that it has to pass the signal on.
+test.skipIf(!unix).concurrent.each(['SIGTERM', 'SIGINT', 'SIGHUP'] as const)(
+  'PRD-029 the npm wrapper passes %s on, and waits for the undo',
+  async (signal) => {
+    await using project = await newProject(
+      { waitsOn: { asked: 'clsx' } },
+      { throughWrapper: true },
+    )
+    const before = await project.snapshot()
+    const running = project.start('add', 'menu')
+    const { pids } = await project.waiting(running.exited)
+
+    running.kill(signal)
+
+    const result = await running.result
+    expect(result).toMatchObject({ exitCode: 130 })
+    expect(result.stderr).toContain(nothingChanged)
     await expectUndone(project, before, pids)
   },
 )

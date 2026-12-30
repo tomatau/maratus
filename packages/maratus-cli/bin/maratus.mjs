@@ -63,12 +63,28 @@ try {
   process.exit(1)
 }
 
+// Windows sends these to the binary too, and `kill` there ends it at once.
+const onWindows = process.platform === 'win32'
+const signals = onWindows
+  ? ['SIGINT', 'SIGBREAK', 'SIGHUP']
+  : ['SIGINT', 'SIGTERM', 'SIGHUP']
+
 const child = spawn(binaryPath, process.argv.slice(2), {
   stdio: 'inherit',
 })
 
+// The binary undoes its changes when interrupted, so wait for it to end.
+for (const signal of signals) {
+  process.on(signal, () => {
+    if (!onWindows) {
+      child.kill(signal)
+    }
+  })
+}
+
 child.on('exit', (code, signal) => {
   if (signal) {
+    process.removeAllListeners(signal)
     process.kill(process.pid, signal)
     return
   }
