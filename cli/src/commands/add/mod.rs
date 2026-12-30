@@ -53,8 +53,6 @@ fn add(
     format_command,
     plan,
   )?;
-  if let Some(summary) = summary {
-    report::print(&summary);
-  }
+  report::print(&summary);
   Ok(())
 }

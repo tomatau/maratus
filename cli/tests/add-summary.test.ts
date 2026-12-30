@@ -88,8 +88,7 @@ test.concurrent('PRD-034 lists nothing that an earlier run wrote', async () => {
 
   const output = await added(project)
 
-  expect(output).not.toContain('Button')
-  expect(output).not.toContain('Theme file')
+  expect(output).toBe('Everything is already up to date.\n')
 })
 
 const terminals = [
