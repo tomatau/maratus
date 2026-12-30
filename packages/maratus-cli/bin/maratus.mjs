@@ -67,9 +67,19 @@ const signals = onWindows
   ? ['SIGINT', 'SIGBREAK', 'SIGHUP']
   : ['SIGINT', 'SIGTERM', 'SIGHUP']
 
-const child = spawn(binaryPath, process.argv.slice(2), {
-  stdio: 'inherit',
-})
+function failed(error) {
+  console.error(error.message)
+  process.exit(1)
+}
+
+let child
+
+try {
+  child = spawn(binaryPath, process.argv.slice(2), { stdio: 'inherit' })
+} catch (error) {
+  // Node throws some failures to start, and emits the others.
+  failed(error)
+}
 
 // The binary undoes its changes when interrupted, so wait for it to end.
 for (const signal of signals) {
@@ -89,7 +99,4 @@ child.on('exit', (code, signal) => {
   process.exit(code ?? 1)
 })
 
-child.on('error', (error) => {
-  console.error(error.message)
-  process.exit(1)
-})
+child.on('error', failed)
