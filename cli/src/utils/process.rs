@@ -19,6 +19,11 @@ impl Runner {
     Self { debug }
   }
 
+  /// Whether each program is printed as it runs.
+  pub fn debug(&self) -> bool {
+    self.debug
+  }
+
   /// Runs a program in `folder`, and collects what it prints.
   pub fn output(
     &self,

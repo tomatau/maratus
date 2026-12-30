@@ -17,7 +17,7 @@ use crate::config::Config;
 use crate::domains::catalogue::{Catalogue, Codemod, Release};
 use crate::domains::package::PackageName;
 use crate::domains::record::Record;
-use crate::utils::process::Runner;
+use crate::utils::{process::Runner, terminal::progress::Progress};
 use source::Source;
 use std::path::{Path, PathBuf};
 
@@ -38,17 +38,25 @@ pub struct Input {
 
 pub fn gather(
   runner: &Runner,
+  progress: Progress,
   project: &Path,
   config_file: &Path,
   options: Options,
 ) -> Result<(Input, Record), AddError> {
   let located = located::locate(project, config_file)?;
   let source = Source::detect(project)?;
-  let chosen = choose::choose(runner, project, &source, options.names)?;
+  let chosen =
+    choose::choose(runner, progress, project, &source, options.names)?;
   let folder = chosen.workspace.path();
   let components = chosen.manifest.components(&chosen.names)?;
-  let (relative, internal) =
-    prepare_packages(runner, folder, &source, &chosen.manifest, &components)?;
+  let (relative, internal) = prepare_packages(
+    runner,
+    progress,
+    folder,
+    &source,
+    &chosen.manifest,
+    &components,
+  )?;
   let pending = components.into_iter().map(|(name, _)| name).collect();
   let packages =
     packages::collect(folder, &source, located.config.style, pending)?;
@@ -77,6 +85,7 @@ pub fn gather(
 /// repository has built its own.
 fn prepare_packages(
   runner: &Runner,
+  progress: Progress,
   folder: &Path,
   source: &Source,
   manifest: &Catalogue,
@@ -93,6 +102,7 @@ fn prepare_packages(
     .map(|(_, release)| release.spec())
     .chain([relative.release.spec()])
     .collect::<Result<Vec<_>, _>>()?;
+  let _step = progress.step("Fetching components");
   manager.install(runner, folder, &internal.release.spec()?, &specs)?;
   Ok((relative, internal))
 }

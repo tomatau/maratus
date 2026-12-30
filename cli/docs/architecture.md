@@ -63,6 +63,8 @@ A module with more than one job keeps each in a file in a folder of its name, su
     a complete change or the list of files that block it.
 - **`clients`**: `package_manager`, `codemods`, `formatter`, and `git`.
 - **`utils`**: `files`, `process`, `interrupt`, `snapshot`, `terminal`, `hash`, and `paths`.
+  - `terminal` asks questions, shows the running step, and prints what a command wrote.
+    Commands start and end each step, so `clients` know nothing of progress.
 
 ## How `add` runs
 

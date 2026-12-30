@@ -38,7 +38,7 @@ fn files(
   kind: Kind,
 ) -> Vec<String> {
   let placement = Placement::new(&input.config, &input.config_folder);
-  let packages = input.packages.iter().filter(|p| p.name.kind == kind);
+  let packages = input.packages.iter().filter(|one| one.name.kind == kind);
   let mut lines = Vec::new();
   for package in packages {
     let name = package.name.installed_as();
@@ -59,7 +59,11 @@ fn npm_packages(input: &Input, plan: &Plan) -> Vec<String> {
   if input.source.manager().is_none() {
     return Vec::new();
   }
-  plan.npm_packages.iter().map(|p| report::item(p)).collect()
+  plan
+    .npm_packages
+    .iter()
+    .map(|spec| report::item(spec))
+    .collect()
 }
 
 fn theme_file(project: &Path, plan: &Plan) -> Option<String> {

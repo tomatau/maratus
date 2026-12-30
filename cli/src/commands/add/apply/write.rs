@@ -5,11 +5,13 @@ use crate::commands::add::{AddError, plan::Plan};
 use crate::domains::formatting;
 use crate::utils::{
   files, interrupt, paths, process::Runner, snapshot::Snapshot,
+  terminal::progress::Progress,
 };
 use std::path::{Path, PathBuf};
 
 pub fn write(
   runner: &Runner,
+  progress: Progress,
   project: &Path,
   format_command: &str,
   plan: Plan,
@@ -17,6 +19,7 @@ pub fn write(
 ) -> Result<(), AddError> {
   let mut files = Files { project, snapshot };
   let mut written = Vec::new();
+  let writing = progress.step("Writing files");
   for (path, contents, seen) in plan.change.writes() {
     interrupt::check()?;
     files.replace(path, seen, false, contents)?;
@@ -27,7 +30,8 @@ pub fn write(
     files.replace(&theme.path, seen, theme.linked, theme.text.as_bytes())?;
     written.push(paths::relative(&theme.path, project));
   }
-  format(runner, project, format_command, &written);
+  drop(writing);
+  format(runner, progress, project, format_command, &written);
   interrupt::check()?;
   // Last, so its hashes are of the files as formatting left them.
   let record = plan.change.into_record(files::read_bytes)?.render();
@@ -69,6 +73,7 @@ impl Files<'_> {
 /// The files are already written, so a failure only warns.
 fn format(
   runner: &Runner,
+  progress: Progress,
   project: &Path,
   format_command: &str,
   written: &[PathBuf],
@@ -76,6 +81,7 @@ fn format(
   let failure = match formatting::words(format_command) {
     Ok(words) => match words.split_first() {
       Some((program, args)) => {
+        let _step = progress.step("Formatting");
         formatter::run(runner, project, program, args, written)
           .map_err(|error| error.to_string())
       }
