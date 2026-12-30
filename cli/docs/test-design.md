@@ -20,8 +20,9 @@ language. `MARATUS_BIN` names the binary under test.
 ## Layers
 
 - **System, a few:** the published CLI with the real npm registry and package managers.
-  This is today's consumer smoke test, which covers npm and pnpm. Runs on `main` add
-  Bun, Yarn 1, Yarn 4, and Deno.
+  This is the consumer smoke test. Pull requests cover npm and pnpm. Runs on `main` add
+  Bun, Yarn 1, Yarn 4, and Deno. `_consumer-smoke.sh` holds the steps, and pins each
+  manager's major version.
 - **System, before release:** the built binary with the real codemods, registry, and lib
   packages. Every component is added, and a few configs between them cover each style,
   layout, barrel, and file naming option. Every import must resolve, and the result must

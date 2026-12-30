@@ -136,3 +136,4 @@ jobs:
     with:
       cli-version: ${{ needs.publish-stable.outputs.cli-version }}
       expect-latest-components: true
+      every-package-manager: true

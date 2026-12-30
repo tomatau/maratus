@@ -44,7 +44,8 @@
 - `test-cli` runs the CLI functional tests against the built binary on every published platform.
 - `test-cli-system` checks all installed components on Linux and gates stable publishing.
 - `cli-smoke` validates the packaged CLI after CLI artefacts build.
-- `consumer-smoke` adds components to a fresh project with the published CLI.
+- `consumer-smoke` adds components to a new project with the published CLI, once for each
+  package manager. `.github/workflows/_consumer-smoke.sh` holds its steps.
 
 ## CI Checks
 
@@ -56,4 +57,4 @@
 - `test-unit` and `test-functional` only run when their task family is affected.
 - `test-cli` and `cli-smoke` only run when CLI changes are affected.
 - `test-cli-system` runs only on `main`, when its inputs change or stable publishing is due.
-- `consumer-smoke` runs after every successful publish. Only stable releases check that components bundle and match the latest versions, because PR runs install the stable manifest.
+- `consumer-smoke` runs after every successful publish. PR runs cover npm and pnpm. Stable releases cover npm, pnpm, Bun, Yarn 1, Yarn 4, and Deno, and check that components bundle and match the latest versions, because PR runs install the stable manifest.
