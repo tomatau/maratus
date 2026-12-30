@@ -6,8 +6,8 @@ const queries: Array<[query: string, answer: string]> = [
   ['\x1b[6n', '\x1b[1;1R'],
 ]
 
-// The same bit on macOS and Linux. Windows has no such flags, and reads as 0.
-const ECHO = 0x8
+// Drawn once the prompt reads keys itself. Its title comes sooner.
+const pointer = '▸'
 
 // Not a bare reset, which Windows' terminal itself opens with.
 // oxlint-disable-next-line no-control-regex -- an escape is what it matches.
@@ -63,15 +63,16 @@ export function spawnInTerminal(
     },
 
     /**
-     * Waits until output since the last keys includes `text`, and the program
-     * reads keys itself. A terminal that still echoes can lose them.
+     * Waits until output since the last keys includes the prompt titled `text`,
+     * ready for keys. Any sent sooner can be lost.
      */
     async shows(text: string) {
       let exited = false
-      while (
-        !Bun.stripANSI(output.slice(unread)).includes(text) ||
-        terminal.localFlags & ECHO
-      ) {
+      const ready = () => {
+        const [, prompt] = Bun.stripANSI(output.slice(unread)).split(text)
+        return prompt?.includes(pointer)
+      }
+      while (!ready()) {
         if (exited) {
           throw new Error(
             `exited before showing "${text}":\n${Bun.stripANSI(output)}`,
