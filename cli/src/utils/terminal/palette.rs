@@ -2,7 +2,8 @@
 
 const VIOLET: u8 = 183;
 const AQUA: u8 = 6;
-const GREY: u8 = 8;
+// Fixed: themes redefine index 8, some to near invisible.
+const GREY: u8 = 244;
 
 pub const TITLE: u8 = VIOLET;
 pub const HINT: u8 = GREY;
