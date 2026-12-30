@@ -1,7 +1,8 @@
-//! Questions in a terminal. Every way out restores the terminal, and `NO_COLOR`
-//! turns colour off.
+//! Questions in a terminal. Every way out restores the terminal.
 
+use super::theme;
 use inquire::autocompletion::Replacement;
+use inquire::list_option::ListOption;
 use inquire::{
   Autocomplete, CustomUserError, InquireError, MultiSelect, Select, Text,
 };
@@ -26,6 +27,8 @@ pub fn text(
   suggest: impl Fn(&str) -> Vec<String> + Clone + 'static,
 ) -> Result<String, PromptError> {
   Text::new(title)
+    .with_render_config(theme::render_config())
+    .with_formatter(&|value| theme::answer(value))
     .with_default(default)
     .with_autocomplete(Suggestions(suggest))
     .with_help_message("Type a name, or pick one with the arrows")
@@ -40,6 +43,8 @@ pub fn select<T: fmt::Display>(
   options: Vec<T>,
 ) -> Result<T, PromptError> {
   Select::new(title, options)
+    .with_render_config(theme::render_config())
+    .with_formatter(&|option| theme::answer(&option.value.to_string()))
     .prompt()
     .map_err(|source| failure(title, source))
 }
@@ -50,11 +55,22 @@ pub fn multi_select<T: fmt::Display>(
   options: Vec<T>,
 ) -> Result<Vec<T>, PromptError> {
   MultiSelect::new(title, options)
+    .with_render_config(theme::render_config())
+    .with_formatter(&|options| theme::answer(&joined(options)))
     .with_help_message(
       "Space toggles, Enter confirms, Esc cancels, type to filter",
     )
     .prompt()
     .map_err(|source| failure(title, source))
+}
+
+/// The chosen options on one line.
+fn joined<T: fmt::Display>(options: &[ListOption<&T>]) -> String {
+  let values: Vec<String> = options
+    .iter()
+    .map(|option| option.value.to_string())
+    .collect();
+  values.join(", ")
 }
 
 fn failure(title: &'static str, source: InquireError) -> PromptError {

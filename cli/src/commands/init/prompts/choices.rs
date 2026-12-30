@@ -15,8 +15,8 @@ pub fn layout(
     None if ask => choose(
       "Components layout",
       vec![
-        Choice(Layout::Nested, "nested: one directory per component"),
-        Choice(Layout::Flat, "flat: files directly in components"),
+        Choice(Layout::Nested, "nested  one directory per component"),
+        Choice(Layout::Flat, "flat    files directly in components"),
       ],
     ),
     None => Ok(default),
@@ -33,12 +33,12 @@ pub fn style(
     None if ask => choose(
       "Style mode",
       vec![
-        Choice(Style::CssFiles, "css-files: a .css file per component"),
+        Choice(Style::CssFiles, "css-files     a .css file per component"),
         Choice(
           Style::CssModules,
-          "css-modules: a .module.css file per component",
+          "css-modules   a .module.css file per component",
         ),
-        Choice(Style::TailwindCss, "tailwind-css: a Tailwind-layered file"),
+        Choice(Style::TailwindCss, "tailwind-css  a Tailwind-layered file"),
       ],
     ),
     None => Ok(default),
