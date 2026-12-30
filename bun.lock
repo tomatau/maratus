@@ -318,9 +318,6 @@
       "bin": {
         "maratus": "./bin/maratus.mjs",
       },
-      "dependencies": {
-        "@maratus/codemod-runner": "0.1.1",
-      },
       "optionalDependencies": {
         "@maratus/cli-darwin-arm64": "0.2.11",
         "@maratus/cli-darwin-x64": "0.2.11",
