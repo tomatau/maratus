@@ -21,9 +21,15 @@ Keep open questions explicit until we agree them.
 ### Installation Model
 
 - Components and codemods are transient installation artefacts.
-- Commands such as `add` may install versioned component and codemod packages into the consumer project temporarily to copy source and run migrations.
+- `add` fetches versioned component, lib, and codemod packages into a temporary folder outside the consumer project, copies source from there, and removes the folder.
+- Maratus's own packages never enter the consumer's `package.json` or lockfile.
 - Record installed component versions in `maratus-components.json`.
-- Remove transient component and codemod packages automatically after a successful install flow.
+
+### Platforms
+
+- The CLI is a native binary, built for macOS arm64, Linux x64, and Windows x64.
+- `@maratus/cli` is a Node wrapper. Each platform's binary is an optional dependency of it.
+- The Linux binary is statically linked, and the Windows binary needs no separate C runtime.
 
 ## Working Model
 
@@ -33,9 +39,9 @@ The intended model is:
 2. The consumer runs a command such as `init` or `add`.
 3. The same command surface should also remain compatible with ephemeral invocation.
 4. The CLI consults npm to discover available components and codemods.
-5. The CLI uses the consumer's package manager to install the required transient packages.
-6. The CLI copies component source into the consumer project, runs required codemods, and updates Maratus-managed metadata.
-7. The CLI removes the transient packages once the operation completes.
+5. The CLI uses the consumer's package manager to fetch the required packages into a temporary folder.
+6. The CLI runs the required codemods, copies component source into the consumer project, installs the npm packages that source imports, and updates Maratus-managed metadata.
+7. The CLI removes the temporary folder once the operation ends.
 
 ## Registry Index Package
 
@@ -44,7 +50,7 @@ Publish the manifest package `@maratus/manifest` as the catalogue index for comp
 This package decouples discovery from CLI releases:
 
 - We can publish new catalogue entries without requiring a CLI release
-- `add` installs the latest manifest each time it runs, so consumers never update it themselves
+- `add` fetches the latest manifest each time it runs, so consumers never update it themselves
 - The release pipeline rebuilds and publishes the manifest package as part of normal npm publishing
 
 The manifest package exports generated JSON built from `registry/*/meta.json`, `registry/*/package.json`, `codemods/*/meta.json`, and `codemods/*/package.json`.
@@ -58,7 +64,7 @@ It is not intended to be fully general up front, and it may change as Maratus ev
 The minimal shape to start with is:
 
 - `name`: codemod identifier
-- `package`: npm package name to install transiently
+- `package`: npm package name to fetch
 - `version`: published codemod version
 - `component`: component affected by the codemod when applicable
 - `from`: installed component version or semver range the codemod applies to
@@ -97,7 +103,7 @@ The `components` section may include, per component:
 - `name`
 - `package`
 - `version`
-- `dependencies`: transient package dependencies required for install
+- `dependencies`: packages to fetch alongside the component
 - `libraryDependencies`: Maratus lib packages that should also be installed
 - `requirements`: optional runtime or package manager constraints
 

@@ -7,7 +7,7 @@ A React component system and installation toolchain for:
 
 ## Pieces
 
-- A Golang CLI for orchestrating components and tools
+- A CLI, written in Rust, for orchestrating components and tools
 - A component registry
 - A collection of lib packages
 - A collection of codemods
@@ -24,7 +24,8 @@ Teams can install accessibility first components into their own app, keep the so
 ### 1. Install the CLI
 
 Add the CLI to your app project.
-This enables you to install components and run codemods
+This enables you to install components and run codemods.
+It runs on macOS (Apple silicon), Linux x64, and Windows x64.
 
 ```sh
 npm i -d @maratus/cli
@@ -102,8 +103,8 @@ The file contains instructions for how to ensure you don't lose changes when add
   - Lib
 - Custom code format function
 - Registry manifest
-  - Golang CLI self updates
-  - Golang CLI aware of new components and Codemods without updates
+  - CLI self updates
+  - CLI aware of new components and Codemods without updates
 - Ephemeral installs
 - Codemods for component and lib updates
 - A custom store for accessibility features
@@ -162,7 +163,7 @@ just test-unit lib
 Run cli tests
 
 ```sh
-just test-integration cli
+just cli-test
 ```
 
 Type check and check requirement coverage

@@ -1,8 +1,8 @@
 # Test design
 
 How each surface is driven, and which boundaries are faked. A test that bypasses this
-is drift. The suite never imports CLI code, so it judges a Go, Rust, or Blood binary
-unchanged. `MARATUS_BIN` names the binary under test.
+is drift. The suite never imports CLI code, so it judges a binary written in any
+language. `MARATUS_BIN` names the binary under test.
 
 ## Surfaces
 
@@ -34,7 +34,8 @@ unchanged. `MARATUS_BIN` names the binary under test.
 
 ## Boundaries
 
-- **Real:** the binary, the filesystem, and the terminal.
+- **Real:** the binary, the filesystem, and the terminal. A few cases run the binary
+  through the npm package's wrapper, laid out as an install lays it out.
 - **Faked:** the package manager, by a script on `PATH` that records its arguments and
   folder. It installs small fixture packages into the folder it runs in, and can edit
   `package.json`, write a lockfile, fail, or wait to be stopped. The format command is
