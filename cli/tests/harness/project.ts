@@ -14,6 +14,7 @@ import { delimiter, dirname, join, relative, resolve, sep } from 'node:path'
 import { installShim, shimEnv } from '../fakes/shim'
 import { readRecords } from '../fakes/state'
 import { spawnInTerminal } from './terminal'
+import { installWrapper } from './wrapper'
 
 // The package managers, and a formatter.
 const onPath = ['bun', 'deno', 'npm', 'pnpm', 'yarn', 'path-format']
@@ -34,14 +35,16 @@ export async function createProject({
   files = {},
   packageManager = { registry: {} },
   env: overrides = {},
+  throughWrapper = false,
 }: {
   /** Contents by path inside the project. A path ending in `/` is a folder. */
   files?: Record<string, string>
   packageManager?: PackageManagerScenario
   /** Environment variables to set for the binary. */
   env?: Record<string, string>
+  /** Runs the binary as the npm package does, through its wrapper. */
+  throughWrapper?: boolean
 } = {}) {
-  const binary = binaryUnderTest()
   // Resolved, so it compares with the folder a child process reports.
   const sandbox = await realpath(await mkdtemp(join(tmpdir(), 'maratus-test-')))
   const root = join(sandbox, 'project')
@@ -52,6 +55,9 @@ export async function createProject({
   for (const directory of [root, bin, state, temp]) {
     await mkdir(directory)
   }
+  const command = throughWrapper
+    ? await installWrapper(sandbox, binaryUnderTest())
+    : [binaryUnderTest()]
   await Promise.all(onPath.map((name) => installShim(bin, name)))
   await writeFile(join(state, 'scenario.json'), JSON.stringify(packageManager))
   for (const [path, content] of Object.entries(files)) {
@@ -83,7 +89,7 @@ export async function createProject({
   const children: Bun.Subprocess[] = []
 
   function start(...args: string[]) {
-    const child = Bun.spawn([binary, ...args], {
+    const child = Bun.spawn([...command, ...args], {
       cwd: root,
       env,
       stdin: 'ignore',
@@ -114,7 +120,10 @@ export async function createProject({
     start,
 
     runInTerminal(...args: string[]) {
-      const terminal = spawnInTerminal([binary, ...args], { cwd: root, env })
+      const terminal = spawnInTerminal([...command, ...args], {
+        cwd: root,
+        env,
+      })
       terminals.push(terminal)
       return terminal
     },
