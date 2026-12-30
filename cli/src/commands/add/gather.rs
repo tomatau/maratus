@@ -52,8 +52,12 @@ pub fn gather(
   let pending = components.into_iter().map(|(name, _)| name).collect();
   let packages =
     packages::collect(folder, &source, located.config.style, pending)?;
-  let (current, record) =
-    current::current(project, &located.theme_file, &located.record_file)?;
+  let (current, record) = current::current(
+    project,
+    &located.theme_file,
+    &located.record_file,
+    source.manager(),
+  )?;
   let input = Input {
     config: located.config,
     config_folder: located.config_folder,

@@ -126,6 +126,37 @@ test.concurrent.each(declared)(
   },
 )
 
+// Deno declares them there when the project has no `package.json`.
+test.concurrent.each(['deno.json', 'deno.jsonc'])(
+  'PRD-012 leaves a package that %s imports alone',
+  async (file) => {
+    const declared = `{
+  // Both kinds of comment, and trailing commas, are allowed.
+  "imports": {
+    "react": "npm:react@18.0.0", /* "clsx": "" */
+  },
+}
+`
+    await using project = await projectWith(
+      undefined,
+      {},
+      { 'deno.lock': '', [file]: declared },
+    )
+
+    expect(await project.run('add', 'button')).toMatchObject({ exitCode: 0 })
+
+    expect(await installs(project)).toEqual([
+      [
+        'deno',
+        'add',
+        ...all
+          .filter((spec) => !spec.startsWith('react@'))
+          .map((spec) => `npm:${spec}`),
+      ],
+    ])
+  },
+)
+
 test.concurrent('PRD-012 runs no package manager in the project when nothing is missing', async () => {
   const dependencies = { clsx: '2', optional: '1', plain: '3', react: '19' }
   await using project = await projectWith({ dependencies })

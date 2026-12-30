@@ -1,5 +1,6 @@
-use super::{PackageError, PackageName};
+use super::{PackageError, PackageName, jsonc};
 use serde::Deserialize;
+use serde::de::IgnoredAny;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Default, Deserialize)]
@@ -37,7 +38,7 @@ impl Dependencies {
   }
 }
 
-/// What the project's own `package.json` already has.
+/// What the project already declares.
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct ProjectDependencies {
@@ -45,9 +46,26 @@ pub struct ProjectDependencies {
   dev_dependencies: BTreeMap<String, String>,
   peer_dependencies: BTreeMap<String, String>,
   optional_dependencies: BTreeMap<String, String>,
+  /// What a Deno project's config imports.
+  #[serde(skip)]
+  imports: BTreeSet<String>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct DenoConfig {
+  imports: BTreeMap<String, IgnoredAny>,
 }
 
 impl ProjectDependencies {
+  /// Adds what `deno.json` declares, which is where `deno add` writes in a
+  /// project without a `package.json`.
+  pub fn declare_imports(&mut self, config: &str) -> serde_json::Result<()> {
+    let config: DenoConfig = serde_json::from_str(&jsonc::plain_json(config))?;
+    self.imports = config.imports.into_keys().collect();
+    Ok(())
+  }
+
   pub fn declares(&self, name: &str) -> bool {
     [
       &self.dependencies,
@@ -57,5 +75,6 @@ impl ProjectDependencies {
     ]
     .into_iter()
     .any(|ranges| ranges.contains_key(name))
+      || self.imports.contains(name)
   }
 }
