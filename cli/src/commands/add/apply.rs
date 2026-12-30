@@ -12,14 +12,15 @@ use std::path::Path;
 pub fn apply(
   runner: &Runner,
   project: &Path,
-  manager: PackageManager,
+  manager: Option<PackageManager>,
   format_command: &str,
   plan: Plan,
 ) -> Result<(), AddError> {
-  let installed = plan.npm_packages.join(", ");
-  snapshot::restoring(|snapshot| {
-    install(runner, project, manager, &plan.npm_packages, snapshot)?;
-    write::write(runner, project, format_command, plan, snapshot)
+  let installed = snapshot::restoring(|snapshot| {
+    let installed =
+      install(runner, project, manager, &plan.npm_packages, snapshot)?;
+    write::write(runner, project, format_command, plan, snapshot)?;
+    Ok(installed)
   })
   .map_err(|undone| AddError::undone(undone, project))?;
   if !installed.is_empty() {
@@ -32,16 +33,17 @@ pub fn apply(
 fn install(
   runner: &Runner,
   project: &Path,
-  manager: PackageManager,
+  manager: Option<PackageManager>,
   packages: &[String],
   snapshot: &mut Snapshot,
-) -> Result<(), AddError> {
-  let Some((first, rest)) = packages.split_first() else {
-    return Ok(());
+) -> Result<String, AddError> {
+  let (Some(manager), Some((first, rest))) = (manager, packages.split_first())
+  else {
+    return Ok(String::new());
   };
   for path in package_manager::editable_files(project)? {
     snapshot.keep(&path)?;
   }
   manager.install(runner, project, first, rest)?;
-  Ok(())
+  Ok(packages.join(", "))
 }

@@ -212,12 +212,12 @@ generate template:
 
 [group('cli')]
 cli consumer command='' *args:
-  {{CLI_BIN}} -cf="$(just _consumer-config-file {{consumer}})" {{command}} {{args}}
+  {{CLI_RUST_BIN}} -c "$(just _consumer-config-file {{consumer}})" {{command}} {{args}}
 
 [group('cli')]
 [group('tmp')]
 cli-tmp command='' *args:
-  {{CLI_BIN}} -cf={{TMP_CONFIG_FILE}} {{command}} {{args}}
+  {{CLI_RUST_BIN}} -c "{{TMP_CONFIG_FILE}}" {{command}} {{args}}
 
 @_package-name workspace package:
   bun --print "require('./{{workspace}}/{{package}}/package.json').name"

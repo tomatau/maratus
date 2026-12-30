@@ -12,11 +12,13 @@ use std::path::Path;
 pub const INTERNAL: &str = "rewrite-internal-imports";
 pub const RELATIVE: &str = "rewrite-relative-imports";
 pub const RUNNER_PACKAGE: &str = "@maratus/codemod-runner";
+pub const RUNNER_ENTRY: &str = "dist/cli.mjs";
 
 pub struct CodemodRunner<'a> {
   pub runner: &'a Runner,
   pub folder: &'a Path,
   pub runner_package: &'a Path,
+  pub workspace: &'a Path,
 }
 
 impl CodemodRunner<'_> {

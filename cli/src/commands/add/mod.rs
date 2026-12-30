@@ -39,6 +39,12 @@ fn add(
   let (input, record) = gather::gather(runner, project, config_file, options)?;
   let plan = plan::plan(runner, project, &input, record, overwrite)?;
   let format_command = &input.config.format_command;
-  apply::apply(runner, project, input.manager, format_command, plan)?;
+  apply::apply(
+    runner,
+    project,
+    input.source.manager(),
+    format_command,
+    plan,
+  )?;
   Ok(())
 }

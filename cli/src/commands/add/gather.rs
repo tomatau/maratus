@@ -3,25 +3,31 @@ mod current;
 mod json;
 mod located;
 mod packages;
+mod repository;
+mod source;
 
 pub use current::Current;
 pub use packages::FetchedPackage;
 
 use super::{AddError, Options};
-use crate::clients::codemods::{INTERNAL, RELATIVE};
-use crate::clients::package_manager::PackageManager;
+use crate::clients::codemods::{
+  INTERNAL, RELATIVE, RUNNER_ENTRY, RUNNER_PACKAGE,
+};
 use crate::config::Config;
 use crate::domains::catalogue::{Catalogue, Codemod, Release};
 use crate::domains::package::PackageName;
 use crate::domains::record::Record;
 use crate::utils::process::Runner;
+use source::Source;
 use std::path::{Path, PathBuf};
+
+const CODEMOD_ENTRY: &str = "dist/index.mjs";
 
 pub struct Input {
   pub config: Config,
   pub config_folder: PathBuf,
   pub workspace: tempfile::TempDir,
-  pub manager: PackageManager,
+  pub source: Source,
   pub packages: Vec<FetchedPackage>,
   pub current: Current,
   pub theme_file: PathBuf,
@@ -37,22 +43,22 @@ pub fn gather(
   options: Options,
 ) -> Result<(Input, Record), AddError> {
   let located = located::locate(project, config_file)?;
-  let manager = PackageManager::detect(project)?;
-  let chosen = choose::choose(runner, project, manager, options.names)?;
+  let source = Source::detect(project)?;
+  let chosen = choose::choose(runner, project, &source, options.names)?;
   let folder = chosen.workspace.path();
   let components = chosen.manifest.components(&chosen.names)?;
   let (relative, internal) =
-    install(runner, folder, manager, &chosen.manifest, &components)?;
+    prepare_packages(runner, folder, &source, &chosen.manifest, &components)?;
   let pending = components.into_iter().map(|(name, _)| name).collect();
   let packages =
-    packages::collect(folder, manager, located.config.style, pending)?;
+    packages::collect(folder, &source, located.config.style, pending)?;
   let (current, record) =
     current::current(project, &located.theme_file, &located.record_file)?;
   let input = Input {
     config: located.config,
     config_folder: located.config_folder,
     workspace: chosen.workspace,
-    manager,
+    source,
     packages,
     current,
     theme_file: located.theme_file,
@@ -63,16 +69,21 @@ pub fn gather(
   Ok((input, record))
 }
 
-/// Installs the chosen components and both codemods into `folder`.
-fn install(
+/// Installs the chosen components and both codemods, or checks that the
+/// repository has built its own.
+fn prepare_packages(
   runner: &Runner,
   folder: &Path,
-  manager: PackageManager,
+  source: &Source,
   manifest: &Catalogue,
   components: &[(PackageName, &Release)],
 ) -> Result<(Codemod, Codemod), AddError> {
   let relative = manifest.codemod(RELATIVE)?.clone();
   let internal = manifest.codemod(INTERNAL)?.clone();
+  let Some(manager) = source.manager() else {
+    check_codemods(source, folder, &relative, &internal)?;
+    return Ok((relative, internal));
+  };
   let specs = components
     .iter()
     .map(|(_, release)| release.spec())
@@ -80,4 +91,21 @@ fn install(
     .collect::<Result<Vec<_>, _>>()?;
   manager.install(runner, folder, &internal.release.spec()?, &specs)?;
   Ok((relative, internal))
+}
+
+fn check_codemods(
+  source: &Source,
+  workspace: &Path,
+  relative: &Codemod,
+  internal: &Codemod,
+) -> Result<(), AddError> {
+  for (name, entry) in [
+    (RUNNER_PACKAGE, RUNNER_ENTRY),
+    (&relative.release.package, CODEMOD_ENTRY),
+    (&internal.release.package, CODEMOD_ENTRY),
+  ] {
+    let package = source.package_path(workspace, name)?;
+    source.built(source.folder(workspace).join(package).join(entry))?;
+  }
+  Ok(())
 }

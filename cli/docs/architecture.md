@@ -89,8 +89,8 @@ commands::add
 ```
 
 - **Only `apply` touches the project.** A failure before it has nothing to undo.
-- **Maratus's own packages never enter the project.** The project's package manager
-  installs them into a temporary folder.
+- **Maratus's own packages never enter the project.** For npm installs, the project's
+  package manager installs them into a temporary folder.
 - **One undo covers the rest.** `utils::snapshot` keeps each file just before `add`
   changes it, and restores them if a later step fails. Before an install, it keeps the
   files that `clients::package_manager` lists, such as `package.json` and the lockfile.
@@ -110,7 +110,8 @@ commands::add
 
 - **npm**, for everyone else's projects. The package manager fills a temporary folder.
 - **The Maratus repository**, when it runs there. It reads the workspace folders that
-  `repo.yml` names, so contributors can try a component before it is published.
+  `repo.yml` names in two-space block mappings, and identifies each package by its
+  `package.json` name. The built codemod runner uses the repository's workspace links.
 
 `gather` picks the source, and hands on the same package data either way. Nothing after
 `gather` knows which one it was, except that `apply` adds no npm packages inside the

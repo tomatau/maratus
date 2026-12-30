@@ -2,6 +2,7 @@
 
 mod choices;
 mod parse;
+pub mod repository;
 
 pub use choices::{FileNaming, Layout, Style};
 pub use parse::ConfigError;

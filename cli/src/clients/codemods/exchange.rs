@@ -1,7 +1,7 @@
 //! One run of the codemod runner: a request file in, and a reply out.
 
-use super::CodemodRunner;
 use super::protocol::{Reply, Request};
+use super::{CodemodRunner, RUNNER_ENTRY};
 use crate::utils::files::{self, FilesError};
 use std::collections::BTreeMap;
 use std::io;
@@ -31,7 +31,7 @@ impl CodemodRunner<'_> {
     &self,
     request: &Request<'_>,
   ) -> Result<BTreeMap<String, String>, ExchangeError> {
-    let request_path = self.folder.join("codemod-request.json");
+    let request_path = self.workspace.join("codemod-request.json");
     let json = serde_json::to_vec(request).map_err(ExchangeError::Encode)?;
     files::write(&request_path, json).map_err(ExchangeError::Files)?;
     let output = self.run(&request_path)?;
@@ -49,7 +49,7 @@ impl CodemodRunner<'_> {
   }
 
   fn run(&self, request_path: &Path) -> Result<Output, ExchangeError> {
-    let mut shim = self.folder.join("node_modules/.bin").join(RUNNER_BINARY);
+    let mut shim = self.workspace.join("node_modules/.bin").join(RUNNER_BINARY);
     if cfg!(windows) {
       shim.set_extension("cmd");
     }
@@ -59,7 +59,7 @@ impl CodemodRunner<'_> {
         .output(&shim, &[request_path.as_os_str()], self.folder)
     } else {
       // Some managers link only direct dependencies into node_modules/.bin.
-      let entry = self.folder.join(self.runner_package).join("dist/cli.mjs");
+      let entry = self.folder.join(self.runner_package).join(RUNNER_ENTRY);
       self.runner.output(
         Path::new("node"),
         &[entry.as_os_str(), request_path.as_os_str()],
