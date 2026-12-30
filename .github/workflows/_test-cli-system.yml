@@ -1,0 +1,54 @@
+name: _Test CLI System
+
+on:
+  workflow_call:
+
+# This moon release, and the proto it installs, still look for their plugins
+# under the old `moonrepo` name.
+env:
+  MOON_BUILTIN_REGISTRY_NAMESPACE: titon
+  PROTO_BUILTIN_REGISTRY_NAMESPACE: titon
+
+jobs:
+  test-cli-system:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Moon toolchain
+        uses: titon/setup-toolchain@v0
+        with:
+          auto-install: true
+          auto-setup: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Build registry, manifest, and codemods
+        run: moon run manifest:build codemod-runner:build 'codemods/*:build' --force
+
+      - name: Build the Rust CLI
+        run: cargo build --release --locked --manifest-path cli/Cargo.toml
+
+      # Run from `cli`, so the root bunfig's DOM preload does not apply.
+      - name: Check all installed components
+        working-directory: cli
+        env:
+          MARATUS_BIN: target/release/maratus
+        run: bun test ./system-tests

@@ -13,6 +13,9 @@ on:
       cli_affected:
         description: Whether CLI smoke should run
         value: ${{ jobs.ci-context.outputs.cli_affected }}
+      cli_system_affected:
+        description: Whether inputs to the CLI system suite changed
+        value: ${{ jobs.ci-context.outputs.cli_system_affected }}
       manifest_affected:
         description: Whether the manifest package is affected
         value: ${{ jobs.ci-context.outputs.manifest_affected }}
@@ -40,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       cli_affected: ${{ steps.cli_affected.outputs.value }}
+      cli_system_affected: ${{ steps.cli_system_affected.outputs.value }}
       test_affected: ${{ steps.test_affected.outputs.value }}
       test_unit_affected: ${{ steps.test_unit_affected.outputs.value }}
       manifest_affected: ${{ steps.manifest_affected.outputs.value }}
@@ -82,6 +86,23 @@ jobs:
             echo "value=true" >> "$GITHUB_OUTPUT"
           else
             echo "value=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Detect CLI system test input changes
+        id: cli_system_affected
+        env:
+          BASE_SHA: ${{ inputs.base-sha }}
+          HEAD_SHA: ${{ inputs.head-sha }}
+        run: |
+          if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- \
+            cli components lib codemods registry packages tools \
+            repo.yml bun.lock package.json .prototools .moon .oxfmtrc.json justfile \
+            .github/actions/setup-rust .github/workflows/_test-cli-system.yml \
+            .github/workflows/main.on-push.yml .github/workflows/_ci-context.yml
+          then
+            echo "value=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Detect affected functional tests
