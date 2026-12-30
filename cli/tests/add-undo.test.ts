@@ -304,6 +304,8 @@ const links = {
   'deno.lock': 'absent.lock',
   // It leaves this one alone.
   'pnpm-workspace.yaml': 'absent.yaml',
+  // It leaves this one alone too, and the link it leads to.
+  '.pnp.cjs': 'link.cjs',
 }
 
 linking.concurrent.each(['package-lock.json', 'deno.lock'])(
@@ -313,6 +315,8 @@ linking.concurrent.each(['package-lock.json', 'deno.lock'])(
       'shared.json': manifest,
       'lock.json': 'mine\n',
     })
+    const next = join(project.root, '..', links['.pnp.cjs'])
+    await symlink('absent.cjs', next)
     await project.setPackageManager({
       registry: second,
       failsOn: 'tiny',
@@ -324,6 +328,7 @@ linking.concurrent.each(['package-lock.json', 'deno.lock'])(
     for (const [path, name] of Object.entries(links)) {
       expect(await readlink(join(project.root, path))).toBe(`../${name}`)
     }
+    expect(await readlink(next)).toBe('absent.cjs')
     expect(await behind(project, 'shared.json').text()).toBe(manifest)
     expect(await behind(project, 'lock.json').text()).toBe('mine\n')
     expect(await behind(project, 'absent.lock').exists()).toBe(false)
