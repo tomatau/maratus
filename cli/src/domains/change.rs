@@ -95,6 +95,14 @@ impl Change {
     })
   }
 
+  /// Each file to write, after the package it comes from.
+  pub fn files(&self) -> impl Iterator<Item = (&str, &Path)> {
+    self
+      .writes
+      .iter()
+      .map(|write| (write.package.as_str(), write.path.path()))
+  }
+
   /// The record to save, where `on_disk` reads back a written file, which
   /// formatting may have changed.
   pub fn into_record<E>(

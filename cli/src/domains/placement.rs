@@ -54,6 +54,10 @@ impl<'a> Placement<'a> {
     }
   }
 
+  pub fn label(&self, package: &PackageName) -> String {
+    naming::label(package, self.naming(package.kind, false))
+  }
+
   pub fn barrel(&self, kind: Kind) -> bool {
     self.config.layout.barrel
       && match (kind, self.config.layout.kind) {

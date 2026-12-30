@@ -163,7 +163,8 @@ test.concurrent('PRD-012 runs no package manager in the project when nothing is 
 
   const result = await project.run('add', 'button')
 
-  expect(result).toMatchObject({ exitCode: 0, stdout: '' })
+  expect(result).toMatchObject({ exitCode: 0 })
+  expect(result.stdout).not.toContain('Installed packages')
   expect(await installs(project)).toEqual([])
 })
 

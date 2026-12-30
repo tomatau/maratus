@@ -4,7 +4,7 @@ use super::{colour_disabled, palette};
 use clap::builder::styling::Ansi256Color;
 use inquire::ui::{Color, RenderConfig, StyleSheet, Styled};
 
-const POINTER: &str = "▸";
+pub(super) const POINTER: &str = "▸";
 const CHECKED_BOX: &str = "[x]";
 const UNCHECKED_BOX: &str = "[ ]";
 

@@ -16,17 +16,11 @@ pub fn apply(
   format_command: &str,
   plan: Plan,
 ) -> Result<(), AddError> {
-  let installed = snapshot::restoring(|snapshot| {
-    let installed =
-      install(runner, project, manager, &plan.npm_packages, snapshot)?;
-    write::write(runner, project, format_command, plan, snapshot)?;
-    Ok(installed)
+  snapshot::restoring(|snapshot| {
+    install(runner, project, manager, &plan.npm_packages, snapshot)?;
+    write::write(runner, project, format_command, plan, snapshot)
   })
-  .map_err(|undone| AddError::undone(undone, project))?;
-  if !installed.is_empty() {
-    println!("Installed {installed}");
-  }
-  Ok(())
+  .map_err(|undone| AddError::undone(undone, project))
 }
 
 /// Runs before any file is written.
@@ -36,14 +30,14 @@ fn install(
   manager: Option<PackageManager>,
   packages: &[String],
   snapshot: &mut Snapshot,
-) -> Result<String, AddError> {
+) -> Result<(), AddError> {
   let (Some(manager), Some((first, rest))) = (manager, packages.split_first())
   else {
-    return Ok(String::new());
+    return Ok(());
   };
   for path in package_manager::editable_files(project)? {
     snapshot.keep(&path)?;
   }
   manager.install(runner, project, first, rest)?;
-  Ok(packages.join(", "))
+  Ok(())
 }
