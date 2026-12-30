@@ -112,7 +112,7 @@ const cases = failures.flatMap((failure) =>
 )
 
 test.concurrent.each(cases)(
-  'PRD-009 PRD-010 PRD-013 leaves $name as it was after a failure at $at',
+  'PRD-009 PRD-010 PRD-013 PRD-034 leaves $name as it was after a failure at $at',
   async ({ create, flags, scenario }) => {
     await using project = await create()
     await project.setPackageManager({ registry: second, ...scenario })

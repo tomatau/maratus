@@ -45,12 +45,25 @@ fn export_file(component: &str, base: &str) -> Option<String> {
       stem == component || stem == component.replace('-', "")
     })
   })?;
-  let title: String = component
+  Some(title_case(component) + suffix)
+}
+
+/// What a person calls the package, spelt as its files are.
+pub fn label(package: &PackageName, naming: FileNaming) -> String {
+  match naming {
+    FileNaming::MatchExport if package.kind == Kind::Component => {
+      title_case(&package.name)
+    }
+    FileNaming::MatchExport | FileNaming::KebabCase => package.name.clone(),
+  }
+}
+
+fn title_case(name: &str) -> String {
+  name
     .split('-')
     .filter(|part| !part.is_empty())
     .map(|part| part[..1].to_ascii_uppercase() + &part[1..])
-    .collect();
-  Some(title + suffix)
+    .collect()
 }
 
 fn kebab_case(name: &str) -> String {
