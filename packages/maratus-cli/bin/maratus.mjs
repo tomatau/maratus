@@ -13,8 +13,6 @@ function platformPackageName() {
   switch (key) {
     case 'darwin-arm64':
       return '@maratus/cli-darwin-arm64'
-    case 'darwin-x64':
-      return '@maratus/cli-darwin-x64'
     case 'linux-x64':
       return '@maratus/cli-linux-x64'
     case 'win32-x64':

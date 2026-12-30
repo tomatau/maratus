@@ -320,17 +320,12 @@
       },
       "optionalDependencies": {
         "@maratus/cli-darwin-arm64": "0.2.11",
-        "@maratus/cli-darwin-x64": "0.2.11",
         "@maratus/cli-linux-x64": "0.2.11",
         "@maratus/cli-win32-x64": "0.2.11",
       },
     },
     "packages/maratus-cli-darwin-arm64": {
       "name": "@maratus/cli-darwin-arm64",
-      "version": "0.2.11",
-    },
-    "packages/maratus-cli-darwin-x64": {
-      "name": "@maratus/cli-darwin-x64",
       "version": "0.2.11",
     },
     "packages/maratus-cli-linux-x64": {
@@ -689,8 +684,6 @@
     "@maratus/cli": ["@maratus/cli@workspace:packages/maratus-cli"],
 
     "@maratus/cli-darwin-arm64": ["@maratus/cli-darwin-arm64@workspace:packages/maratus-cli-darwin-arm64"],
-
-    "@maratus/cli-darwin-x64": ["@maratus/cli-darwin-x64@workspace:packages/maratus-cli-darwin-x64"],
 
     "@maratus/cli-linux-x64": ["@maratus/cli-linux-x64@workspace:packages/maratus-cli-linux-x64"],
 

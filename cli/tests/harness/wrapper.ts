@@ -6,6 +6,28 @@ const wrapper = join(
   '../../../packages/maratus-cli/bin/maratus.mjs',
 )
 
+/** Runs the wrapper as Node would on another platform and architecture. */
+export async function runWrapperOn(platform: string, arch: string) {
+  const pretend = `Object.defineProperties(process, {
+    platform: { value: '${platform}' },
+    arch: { value: '${arch}' },
+  })`
+  const child = Bun.spawn(
+    [
+      'node',
+      '--import',
+      `data:text/javascript,${encodeURIComponent(pretend)}`,
+      wrapper,
+    ],
+    { stdout: 'ignore', stderr: 'pipe' },
+  )
+  const [stderr, exitCode] = await Promise.all([
+    new Response(child.stderr).text(),
+    child.exited,
+  ])
+  return { exitCode, stderr }
+}
+
 /**
  * Lays out the npm package and its platform package under `directory`, as an
  * install does, with `binary` as the platform's. Returns the command to run.
