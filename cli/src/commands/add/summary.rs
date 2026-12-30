@@ -10,9 +10,9 @@ const LIBS: &str = "Installed lib dependencies";
 const PACKAGES: &str = "Installed packages";
 const THEME_CREATED: &str = "Theme file created";
 const THEME_UPDATED: &str = "Theme file updated";
+const UP_TO_DATE: &str = "Everything is already up to date.";
 
-/// `None` when the run writes nothing.
-pub fn summary(project: &Path, input: &Input, plan: &Plan) -> Option<String> {
+pub fn summary(project: &Path, input: &Input, plan: &Plan) -> String {
   let sections: Vec<_> = [
     section(COMPONENTS, files(project, input, plan, Kind::Component)),
     section(LIBS, files(project, input, plan, Kind::Lib)),
@@ -22,7 +22,10 @@ pub fn summary(project: &Path, input: &Input, plan: &Plan) -> Option<String> {
   .into_iter()
   .flatten()
   .collect();
-  (!sections.is_empty()).then(|| sections.join("\n"))
+  if sections.is_empty() {
+    return UP_TO_DATE.to_owned();
+  }
+  sections.join("\n")
 }
 
 fn section(title: &str, lines: Vec<String>) -> Option<String> {
