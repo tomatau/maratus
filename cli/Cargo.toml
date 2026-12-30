@@ -5,6 +5,8 @@ edition = "2024"
 publish = false
 
 [dependencies]
+# What `clap` already builds, for the lines printed over prompts.
+anstream = "1.0"
 # `color` leaves codes out of pipes, and handles Windows consoles.
 clap = { version = "4.6", default-features = false, features = [
   "color",

@@ -219,7 +219,7 @@ test.skipIf(!unix).concurrent.each(['SIGTERM', 'SIGHUP'] as const)(
     await using project = await newProject({})
     const before = await project.snapshot()
     const terminal = project.runInTerminal('add')
-    await terminal.shows('Components to add')
+    await terminal.shows('Select components to add')
 
     terminal.kill(signal)
 

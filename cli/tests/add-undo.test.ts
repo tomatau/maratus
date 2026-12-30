@@ -193,7 +193,7 @@ test.concurrent('PRD-011 PRD-012 reads the project after the picker', async () =
   await using project = await edited()
   await project.setPackageManager({ registry: second })
   const terminal = project.runInTerminal('add')
-  await terminal.shows('Components to add')
+  await terminal.shows('Select components to add')
   const theme = 'src/styles/maratus-theme.css'
   const record = await project.readJson('maratus-components.json')
   record.components.theirs = record.components.menu

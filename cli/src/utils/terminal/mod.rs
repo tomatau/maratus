@@ -3,6 +3,8 @@ mod palette;
 pub mod prompt;
 mod theme;
 
+pub use theme::muted;
+
 use std::io::{IsTerminal, stderr, stdin};
 
 /// Whether someone can answer a prompt. Prompts are drawn on stderr.

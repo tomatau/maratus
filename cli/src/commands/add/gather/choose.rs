@@ -3,11 +3,15 @@
 use super::{json::read_required, source::Source};
 use crate::commands::add::AddError;
 use crate::domains::catalogue::{Catalogue, MANIFEST_PACKAGE};
-use crate::utils::terminal::{self, prompt};
+use crate::utils::terminal::{self, prompt, prompt::Question};
 use crate::utils::{files, interrupt, process::Runner};
 use std::path::Path;
 
 const MANIFEST_ENTRY: &str = "dist/index.json";
+const COMPONENTS: Question = Question {
+  title: "Select components to add",
+  hint: "(space to toggle, enter to confirm)",
+};
 
 pub struct Chosen {
   /// Where the packages are to be installed.
@@ -73,7 +77,7 @@ fn pick(available: Vec<String>) -> Result<Vec<String>, AddError> {
     return Err(AddError::NoNames(available.join(", ")));
   }
   let picked = interrupt::ending_the_process(|| {
-    prompt::multi_select("Components to add", available)
+    prompt::multi_select(COMPONENTS, available)
   })??;
   if picked.is_empty() {
     return Err(AddError::NothingSelected);
