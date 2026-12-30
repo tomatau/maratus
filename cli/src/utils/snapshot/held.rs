@@ -13,10 +13,10 @@ use std::{fs, io};
 pub enum Held {
   Nothing,
   File(Contents),
-  /// A symlink, and the file behind it. A dangling one has none.
+  /// A symlink, and what it leads to, which can be another.
   Link {
     to: PathBuf,
-    behind: Option<Contents>,
+    behind: Box<Held>,
   },
 }
 
@@ -26,13 +26,20 @@ pub struct Contents {
 }
 
 pub fn hold(path: &Path) -> io::Result<Held> {
-  if is_link(path) {
-    return Ok(Held::Link {
-      to: fs::read_link(path)?,
-      behind: contents(path)?,
-    });
+  // Follows every link first, so that a loop of them fails here.
+  let found = contents(path)?;
+  if !is_link(path) {
+    return Ok(found.map_or(Held::Nothing, Held::File));
   }
-  Ok(contents(path)?.map_or(Held::Nothing, Held::File))
+  let to = fs::read_link(path)?;
+  let behind = Box::new(hold(&target(path, &to)?)?);
+  Ok(Held::Link { to, behind })
+}
+
+/// Where `link` leads. Its folder is resolved first, or Windows would take a
+/// `..` in `to` back out of a linked folder's name rather than the folder.
+fn target(link: &Path, to: &Path) -> io::Result<PathBuf> {
+  Ok(fs::canonicalize(link.parent().unwrap_or(link))?.join(to))
 }
 
 /// Follows links.
@@ -66,10 +73,7 @@ pub fn put_back(path: &Path, held: Held) -> io::Result<()> {
     }
     Held::Link { to, behind } => {
       relink(path, &to)?;
-      match behind {
-        Some(held) => fill(path, held),
-        None => remove(&path.parent().unwrap_or(path).join(to)),
-      }
+      put_back(&target(path, &to)?, *behind)
     }
   }
 }
