@@ -1,2 +1,2 @@
 dependsOn:
-  - 'cli-go'
+  - 'cli'

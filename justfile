@@ -2,9 +2,7 @@ set export := true
 
 TMP_DIR := "./tmp"
 TMP_SRC_DIR := TMP_DIR + "/src"
-TMP_BIN_DIR := TMP_DIR + "/bin"
-CLI_BIN := TMP_BIN_DIR + "/maratus"
-CLI_RUST_BIN := "cli/target/release/maratus"
+CLI_BIN := "cli/target/release/maratus"
 TMP_CONFIG_FILE := env("MARATUS_CONFIG_FILE", TMP_DIR + "/maratus.json")
 
 default:
@@ -16,40 +14,23 @@ changeset command *args:
 
 [group('cli')]
 [group('build')]
-cli-build output=CLI_BIN:
-  go -C cli build -o ../{{output}} .
-
-[group('cli')]
-[group('build')]
-cli-rust-build:
+cli-build:
   cargo build --release --locked --manifest-path cli/Cargo.toml
 
 [group('cli')]
 [group('lint')]
-cli-rust-lint:
+cli-lint:
   cargo clippy --all-targets --locked --manifest-path cli/Cargo.toml -- -D warnings
 
 [group('cli')]
 [group('lint')]
-cli-rust-format:
+cli-format:
   cargo fmt --manifest-path cli/Cargo.toml
 
 [group('cli')]
 [group('test')]
-cli-test: cli-rust-build
-  cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_RUST_BIN}}" bun test ./tests
-
-[group('cli')]
-[group('build')]
-cli-build-prod output=CLI_BIN:
-  go -C cli build -o ../{{output}} -ldflags="-s -w" .
-
-[group('cli')]
-[group('build')]
-cli-stage-platform package goos goarch binary='maratus':
-  GOOS={{goos}} \
-  GOARCH={{goarch}} \
-  just cli-build-prod "$(just _platform-cli-bin-path {{package}} {{binary}})"
+cli-test: cli-build
+  cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_BIN}}" bun test ./tests
 
 [group('test')]
 test workspace='' package='':
@@ -85,20 +66,6 @@ test-unit workspace='' package='':
     just _run-workspace test:unit {{workspace}}; \
   elif [ -z "{{workspace}}" ] && [ -z "{{package}}" ]; then \
     just _run-workspace test:unit; \
-  else \
-    echo "expected workspace" >&2; \
-    exit 1; \
-  fi
-
-[group('test')]
-test-integration workspace='' package='':
-  @if [ "{{workspace}}" = "cli" ] && [ -z "{{package}}" ]; then \
-    go -C cli test ./...; \
-  elif [ -n "{{workspace}}" ] && [ -n "{{package}}" ]; then \
-    just _test-package {{workspace}} {{package}} test:integration; \
-  elif [ -z "{{workspace}}" ] && [ -z "{{package}}" ]; then \
-    go -C cli test ./...; \
-    just _run-workspace-optional test:integration; \
   else \
     echo "expected workspace" >&2; \
     exit 1; \
@@ -212,12 +179,12 @@ generate template:
 
 [group('cli')]
 cli consumer command='' *args:
-  {{CLI_RUST_BIN}} -c "$(just _consumer-config-file {{consumer}})" {{command}} {{args}}
+  {{CLI_BIN}} -c "$(just _consumer-config-file {{consumer}})" {{command}} {{args}}
 
 [group('cli')]
 [group('tmp')]
 cli-tmp command='' *args:
-  {{CLI_RUST_BIN}} -c "{{TMP_CONFIG_FILE}}" {{command}} {{args}}
+  {{CLI_BIN}} -c "{{TMP_CONFIG_FILE}}" {{command}} {{args}}
 
 @_package-name workspace package:
   bun --print "require('./{{workspace}}/{{package}}/package.json').name"
@@ -225,22 +192,11 @@ cli-tmp command='' *args:
 _consumer-config-file name:
   echo "consumers/{{name}}/maratus.json"
 
-@_platform-cli-bin-path package binary='maratus':
-  echo "packages/{{package}}/bin/{{binary}}"
-
 _run-workspace command workspace='':
   @if [ -n "{{workspace}}" ]; then \
     bunx pacwich run {{command}} "$(just _workspace-filter {{workspace}})"; \
   else \
     bunx pacwich run {{command}}; \
-  fi
-
-# Skips scripts no workspace defines yet, so placeholder layers still run.
-_run-workspace-optional command workspace='':
-  @if bunx pacwich script-info {{command}} >/dev/null 2>&1; then \
-    just _run-workspace {{command}} {{workspace}}; \
-  else \
-    echo "No workspace defines {{command}}; skipping."; \
   fi
 
 _workspace-scope workspace:
