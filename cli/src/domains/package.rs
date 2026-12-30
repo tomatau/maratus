@@ -1,5 +1,6 @@
 mod additions;
 mod dependencies;
+mod jsonc;
 mod name;
 mod path;
 mod range;
