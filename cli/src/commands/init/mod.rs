@@ -1,4 +1,5 @@
 mod prompts;
+mod summary;
 
 use crate::config::{Layout, Style};
 use crate::utils::files::{self, FilesError};
@@ -80,6 +81,8 @@ pub fn run(
   }
   let ask = !options.yes && terminal::is_interactive();
   let config = prompts::complete(runner, config_file, options, ask)?;
-  files::write(config_file, config.to_json())?;
+  let saved = config.to_json();
+  files::write(config_file, &saved)?;
+  summary::print(config_file, &saved);
   Ok(())
 }

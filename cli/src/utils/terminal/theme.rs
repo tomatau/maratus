@@ -19,7 +19,7 @@ pub fn muted(text: &str) -> String {
   paint(palette::HINT, text)
 }
 
-fn paint(index: u8, text: &str) -> String {
+pub(super) fn paint(index: u8, text: &str) -> String {
   if colour_disabled() {
     return text.to_owned();
   }
