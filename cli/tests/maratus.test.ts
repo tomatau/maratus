@@ -1,8 +1,9 @@
 // surface: maratus
 import { expect, test } from 'bun:test'
+import { join } from 'node:path'
 import { binaryUnderTest, createProject } from './harness/project'
 import { colourCode } from './harness/terminal'
-import { runWrapperOn } from './harness/wrapper'
+import { installWrapper, runWrapperOn } from './harness/wrapper'
 
 test.concurrent('PRD-025 prints help when run with no arguments', async () => {
   await using project = await createProject()
@@ -37,6 +38,23 @@ test.concurrent('the npm package tells an Intel Mac it is not supported', async 
   expect(exitCode).toBe(1)
   expect(stderr).toContain('Maratus CLI does not support darwin-x64.')
 })
+
+// Only on macOS does Node throw this rather than emit it.
+test.skipIf(process.platform !== 'darwin')(
+  'the npm package reports a binary that cannot start',
+  async () => {
+    await using project = await createProject({ files: { junk: 'junk' } })
+    const [node, script] = await installWrapper(
+      project.root,
+      join(project.root, 'junk'),
+    )
+
+    const child = Bun.spawn([node, script], { stderr: 'pipe' })
+
+    expect(await new Response(child.stderr).text()).toBe('spawn ENOEXEC\n')
+    expect(await child.exited).toBe(1)
+  },
+)
 
 test.concurrent('NFR-001 the gzipped binary stays under 1.5 MB', async () => {
   const binary = await Bun.file(binaryUnderTest()).bytes()
