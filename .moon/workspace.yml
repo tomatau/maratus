@@ -9,7 +9,7 @@ projects:
     - 'packages/maratus-cli-*'
 
   sources:
-    cli-go: 'cli'
+    cli: 'cli'
     tools-build-registry: 'tools/build-registry'
     tools-utils: 'tools/utils'
     tools-dotfiles: 'tools/dotfiles'

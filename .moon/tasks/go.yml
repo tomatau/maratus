@@ -1,8 +1,0 @@
-inheritedBy:
-  files:
-    - 'go.mod'
-
-tasks:
-  platform-cli-path:
-    outputs:
-      - '/packages/${CLI_PLATFORM_PACKAGE}/bin/${CLI_BINARY_NAME}'

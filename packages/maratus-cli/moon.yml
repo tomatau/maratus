@@ -1,5 +1,5 @@
 dependsOn:
-  - 'cli-go'
+  - 'cli'
   - 'packages/maratus-cli-darwin-arm64'
   - 'packages/maratus-cli-linux-x64'
   - 'packages/maratus-cli-win32-x64'

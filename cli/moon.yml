@@ -4,22 +4,6 @@ dependsOn:
   - 'codemods/rewrite-relative-imports'
 
 tasks:
-  build:
-    extends: 'platform-cli-path'
-    command: 'go'
-    args:
-      - 'build'
-      - '-o'
-      - '@out(0)'
-      - '-ldflags=-s -w'
-      - '.'
-
-  test-integration:
-    command: 'go'
-    args:
-      - 'test'
-      - './...'
-
   lint:
     script: 'bunx oxlint tests && cargo clippy --all-targets --locked -- -D warnings'
 
