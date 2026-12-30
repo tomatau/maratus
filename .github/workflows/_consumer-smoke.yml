@@ -1,3 +1,5 @@
+# SYS-001: a new project installs the published CLI, runs `init`, adds
+# components, and bundles them, with each supported package manager.
 name: _Consumer Smoke
 
 on:
@@ -12,6 +14,11 @@ on:
         required: false
         type: boolean
         default: false
+      every-package-manager:
+        description: Whether to try every package manager, rather than the quick two
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   consumer-smoke:
@@ -20,11 +27,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package-manager: [npm, pnpm]
-
-    defaults:
-      run:
-        shell: bash
+        package-manager: >-
+          ${{ fromJson(inputs.every-package-manager
+          && '["npm", "pnpm", "bun", "yarn-1", "yarn-4", "deno"]'
+          || '["npm", "pnpm"]') }}
 
     steps:
       - name: Check out repository
@@ -34,125 +40,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 26
-          registry-url: https://registry.npmjs.org
 
       - name: Set up workflow tools
         uses: ./.github/actions/setup-tools
 
-      - name: Set up pnpm
-        if: ${{ matrix.package-manager == 'pnpm' }}
-        run: npm install --global pnpm@10
-
-      - name: Create consumer fixture
+      - name: Try the published CLI
         env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
-        run: |
-          rm -rf "$APP_DIR"
-          mkdir -p "$APP_DIR"
-          cd "$APP_DIR"
-          npm init -y
-
-      - name: Install published CLI
-        env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
           CLI_VERSION: ${{ inputs.cli-version }}
-        run: |
-          cd "$APP_DIR"
-          ${{ matrix.package-manager }} install "@maratus/cli@$CLI_VERSION"
-
-      - name: Initialise consumer project
-        env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
-        run: |
-          cd "$APP_DIR"
-          npx -- maratus init --yes
-
-      - name: Inspect installed Maratus packages
-        env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
-        run: |
-          cd "$APP_DIR"
-          for scope in @maratus @maratus-codemod @maratus-lib @maratus-registry; do
-            scope_dir="node_modules/$scope"
-            if [ -d "$scope_dir" ]; then
-              echo "::group::$scope"
-              ls -la "$scope_dir"
-              echo "::endgroup::"
-            fi
-          done
-
-      - name: Run add command
-        env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
-        run: |
-          cd "$APP_DIR"
-          npx -- maratus --debug add button link
-          # npm prunes packages left by the first add, so a second must also work.
-          npx -- maratus --debug add separator
-
-      - name: Assert generated files
-        env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
-        run: |
-          files=(
-            "$APP_DIR/src/components/button/Button.tsx"
-            "$APP_DIR/src/components/button/Button.css"
-            "$APP_DIR/src/components/button/use-button.ts"
-            "$APP_DIR/src/styles/maratus-theme.css"
-            "$APP_DIR/src/lib/focus-modality/use-focus-modality.ts"
-            "$APP_DIR/src/lib/focus-modality/use-is-focus-visible.ts"
-            "$APP_DIR/src/lib/store-runtime/create-store-runtime.ts"
-            "$APP_DIR/src/lib/store-runtime/create-store.ts"
-            "$APP_DIR/src/lib/store-runtime/types.ts"
-            "$APP_DIR/src/lib/store-runtime/use-store-runtime.ts"
-            "$APP_DIR/src/lib/store-runtime/use-store-selector.ts"
-            "$APP_DIR/maratus-components.json"
-          )
-
-          for file in "${files[@]}"; do
-            if [ ! -f "$file" ]; then
-              echo "Missing expected file: $file" >&2
-              exit 1
-            fi
-          done
-
-          if ! grep -q '"button"' "$APP_DIR/maratus-components.json"; then
-            echo 'Expected "button" entry in maratus-components.json' >&2
-            cat "$APP_DIR/maratus-components.json" >&2
-            exit 1
-          fi
-
-      # Consumers don't list lib packages, so these imports break on reinstall.
-      - name: Assert lib imports are rewritten
-        env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
-        run: |
-          if grep -rn "from '@maratus" "$APP_DIR/src"; then
-            echo "Installed files still import Maratus packages." >&2
-            exit 1
-          fi
-
-      # PR runs install the published codemods, so they can't check a codemod fix.
-      - name: Assert installed components bundle
-        if: ${{ inputs.expect-latest-components }}
-        env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
-        run: |
-          cd "$APP_DIR"
-          npx --yes esbuild@0.28.2 src/components/*/[A-Z]*.tsx \
-            --bundle --packages=external --outdir=dist
-
-      - name: Assert latest component versions
-        if: ${{ inputs.expect-latest-components }}
-        env:
-          APP_DIR: ${{ runner.temp }}/maratus-consumer-smoke
-        run: |
-          jq -r '.components[] | "\(.package) \(.version)"' "$APP_DIR/maratus-components.json" |
-            while read -r package installed; do
-              latest=$(npm view "$package" version)
-
-              if [ "$installed" != "$latest" ]; then
-                echo "maratus add installed $package@$installed, but npm has $latest" >&2
-                exit 1
-              fi
-            done
+          EXPECT_LATEST: ${{ inputs.expect-latest-components }}
+        run: bash .github/workflows/_consumer-smoke.sh "${{ matrix.package-manager }}"
