@@ -104,7 +104,7 @@ jobs:
         run: |
           chmod +x packages/maratus-cli-darwin-arm64/bin/maratus
           chmod +x packages/maratus-cli-linux-x64/bin/maratus
-          chmod +x packages/maratus-cli-win32-x64/bin/maratus.exe || true
+          chmod +x packages/maratus-cli-win32-x64/bin/maratus.exe
 
       - name: Download codemod runner artefact
         if: ${{ inputs.cli-affected == 'true' }}
