@@ -3,7 +3,9 @@
 use super::{json::read_required, source::Source};
 use crate::commands::add::AddError;
 use crate::domains::catalogue::{Catalogue, MANIFEST_PACKAGE};
-use crate::utils::terminal::{self, prompt, prompt::Question};
+use crate::utils::terminal::{
+  self, progress::Progress, prompt, prompt::Question,
+};
 use crate::utils::{files, interrupt, process::Runner};
 use std::path::Path;
 
@@ -22,12 +24,13 @@ pub struct Chosen {
 
 pub fn choose(
   runner: &Runner,
+  progress: Progress,
   project: &Path,
   source: &Source,
   named: Vec<String>,
 ) -> Result<Chosen, AddError> {
   let mut workspace = new_workspace(project, source)?;
-  let manifest = fetch_manifest(runner, workspace.path(), source)?;
+  let manifest = fetch_manifest(runner, progress, workspace.path(), source)?;
   let names = if named.is_empty() {
     // Not held over the prompt, where an interrupt ends the process at once.
     drop(workspace);
@@ -58,10 +61,12 @@ fn new_workspace(
 
 fn fetch_manifest(
   runner: &Runner,
+  progress: Progress,
   workspace: &Path,
   source: &Source,
 ) -> Result<Catalogue, AddError> {
   if let Some(manager) = source.manager() {
+    let _step = progress.step("Fetching the component list");
     manager.install(runner, workspace, MANIFEST_PACKAGE, &[])?;
   }
   let path = source

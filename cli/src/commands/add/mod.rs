@@ -4,7 +4,8 @@ mod gather;
 mod plan;
 mod summary;
 
-use crate::utils::{interrupt, process::Runner, terminal::report};
+use crate::utils::terminal::{progress::Progress, report};
+use crate::utils::{interrupt, process::Runner};
 use clap::Args;
 use error::AddError;
 use std::path::Path;
@@ -37,13 +38,16 @@ fn add(
   options: Options,
 ) -> Result<(), AddError> {
   let overwrite = options.overwrite;
-  let (input, record) = gather::gather(runner, project, config_file, options)?;
-  let plan = plan::plan(runner, project, &input, record, overwrite)?;
+  let progress = Progress::new(runner.debug());
+  let (input, record) =
+    gather::gather(runner, progress, project, config_file, options)?;
+  let plan = plan::plan(runner, progress, project, &input, record, overwrite)?;
   // Read from the plan, which applying it uses up.
   let summary = summary::summary(project, &input, &plan);
   let format_command = &input.config.format_command;
   apply::apply(
     runner,
+    progress,
     project,
     input.source.manager(),
     format_command,

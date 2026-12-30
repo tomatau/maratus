@@ -8,7 +8,7 @@ pub use theme::Theme;
 
 use super::{AddError, gather::Input};
 use crate::domains::{change::Change, placement::Placement, record::Record};
-use crate::utils::process::Runner;
+use crate::utils::{process::Runner, terminal::progress::Progress};
 use std::path::{Path, PathBuf};
 
 pub struct Plan {
@@ -24,6 +24,7 @@ pub struct Plan {
 
 pub fn plan(
   runner: &Runner,
+  progress: Progress,
   project: &Path,
   input: &Input,
   record: Record,
@@ -32,7 +33,10 @@ pub fn plan(
   let theme = theme::theme(input)?;
   let placement = Placement::new(&input.config, &input.config_folder);
   let mut staged = stage::stage(input, &placement)?;
-  rewrites::rewrite(runner, project, input, &placement, &mut staged)?;
+  {
+    let _step = progress.step("Rewriting imports");
+    rewrites::rewrite(runner, project, input, &placement, &mut staged)?;
+  }
   let npm_packages = npm::packages(input, &staged)?;
   let change = settle::settle(project, input, record, staged, overwrite)?;
   Ok(Plan {

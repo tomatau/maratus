@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test'
 import { createProject } from './harness/project'
 import { registryOf } from './harness/registry'
+import { colourCode } from './harness/terminal'
 
 const themePath = 'src/styles/maratus-theme.css'
 const registry = {
@@ -24,8 +25,12 @@ const registry = {
   }),
 }
 
-function projectWith(files: Record<string, string> = {}) {
+function projectWith(
+  files: Record<string, string> = {},
+  env: Record<string, string> = {},
+) {
   return createProject({
+    env,
     files: {
       'maratus.json': JSON.stringify({
         srcDir: 'src',
@@ -40,14 +45,14 @@ function projectWith(files: Record<string, string> = {}) {
 
 type Project = Awaited<ReturnType<typeof projectWith>>
 
-/** A successful run's output, with `/` between the folders of a path. */
+/** A successful run without a terminal. Its output has `/` in paths. */
 async function added(project: Project) {
   const result = await project.run('add', 'button')
-  expect(result).toMatchObject({ exitCode: 0 })
+  expect(result).toMatchObject({ exitCode: 0, stderr: '' })
   return result.stdout.replaceAll('\\', '/')
 }
 
-test.concurrent('PRD-012 PRD-034 lists what it wrote and installed', async () => {
+test.concurrent('PRD-012 PRD-034 PRD-036 lists what it wrote and installed, with no progress', async () => {
   await using project = await projectWith()
 
   const output = await added(project)
@@ -86,3 +91,22 @@ test.concurrent('PRD-034 lists nothing that an earlier run wrote', async () => {
   expect(output).not.toContain('Button')
   expect(output).not.toContain('Theme file')
 })
+
+const terminals = [
+  { name: 'with colour', env: {} },
+  { name: 'with NO_COLOR', env: { NO_COLOR: '1' } },
+]
+
+test.concurrent.each(terminals)(
+  'PRD-030 PRD-036 names the running step in a terminal $name',
+  async ({ env }) => {
+    await using project = await projectWith({}, env)
+    const add = project.runInTerminal('add', 'button')
+
+    expect(await add.exited).toBe(0)
+
+    const output = await add.output()
+    expect(Bun.stripANSI(output)).toContain('Installing packages')
+    expect(colourCode.test(output)).toBe(env.NO_COLOR === undefined)
+  },
+)

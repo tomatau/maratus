@@ -5,20 +5,23 @@ use crate::clients::package_manager::{self, PackageManager};
 use crate::utils::{
   process::Runner,
   snapshot::{self, Snapshot},
+  terminal::progress::Progress,
 };
 use std::path::Path;
 
 /// Undoes every change to the project if any step fails.
 pub fn apply(
   runner: &Runner,
+  progress: Progress,
   project: &Path,
   manager: Option<PackageManager>,
   format_command: &str,
   plan: Plan,
 ) -> Result<(), AddError> {
   snapshot::restoring(|snapshot| {
-    install(runner, project, manager, &plan.npm_packages, snapshot)?;
-    write::write(runner, project, format_command, plan, snapshot)
+    let packages = &plan.npm_packages;
+    install(runner, progress, project, manager, packages, snapshot)?;
+    write::write(runner, progress, project, format_command, plan, snapshot)
   })
   .map_err(|undone| AddError::undone(undone, project))
 }
@@ -26,6 +29,7 @@ pub fn apply(
 /// Runs before any file is written.
 fn install(
   runner: &Runner,
+  progress: Progress,
   project: &Path,
   manager: Option<PackageManager>,
   packages: &[String],
@@ -35,6 +39,7 @@ fn install(
   else {
     return Ok(());
   };
+  let _step = progress.step("Installing packages");
   for path in package_manager::editable_files(project)? {
     snapshot.keep(&path)?;
   }
