@@ -30,6 +30,12 @@ pub enum AddError {
   Prompt(#[from] PromptError),
   #[error("missing {}", .0.display())]
   MissingFile(PathBuf),
+  #[error("missing {}; run `just build`", .0.display())]
+  MissingBuild(PathBuf),
+  #[error("{} needs workspaces.{}.path", .0.display(), .1)]
+  MissingWorkspace(PathBuf, &'static str),
+  #[error("repository does not contain package {0}")]
+  MissingPackage(String),
   #[error("cannot read {}: {}", .0.display(), .1)]
   Json(PathBuf, serde_json::Error),
   #[error("cannot update {}: {}", .0.display(), .1)]

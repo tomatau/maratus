@@ -42,7 +42,7 @@ Run them for every package a change touches before opening a pull request.
 
 ## Try Components in a Consumer
 
-Inside the repo, the CLI installs from the local `registry/` and `lib/` directories rather than from npm. Build it first with `just cli-build`, which writes `tmp/bin/maratus`.
+From the repository root, the CLI uses the workspaces in `repo.yml` rather than npm. It does not run a package manager or edit dependency files. After `bun i` has linked the workspaces, run `just build` to build the local registry, manifest, and codemods, and `just cli-rust-build` to build `cli/target/release/maratus`.
 
 ### Consumer Apps
 
@@ -54,10 +54,11 @@ Inside the repo, the CLI installs from the local `registry/` and `lib/` director
 | `vite-raw-css`     | Vite      | `css-files`    |
 | `next-tailwind`    | Next.js   | `tailwind-css` |
 
-1. Add components with `just cli <consumer> add <component>`, for example `just cli vite-css-modules add choice-control`.
-2. Run the app from its directory with `bun run dev`, or check that it builds with `bun run build`.
+1. Add components with `just cli <consumer> add <component>`, for example `just cli vite-css-modules add button`.
+2. Add the `separator` component too if it is not installed yet; each example app imports it.
+3. Run the app from its directory with `bun run dev`, or check that it builds with `bun run build`.
 
-Each consumer git-ignores its installed components, theme styles, and `maratus-components.json`.
+`just cli` runs from the repository root and passes the consumer's config with `-c`. Each consumer git-ignores its installed components, theme styles, and `maratus-components.json`.
 
 ### Scratch Install
 

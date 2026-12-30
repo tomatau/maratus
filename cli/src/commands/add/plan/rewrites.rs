@@ -18,11 +18,12 @@ pub fn rewrite(
   staged: &mut Staged<'_>,
 ) -> Result<(), AddError> {
   let workspace = input.workspace.path();
-  let runner_package = input.manager.package_path(workspace, RUNNER_PACKAGE)?;
+  let runner_package = input.source.package_path(workspace, RUNNER_PACKAGE)?;
   let codemods = CodemodRunner {
     runner,
-    folder: workspace,
+    folder: input.source.folder(workspace),
     runner_package: &runner_package,
+    workspace,
   };
   relative::rewrite(&codemods, &input.relative, placement, staged)?;
   internal::rewrite(&codemods, input, project, placement, staged)
