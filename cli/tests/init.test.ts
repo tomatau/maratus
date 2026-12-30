@@ -66,12 +66,15 @@ const flagged = {
   style: 'tailwind-css',
 }
 
-test.concurrent('PRD-020 saves the default config without a terminal', async () => {
+test.concurrent('PRD-020 PRD-035 saves and shows the default config without a terminal', async () => {
   await using project = await createProject()
 
-  expect(await project.run('init')).toMatchObject({ exitCode: 0 })
+  const result = await project.run('init')
 
+  expect(result).toMatchObject({ exitCode: 0 })
   expect(await project.readJson('maratus.json')).toEqual(defaults)
+  expect(result.stdout).toContain('maratus.json')
+  expect(result.stdout).toContain((await project.readTree('.'))['maratus.json'])
 })
 
 test.concurrent('PRD-020 saves the default config in a terminal with --yes', async () => {
