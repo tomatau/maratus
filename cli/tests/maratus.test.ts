@@ -32,7 +32,7 @@ test.concurrent('PRD-030 prints no colour codes in a terminal when NO_COLOR is s
   expect(output).not.toMatch(colourCode)
 })
 
-test.concurrent('the npm package tells an Intel Mac it is not supported', async () => {
+test.concurrent('PRD-033 the npm package tells an Intel Mac it is not supported', async () => {
   const { exitCode, stderr } = await runWrapperOn('darwin', 'x64')
 
   expect(exitCode).toBe(1)
