@@ -4,6 +4,7 @@ pub use release::{Codemod, Release};
 
 use crate::domains::package::{
   CODEMOD_SCOPE, Kind, PackageName, REGISTRY_SCOPE, SEGMENT_RULE,
+  package_segment,
 };
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -36,10 +37,10 @@ pub enum CatalogueError {
   )]
   InvalidComponentRelease { package: String, component: String },
   #[error(
-    "invalid package '{0}' in {MANIFEST_PACKAGE}: use the {REGISTRY_SCOPE} \
-     or {CODEMOD_SCOPE} scope; the name must {SEGMENT_RULE}"
+    "invalid codemod package '{0}' in {MANIFEST_PACKAGE}: use the \
+     {CODEMOD_SCOPE} scope; the name must {SEGMENT_RULE}"
   )]
-  InvalidReleaseName(String),
+  InvalidCodemodName(String),
   #[error(
     "invalid version '{version}' for {package} in {MANIFEST_PACKAGE}: start \
      with an ASCII digit and use only ASCII letters, digits, '.', '-' or '+'"
@@ -96,9 +97,17 @@ impl Catalogue {
     &self,
     name: &'static str,
   ) -> Result<&Codemod, CatalogueError> {
-    self
+    let codemod = self
       .codemods
       .get(name)
-      .ok_or(CatalogueError::MissingCodemod(name))
+      .ok_or(CatalogueError::MissingCodemod(name))?;
+    let package = &codemod.release.package;
+    if !package
+      .strip_prefix(CODEMOD_SCOPE)
+      .is_some_and(package_segment)
+    {
+      return Err(CatalogueError::InvalidCodemodName(package.clone()));
+    }
+    Ok(codemod)
   }
 }
