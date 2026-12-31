@@ -36,12 +36,18 @@ try {
   const packageJsonPath = require.resolve(`${packageName}/package.json`)
   const binaryName = process.platform === 'win32' ? 'maratus.exe' : 'maratus'
   binaryPath = join(dirname(packageJsonPath), 'bin', binaryName)
-} catch {
+} catch (error) {
   console.error(
-    [
-      `Maratus CLI not installed for ${process.platform}-${process.arch}.`,
-      `Expected package: ${packageName}`,
-    ].join('\n'),
+    error.code === 'MODULE_NOT_FOUND'
+      ? [
+          `Maratus CLI not installed for ${process.platform}-${process.arch}.`,
+          `Expected package: ${packageName}`,
+        ].join('\n')
+      : [
+          `Maratus CLI cannot read its package for ${process.platform}-${process.arch}.`,
+          `Package: ${packageName}`,
+          `Cause: ${error.message}`,
+        ].join('\n'),
   )
   process.exit(1)
 }
@@ -50,13 +56,19 @@ try {
   const accessMode =
     process.platform === 'win32' ? fsConstants.F_OK : fsConstants.X_OK
   await access(binaryPath, accessMode)
-} catch {
+} catch (error) {
   console.error(
-    [
-      'Maratus CLI binary is not packaged yet for this platform.',
-      `Expected package: ${packageName}`,
-      `Expected executable at: ${binaryPath}`,
-    ].join('\n'),
+    error.code === 'ENOENT'
+      ? [
+          'Maratus CLI binary is not packaged yet for this platform.',
+          `Expected package: ${packageName}`,
+          `Expected executable at: ${binaryPath}`,
+        ].join('\n')
+      : [
+          'Maratus CLI binary cannot be run.',
+          `At: ${binaryPath}`,
+          `Cause: ${error.message}`,
+        ].join('\n'),
   )
   process.exit(1)
 }

@@ -1,5 +1,5 @@
 import { chmod, copyFile, mkdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 const wrapper = join(
   import.meta.dir,
@@ -28,22 +28,29 @@ export async function runWrapperOn(platform: string, arch: string) {
   return { exitCode, stderr }
 }
 
+/** Where an install under `directory` puts this platform's binary. */
+export function platformBinary(directory: string) {
+  const platform = `cli-${process.platform}-${process.arch}`
+  const name = process.platform === 'win32' ? 'maratus.exe' : 'maratus'
+  return join(directory, 'node_modules', '@maratus', platform, 'bin', name)
+}
+
 /**
  * Lays out the npm package and its platform package under `directory`, as an
  * install does, with `binary` as the platform's. Returns the command to run.
  */
 export async function installWrapper(directory: string, binary: string) {
   const scope = join(directory, 'node_modules', '@maratus')
-  const platform = join(scope, `cli-${process.platform}-${process.arch}`)
-  const name = process.platform === 'win32' ? 'maratus.exe' : 'maratus'
+  const installed = platformBinary(directory)
+  const platform = dirname(dirname(installed))
   const script = join(scope, 'cli', 'bin', 'maratus.mjs')
 
   await mkdir(join(scope, 'cli', 'bin'), { recursive: true })
-  await mkdir(join(platform, 'bin'), { recursive: true })
+  await mkdir(dirname(installed), { recursive: true })
   await copyFile(wrapper, script)
   await writeFile(join(platform, 'package.json'), '{}')
-  await copyFile(binary, join(platform, 'bin', name))
-  await chmod(join(platform, 'bin', name), 0o755)
+  await copyFile(binary, installed)
+  await chmod(installed, 0o755)
 
   return ['node', script]
 }
