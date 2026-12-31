@@ -48,19 +48,7 @@ fn export_file(component: &str, base: &str) -> Option<String> {
   Some(title_case(component) + suffix)
 }
 
-/// What a person calls the package, spelt as its files are.
-pub fn label(package: &PackageName, naming: FileNaming) -> String {
-  match naming {
-    FileNaming::MatchExport if package.kind() == Kind::Component => {
-      title_case(package.segment())
-    }
-    FileNaming::MatchExport | FileNaming::KebabCase => {
-      package.segment().to_owned()
-    }
-  }
-}
-
-fn title_case(name: &str) -> String {
+pub(super) fn title_case(name: &str) -> String {
   name
     .split('-')
     .filter(|part| !part.is_empty())

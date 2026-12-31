@@ -55,8 +55,14 @@ impl<'a> Placement<'a> {
   }
 
   pub fn label(&self, package: &PackageName) -> String {
-    let exports_hook = false;
-    naming::label(package, self.naming(package.kind(), exports_hook))
+    match (package.kind(), self.config.filenames.components) {
+      (Kind::Component, FileNaming::MatchExport) => {
+        naming::title_case(package.segment())
+      }
+      (Kind::Lib, _) | (_, FileNaming::KebabCase) => {
+        package.segment().to_owned()
+      }
+    }
   }
 
   pub fn barrel(&self, kind: Kind) -> bool {
