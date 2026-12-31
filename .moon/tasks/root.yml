@@ -15,7 +15,7 @@ fileGroups:
     - '/registry/*/package.json'
     - '/registry/*/meta.json'
   codemod-contract:
-    - '/cli/tests/fixtures/codemod-contract/**/*'
+    - '/contracts/codemods/**/*'
   codemod-meta:
     - '/codemods/*/package.json'
     - '/codemods/*/meta.json'

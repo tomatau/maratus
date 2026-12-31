@@ -51,7 +51,8 @@ language. `MARATUS_BIN` names the binary under test.
 ## Codemod contract
 
 The CLI sends the runner one JSON request file and reads one JSON reply. The contract is
-a small set of fixed files, written by hand, each holding a request and its reply. A
+a small set of fixed files in [`contracts/codemods`](../../contracts/codemods/README.md),
+between the two sides. Each is written by hand, and holds a request and its reply. A
 request names package folders that the codemod reads, so each case has a small fixture
 package beside it. Paths are relative to the project. Neither side generates the files,
 and each side checks itself against them without running the other.

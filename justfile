@@ -20,19 +20,19 @@ cli-build:
 [group('cli')]
 [group('lint')]
 cli-lint:
-  cd cli && bunx oxlint tests system-tests
+  bunx oxlint cli/tests cli/system-tests contracts
   cargo clippy --all-targets --locked --manifest-path cli/Cargo.toml -- -D warnings
 
 [group('cli')]
 [group('lint')]
 cli-format:
-  cd cli && bunx oxfmt --write tests system-tests
+  bunx oxfmt --write cli/tests cli/system-tests contracts
   cargo fmt --manifest-path cli/Cargo.toml
 
 [group('cli')]
 [group('lint')]
 cli-format-check:
-  cd cli && bunx oxfmt --check tests system-tests
+  bunx oxfmt --check cli/tests cli/system-tests contracts
   cargo fmt --check --manifest-path cli/Cargo.toml
 
 [group('cli')]

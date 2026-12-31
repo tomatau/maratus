@@ -8,7 +8,7 @@ import { rewriteRelativeImports } from './index'
 
 const CONTRACT_DIR = join(
   import.meta.dir,
-  '../../../cli/tests/fixtures/codemod-contract/rewrite-relative-imports',
+  '../../../contracts/codemods/rewrite-relative-imports',
 )
 
 it.each(readdirSync(CONTRACT_DIR).sort())(

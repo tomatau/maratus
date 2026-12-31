@@ -6,7 +6,7 @@ import { join } from 'node:path'
 
 const CASE_DIR = join(
   import.meta.dir,
-  '../../../cli/tests/fixtures/codemod-contract/rewrite-internal-imports/component-barrel',
+  '../../../contracts/codemods/rewrite-internal-imports/component-barrel',
 )
 const CODEMOD_DIR = join(
   import.meta.dir,
