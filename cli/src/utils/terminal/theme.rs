@@ -3,6 +3,7 @@
 use super::{colour_disabled, palette};
 use clap::builder::styling::Ansi256Color;
 use inquire::ui::{Color, RenderConfig, StyleSheet, Styled};
+use std::io::Write;
 
 pub(super) const POINTER: &str = "▸";
 /// `inquire` adds a space, so typing starts where option names do.
@@ -13,7 +14,9 @@ const UNCHECKED_BOX: &str = "[ ]";
 /// The line over a prompt: what it asks for, then why.
 pub fn heading(title: &str, hint: &str) {
   // `anstream` readies a Windows console before the first prompt does.
-  anstream::eprintln!("{} {}", paint(palette::TITLE, title), muted(hint));
+  let title = paint(palette::TITLE, title);
+  // Not `eprintln!`, which panics when a terminal hangs up.
+  let _ = writeln!(anstream::stderr(), "{title} - {}", muted(hint));
 }
 
 /// `inquire` measures and filters an option without these codes.

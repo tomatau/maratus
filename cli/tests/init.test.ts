@@ -314,5 +314,8 @@ test.concurrent('PRD-030 prints no colour codes in prompts with NO_COLOR', async
   await answer(init, Array<string>(prompts.length).fill(enter))
 
   expect(await init.exited).toBe(0)
-  expect(await init.output()).not.toMatch(colourCode)
+  const output = await init.output()
+  expect(output).not.toMatch(colourCode)
+  // Colour is not all that parts a title from its hint.
+  expect(output).toContain('Source directory - Parent directory')
 })
