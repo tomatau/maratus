@@ -1,5 +1,5 @@
 use super::SOURCE_EXTENSIONS;
-use super::tokens::{Token, tokens};
+use crate::utils::js_lexer::{Token, tokens};
 use std::path::Path;
 
 pub fn is_source(path: &Path) -> bool {

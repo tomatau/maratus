@@ -1,4 +1,4 @@
-use crate::domains::imports::{Token, tokens};
+use crate::utils::js_lexer::{Token, tokens};
 
 /// JSON with comments and trailing commas, as plain JSON.
 pub fn plain_json(text: &str) -> String {
