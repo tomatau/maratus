@@ -39,7 +39,10 @@ pub fn tree(folder: &Path) -> Result<Vec<PathBuf>, FilesError> {
   let found = fs::symlink_metadata(folder)
     .map_err(|source| list_error(folder, source))?;
   if !found.is_dir() {
-    return Err(FilesError::UnsafePath(folder.to_owned()));
+    return Err(FilesError::NotPlain {
+      path: folder.to_owned(),
+      needs: "folder",
+    });
   }
   let mut files = Vec::new();
   walk(folder, Path::new(""), &mut files)?;
@@ -63,7 +66,10 @@ fn walk(
     } else if kind.is_file() {
       files.push(relative);
     } else {
-      return Err(FilesError::UnsafePath(entry.path()));
+      return Err(FilesError::NotPlain {
+        path: entry.path(),
+        needs: "file or folder",
+      });
     }
   }
   Ok(())

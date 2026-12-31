@@ -206,6 +206,7 @@ test.concurrent.each(links)(
 
     expect(result.exitCode).toBe(1)
     expect(result.stderr).toContain('cannot copy through')
+    expect(result.stderr).toContain('it is not a plain folder')
     expect(await everything(project)).toEqual(before)
   },
 )
@@ -227,6 +228,7 @@ test.concurrent('NFR-003 does not copy from a source folder that is a symlink', 
 
   expect(result.exitCode).toBe(1)
   expect(result.stderr).toContain('cannot copy through')
+  expect(result.stderr).toContain('it is not a plain folder')
   expect(await everything(project)).toEqual(before)
 })
 

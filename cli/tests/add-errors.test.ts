@@ -27,6 +27,29 @@ test.concurrent('PRD-028 says to run maratus init when there is no config', asyn
   expect(await project.readTree('.')).toEqual({})
 })
 
+const temporaryFolders = [
+  { name: 'inside the project', folder: '.', said: 'inside the project' },
+  { name: 'that is missing', folder: 'absent', said: 'absent' },
+]
+
+test.concurrent.each(temporaryFolders)(
+  'PRD-010 names a temporary folder $name, and changes nothing',
+  async ({ folder, said }) => {
+    await using project = await createProject({
+      files,
+      packageManager: { registry },
+      env: { TMPDIR: folder, TMP: folder, TEMP: folder },
+    })
+
+    const result = await project.run('add', 'menu')
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain('for temporary files')
+    expect(result.stderr).toContain(said)
+    expect(await project.readTree('.')).toEqual(files)
+  },
+)
+
 const invalidValues = [
   { key: 'style', options: { style: 'sass' } },
   { key: 'componentsDir', options: { componentsDir: 5 } },
