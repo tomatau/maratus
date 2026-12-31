@@ -28,15 +28,15 @@ This enables you to install components and run codemods.
 It runs on macOS (Apple silicon), Linux x64, and Windows x64.
 
 ```sh
-npm i -d @maratus/cli
+npm i -D @maratus/cli
 # or
-pnpm add -d @maratus/cli
+pnpm add -D @maratus/cli
 # or
-yarn add -d @maratus/cli
+yarn add -D @maratus/cli
 # or
-bun add -d @maratus/cli
+bun add -D @maratus/cli
 # or
-deno add -d npm:@maratus-cli
+deno add -D npm:@maratus/cli
 ```
 
 ### 2. Initialise Maratus
