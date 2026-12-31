@@ -32,7 +32,7 @@ main           wires everything together, and stays thin
 - **`config`** holds the options, and parses text it is given. It does not know where the
   file is.
 - **`utils`** is a library of agnostic functions, and would make sense in any other CLI.
-  Each module is named for what it does, such as `files` or `casing`.
+  Each module is named for what it does, such as `files` or `hash`.
 - **`domains` may import `config` and the pure utilities**, but not `files`, `process`, or
   `terminal`.
 
@@ -48,23 +48,11 @@ also keeps a later port to Blood close to a translation.
 A module with more than one job keeps each in a file in a folder of its name, such as
 `domains/package/range.rs`. Callers import from the module, not from those files.
 
-- **`domains`**
-  - `catalogue`: the manifest, its version check, and known component names.
-  - `package`: a fetched package's names, file paths, and dependencies, and the range to
-    install for each npm package.
-  - `placement`: where each file goes and what it is called, from the style, layout,
-    barrel, and naming options. No two files may take one path.
-  - `directories`: the folders that `init` offers.
-  - `imports`: what a source file imports, and whether each import can be met.
-  - `theme`: the theme file, with missing tokens added.
-  - `formatting`: the words of `formatCommand`.
-  - `record`: `maratus-components.json`, with the package and a hash of each file written.
-  - `change`: compares the new files with the record and the project, and returns either
-    a complete change or the list of files that block it.
-- **`clients`**: `package_manager`, `codemods`, `formatter`, and `git`.
-- **`utils`**: `files`, `process`, `interrupt`, `snapshot`, `terminal`, `hash`, and `paths`.
-  - `terminal` asks questions, shows the running step, and prints what a command wrote.
-    Commands start and end each step, so `clients` know nothing of progress.
+Two boundaries go unsaid by a module's name:
+
+- `domains::placement` never gives two files one path.
+- Commands start and end each step that `utils::terminal` shows, so `clients` know
+  nothing of progress.
 
 ## How `add` runs
 
