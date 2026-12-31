@@ -7,23 +7,28 @@ use crate::utils::process::Runner;
 use exchange::ExchangeError;
 use protocol::Request;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::PathBuf;
 
 pub const INTERNAL: &str = "rewrite-internal-imports";
 pub const RELATIVE: &str = "rewrite-relative-imports";
 pub const RUNNER_PACKAGE: &str = "@maratus/codemod-runner";
 pub const RUNNER_ENTRY: &str = "dist/cli.mjs";
 
-pub struct CodemodRunner<'a> {
-  pub runner: &'a Runner,
-  pub folder: &'a Path,
-  pub runner_package: &'a Path,
-  pub workspace: &'a Path,
+pub struct CodemodRunner {
+  pub folder: PathBuf,
+  pub workspace: tempfile::TempDir,
+  pub start: Start,
 }
 
-impl CodemodRunner<'_> {
+pub enum Start {
+  Shim(PathBuf),
+  Node(PathBuf),
+}
+
+impl CodemodRunner {
   pub fn rewrite(
     &self,
+    runner: &Runner,
     package: &str,
     export: &str,
     files: Vec<SourceFile>,
@@ -38,11 +43,12 @@ impl CodemodRunner<'_> {
       files,
       options,
     };
-    let result = self.exchange(&request).map_err(|error| CodemodError {
-      package: package.to_owned(),
-      error,
-    })?;
-    Ok(result)
+    self
+      .exchange(runner, &request)
+      .map_err(|error| CodemodError {
+        package: package.to_owned(),
+        error,
+      })
   }
 }
 

@@ -9,10 +9,12 @@ use crate::commands::add::{
   plan::stage::{Body, Staged, StagedFile},
 };
 use crate::domains::{catalogue::Codemod, placement::Placement};
+use crate::utils::process::Runner;
 use std::path::Path;
 
 pub fn rewrite(
-  runner: &CodemodRunner<'_>,
+  runner: &Runner,
+  codemods: &CodemodRunner,
   codemod: &Codemod,
   placement: &Placement<'_>,
   staged: &mut Staged<'_>,
@@ -22,7 +24,8 @@ pub fn rewrite(
       continue;
     }
     let (request, graph) = request(files, &placement.destination(name))?;
-    let mut reply = runner.rewrite(
+    let mut reply = codemods.rewrite(
+      runner,
       &codemod.release.package,
       &codemod.export_name,
       request,

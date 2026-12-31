@@ -11,8 +11,9 @@ pub use packages::FetchedPackage;
 
 use super::{AddError, Options};
 use crate::clients::codemods::{
-  INTERNAL, RELATIVE, RUNNER_ENTRY, RUNNER_PACKAGE,
+  CodemodRunner, INTERNAL, RELATIVE, RUNNER_ENTRY, RUNNER_PACKAGE, Start,
 };
+use crate::clients::package_manager::PackageManager;
 use crate::config::Config;
 use crate::domains::catalogue::{Catalogue, Codemod, Release};
 use crate::domains::package::PackageName;
@@ -26,8 +27,8 @@ const CODEMOD_ENTRY: &str = "dist/index.mjs";
 pub struct Input {
   pub config: Config,
   pub config_folder: PathBuf,
-  pub workspace: tempfile::TempDir,
-  pub source: Source,
+  pub codemods: CodemodRunner,
+  pub manager: Option<PackageManager>,
   pub packages: Vec<FetchedPackage>,
   pub current: Current,
   pub theme_file: PathBuf,
@@ -57,6 +58,8 @@ pub fn gather(
     &chosen.manifest,
     &components,
   )?;
+  let manager = source.manager();
+  let start = codemod_start(runner, &source, folder, [&relative, &internal])?;
   let pending = components.into_iter().map(|(name, _)| name).collect();
   let packages =
     packages::collect(runner, folder, &source, located.config.style, pending)?;
@@ -64,13 +67,17 @@ pub fn gather(
     project,
     &located.theme_file,
     &located.record_file,
-    source.manager(),
+    manager,
   )?;
   let input = Input {
     config: located.config,
     config_folder: located.config_folder,
-    workspace: chosen.workspace,
-    source,
+    codemods: CodemodRunner {
+      folder: source.folder(chosen.workspace.path()).to_owned(),
+      workspace: chosen.workspace,
+      start,
+    },
+    manager,
     packages,
     current,
     theme_file: located.theme_file,
@@ -81,8 +88,7 @@ pub fn gather(
   Ok((input, record))
 }
 
-/// Installs the chosen components and both codemods, or checks that the
-/// repository has built its own.
+/// Installs the chosen components and both codemods outside the repository.
 fn prepare_packages(
   runner: &Runner,
   progress: Progress,
@@ -94,7 +100,6 @@ fn prepare_packages(
   let relative = manifest.codemod(RELATIVE)?.clone();
   let internal = manifest.codemod(INTERNAL)?.clone();
   let Some(manager) = source.manager() else {
-    check_codemods(runner, source, folder, &relative, &internal)?;
     return Ok((relative, internal));
   };
   let specs = components
@@ -107,20 +112,24 @@ fn prepare_packages(
   Ok((relative, internal))
 }
 
-fn check_codemods(
+/// How to start the codemod runner. The repository must have built it, and
+/// each codemod.
+fn codemod_start(
   runner: &Runner,
   source: &Source,
   workspace: &Path,
-  relative: &Codemod,
-  internal: &Codemod,
-) -> Result<(), AddError> {
-  for (name, entry) in [
-    (RUNNER_PACKAGE, RUNNER_ENTRY),
-    (&relative.release.package, CODEMOD_ENTRY),
-    (&internal.release.package, CODEMOD_ENTRY),
-  ] {
+  codemods: [&Codemod; 2],
+) -> Result<Start, AddError> {
+  let built = |name: &str, entry| {
     let package = source.package_path(runner, workspace, name)?;
-    source.built(source.folder(workspace).join(package).join(entry))?;
+    source.built(source.folder(workspace).join(package).join(entry))
+  };
+  let entry = built(RUNNER_PACKAGE, RUNNER_ENTRY)?;
+  if source.manager().is_some() {
+    return Ok(Start::installed(runner, workspace, entry));
   }
-  Ok(())
+  for codemod in codemods {
+    built(&codemod.release.package, CODEMOD_ENTRY)?;
+  }
+  Ok(Start::Node(entry))
 }

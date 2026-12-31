@@ -60,6 +60,17 @@ export const Button = 1
   })
 })
 
+test.concurrent('NFR-005 reports node without a fallback for local codemods', async () => {
+  await using project = await createProject({ files })
+  await linkCodemods(project.root)
+
+  const result = await project.run(...args, '--debug')
+
+  expect(result.exitCode).toBe(0)
+  expect(result.stderr).toMatch(/^debug: in .*: node \[/m)
+  expect(result.stderr).not.toContain('codemods will run through node')
+})
+
 test.concurrent('PRD-031 copies local packages with incompatible npm ranges', async () => {
   const props = '@maratus-lib/props'
   await using project = await createProject({
