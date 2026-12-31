@@ -57,18 +57,23 @@ test.concurrent('PRD-012 PRD-034 PRD-036 lists what it wrote and installed, with
 
   const output = await added(project)
 
-  for (const text of [
-    'Button',
-    'src/components/button/Button.tsx',
-    'props',
-    'src/lib/props/props.ts',
-    'clsx@^2.1.1',
-    'Theme file created',
-    themePath,
-    '@import',
-  ]) {
-    expect(output).toContain(text)
-  }
+  expect(output).toBe(`
+Installed components
+▸ Button
+  • src/components/button/Button.tsx
+
+Installed lib dependencies
+▸ props
+  • src/lib/props/props.ts
+
+Installed packages
+▸ clsx@^2.1.1
+
+Theme file created
+▸ ${themePath}
+
+Add an @import for maratus-theme.css in your stylesheet entrypoint.
+`)
 })
 
 test.concurrent('PRD-034 says that it updated a theme file', async () => {
