@@ -87,7 +87,7 @@ fn imported_names(
   Ok(
     package
       .dependencies
-      .internal()?
+      .internal(&package.name)?
       .into_iter()
       .map(|name| (name.imported_as(), name))
       .collect(),

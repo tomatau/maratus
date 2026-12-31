@@ -12,12 +12,15 @@ pub struct Dependencies {
 }
 
 impl Dependencies {
-  pub fn internal(&self) -> Result<BTreeSet<PackageName>, PackageError> {
+  pub fn internal(
+    &self,
+    owner: &PackageName,
+  ) -> Result<BTreeSet<PackageName>, PackageError> {
     self
       .dependencies
       .keys()
       .chain(self.optional_dependencies.keys())
-      .filter_map(|name| PackageName::from_installed(name))
+      .filter_map(|name| PackageName::from_installed(name, owner))
       .collect()
   }
 

@@ -1,15 +1,21 @@
-use super::PackageError;
+use super::{PackageError, PackageName};
 use std::path::{Component, Path, PathBuf};
 
 #[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
 pub struct PackagePath(PathBuf);
 
 impl PackagePath {
-  pub fn new(path: PathBuf) -> Result<Self, PackageError> {
+  pub fn new(
+    package: &PackageName,
+    path: PathBuf,
+  ) -> Result<Self, PackageError> {
     if !path.as_os_str().is_empty() && path.components().all(safe) {
       Ok(Self(path))
     } else {
-      Err(PackageError::InvalidPath(path))
+      Err(PackageError::InvalidPath {
+        path,
+        package: package.installed_as(),
+      })
     }
   }
 

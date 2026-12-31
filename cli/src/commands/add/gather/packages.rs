@@ -45,15 +45,15 @@ pub fn collect(
       continue;
     }
     let root = source.package_path(workspace, &name.installed_as())?;
-    let (package, meta) = metadata(&folder.join(&root), name.kind, source)?;
-    pending.extend(package.dependencies.internal()?);
+    let (package, meta) = metadata(&folder.join(&root), name.kind(), source)?;
+    pending.extend(package.dependencies.internal(&name)?);
     let source_dir = root.join(name.source_folder(style));
     let path = folder.join(&source_dir);
-    let path = match name.kind {
+    let path = match name.kind() {
       Kind::Component => source.built(path)?,
       Kind::Lib => path,
     };
-    let files = source_files(&path)?;
+    let files = source_files(&name, &path)?;
     packages.push(FetchedPackage {
       name,
       version: package.version,
@@ -82,11 +82,12 @@ fn metadata(
 
 /// Each file to copy, which leaves out tests.
 fn source_files(
+  package: &PackageName,
   folder: &Path,
 ) -> Result<Vec<(PackagePath, Vec<u8>)>, AddError> {
   let paths = files::tree(folder)?
     .into_iter()
-    .map(PackagePath::new)
+    .map(|path| PackagePath::new(package, path))
     .collect::<Result<Vec<_>, _>>()?;
   paths
     .into_iter()

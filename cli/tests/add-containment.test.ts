@@ -118,14 +118,14 @@ const hostile: Array<{
     sends: 'a manifest name with ..',
     add: '../../../evil',
     scenario: { registry: climbingName('../../../evil') },
-    said: 'invalid manifest release',
+    said: "invalid package '@maratus-registry/../../../evil' in @maratus/manifest",
     // The manifest's alone.
     installs: 1,
   },
   ...['@maratus-lib/..', '@maratus-registry/../../evil'].map((name) => ({
     sends: `the dependency ${name}`,
     scenario: { registry: declaring(name) },
-    said: `invalid internal package name '${name}'`,
+    said: `invalid dependency '${name}' in @maratus-registry/menu`,
   })),
   {
     sends: 'a codemod reply with another path',
@@ -153,7 +153,7 @@ const hostile: Array<{
         libs: {},
       }),
     },
-    said: 'invalid package path --config=evil.tsx',
+    said: 'invalid file path --config=evil.tsx in @maratus-registry/menu',
   },
   {
     // The install would read it as a flag that moves where it writes.

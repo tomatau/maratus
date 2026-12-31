@@ -45,17 +45,17 @@ impl<'a> Placement<'a> {
   }
 
   pub fn destination(&self, package: &PackageName) -> PathBuf {
-    let root = self.package_root(package.kind);
-    match (package.kind, self.config.layout.kind) {
+    let root = self.package_root(package.kind());
+    match (package.kind(), self.config.layout.kind) {
       (Kind::Component, Layout::Flat) => root.to_owned(),
       (Kind::Component, Layout::Nested) | (Kind::Lib, _) => {
-        root.join(&package.name)
+        root.join(package.segment())
       }
     }
   }
 
   pub fn label(&self, package: &PackageName) -> String {
-    naming::label(package, self.naming(package.kind, false))
+    naming::label(package, self.naming(package.kind(), false))
   }
 
   pub fn barrel(&self, kind: Kind) -> bool {

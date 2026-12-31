@@ -7,15 +7,28 @@ mod range;
 
 pub use additions::Additions;
 pub use dependencies::{Dependencies, ProjectDependencies};
-pub use name::{Kind, PackageName};
+pub use name::{
+  CODEMOD_SCOPE, Kind, PackageName, REGISTRY_SCOPE, SEGMENT_RULE,
+  package_segment,
+};
 pub use path::PackagePath;
 
 #[derive(Debug, thiserror::Error)]
 pub enum PackageError {
-  #[error("invalid internal package name '{0}'")]
-  InvalidName(String),
-  #[error("invalid package path {}", .0.display())]
-  InvalidPath(std::path::PathBuf),
+  #[error(
+    "invalid dependency '{name}' in {package}: its name must {}",
+    name::SEGMENT_RULE
+  )]
+  InvalidName { name: String, package: String },
+  #[error(
+    "invalid file path {} in {package}: use a non-empty relative UTF-8 path \
+     with ordinary components and no '\\\\', ':' or leading '-' in any name",
+    path.display()
+  )]
+  InvalidPath {
+    path: std::path::PathBuf,
+    package: String,
+  },
   #[error("cannot choose a range for {name}: {first}, and {second}")]
   RangeConflict {
     name: String,
