@@ -373,7 +373,11 @@ test.concurrent("PRD-011 does not replace another component's file without --ove
 
 const unusable = [
   { name: 'unreadable', record: '{', said: 'maratus-components.json' },
-  { name: 'from a newer CLI', record: '{"version":99}', said: 'upgrade' },
+  {
+    name: 'from a newer CLI',
+    record: '{"version":99}',
+    said: 'update @maratus/cli to the latest version',
+  },
 ]
 
 test.concurrent.each(unusable)(

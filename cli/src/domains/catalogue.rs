@@ -21,7 +21,7 @@ pub enum CatalogueError {
   Read(serde_json::Error),
   #[error(
     "manifest version {0} is newer than this CLI supports; \
-     upgrade with `npm install -g @maratus/cli@latest`"
+     update @maratus/cli to the latest version"
   )]
   NewVersion(u32),
   #[error("unknown component '{0}'")]

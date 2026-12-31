@@ -72,7 +72,7 @@ test.concurrent('PRD-006 asks for an upgrade before fetching for a newer manifes
   const result = await project.run('add', 'menu')
 
   expect(result.exitCode).not.toBe(0)
-  expect(result.stderr).toContain('upgrade')
+  expect(result.stderr).toContain('update @maratus/cli to the latest version')
   const fetches = await project.records('package-manager')
   expect(fetches).toHaveLength(1)
   await expect(stat(fetches[0].cwd)).rejects.toMatchObject({ code: 'ENOENT' })
