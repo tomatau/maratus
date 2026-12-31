@@ -71,7 +71,7 @@ fn fetch_manifest(
   }
   let path = source
     .folder(workspace)
-    .join(source.package_path(workspace, MANIFEST_PACKAGE)?)
+    .join(source.package_path(runner, workspace, MANIFEST_PACKAGE)?)
     .join(MANIFEST_ENTRY);
   Ok(Catalogue::parse(&read_required(&source.built(path)?)?)?)
 }

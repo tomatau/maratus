@@ -5,6 +5,7 @@ pub use edits::editable_files;
 pub use install::InstallError;
 
 use crate::utils::files::{self, FilesError};
+use crate::utils::process::Runner;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy)]
@@ -17,7 +18,7 @@ pub enum PackageManager {
 }
 
 impl PackageManager {
-  pub fn detect(project: &Path) -> Result<Self, FilesError> {
+  pub fn detect(runner: &Runner, project: &Path) -> Result<Self, FilesError> {
     for (lockfile, manager) in [
       ("bun.lock", Self::Bun),
       ("bun.lockb", Self::Bun),
@@ -30,6 +31,7 @@ impl PackageManager {
         return Ok(manager);
       }
     }
+    runner.fallback("using npm, because the project has no lockfile");
     Ok(Self::Npm)
   }
 
@@ -44,6 +46,7 @@ impl PackageManager {
 
   pub fn package_path(
     self,
+    runner: &Runner,
     folder: &Path,
     package: &str,
   ) -> Result<PathBuf, FilesError> {
@@ -56,6 +59,9 @@ impl PackageManager {
     if let Some(hoisted) = hoisted
       && !files::exists(&folder.join(&path))?
     {
+      runner.fallback(&format!(
+        "reading {package} from {hoisted}, because it is not in node_modules"
+      ));
       return Ok(Path::new(hoisted).join(path));
     }
     Ok(path)

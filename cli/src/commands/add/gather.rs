@@ -44,7 +44,7 @@ pub fn gather(
   options: Options,
 ) -> Result<(Input, Record), AddError> {
   let located = located::locate(project, config_file)?;
-  let source = Source::detect(project)?;
+  let source = Source::detect(runner, project)?;
   let chosen =
     choose::choose(runner, progress, project, &source, options.names)?;
   let folder = chosen.workspace.path();
@@ -59,7 +59,7 @@ pub fn gather(
   )?;
   let pending = components.into_iter().map(|(name, _)| name).collect();
   let packages =
-    packages::collect(folder, &source, located.config.style, pending)?;
+    packages::collect(runner, folder, &source, located.config.style, pending)?;
   let (current, record) = current::current(
     project,
     &located.theme_file,
@@ -94,7 +94,7 @@ fn prepare_packages(
   let relative = manifest.codemod(RELATIVE)?.clone();
   let internal = manifest.codemod(INTERNAL)?.clone();
   let Some(manager) = source.manager() else {
-    check_codemods(source, folder, &relative, &internal)?;
+    check_codemods(runner, source, folder, &relative, &internal)?;
     return Ok((relative, internal));
   };
   let specs = components
@@ -108,6 +108,7 @@ fn prepare_packages(
 }
 
 fn check_codemods(
+  runner: &Runner,
   source: &Source,
   workspace: &Path,
   relative: &Codemod,
@@ -118,7 +119,7 @@ fn check_codemods(
     (&relative.release.package, CODEMOD_ENTRY),
     (&internal.release.package, CODEMOD_ENTRY),
   ] {
-    let package = source.package_path(workspace, name)?;
+    let package = source.package_path(runner, workspace, name)?;
     source.built(source.folder(workspace).join(package).join(entry))?;
   }
   Ok(())

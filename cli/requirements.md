@@ -55,7 +55,7 @@
 | NFR-002 | Accessibility | Everything a prompt chooses can also be set without one.                                          | `maratus init`, `maratus add`            | Current       |
 | NFR-003 | Security      | Package contents never cause a write outside the configured directories.                          | `maratus add`                            | Current       |
 | NFR-004 | Compatibility | The functional suite passes on every published platform: macOS arm64, Linux x64, and Windows x64. | `maratus`, `maratus init`, `maratus add` | Current       |
-| NFR-005 | Debuggability | `--debug` shows each external command that runs.                                                  | `maratus add`                            | Current       |
+| NFR-005 | Debuggability | `--debug` shows each external command that runs, and each fallback with its reason.               | `maratus init`, `maratus add`            | Current       |
 
 - **Reliability:** covered by the rows on failure, interruption, and overwriting.
 - **Observability:** does not apply. The CLI is a local tool and sends no telemetry.

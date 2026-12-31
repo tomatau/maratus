@@ -3,7 +3,7 @@
 use super::repository::Repository;
 use crate::clients::package_manager::PackageManager;
 use crate::commands::add::AddError;
-use crate::utils::files;
+use crate::utils::{files, process::Runner};
 use std::path::{Path, PathBuf};
 
 pub enum Source {
@@ -12,10 +12,10 @@ pub enum Source {
 }
 
 impl Source {
-  pub fn detect(project: &Path) -> Result<Self, AddError> {
+  pub fn detect(runner: &Runner, project: &Path) -> Result<Self, AddError> {
     Ok(match Repository::detect(project)? {
       Some(repo) => Self::Repository(repo),
-      None => Self::Npm(PackageManager::detect(project)?),
+      None => Self::Npm(PackageManager::detect(runner, project)?),
     })
   }
 
@@ -35,11 +35,12 @@ impl Source {
 
   pub fn package_path(
     &self,
+    runner: &Runner,
     workspace: &Path,
     name: &str,
   ) -> Result<PathBuf, AddError> {
     match self {
-      Self::Npm(manager) => Ok(manager.package_path(workspace, name)?),
+      Self::Npm(manager) => Ok(manager.package_path(runner, workspace, name)?),
       Self::Repository(repo) => repo.package_path(name),
     }
   }

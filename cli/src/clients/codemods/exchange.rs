@@ -58,6 +58,10 @@ impl CodemodRunner<'_> {
         .output(&shim, &[request_path.as_os_str()], self.folder)
     } else {
       // Some managers link only direct dependencies into node_modules/.bin.
+      self.runner.fallback(&format!(
+        "starting the codemod runner through node, because {} is missing",
+        shim.display()
+      ));
       let entry = self.folder.join(self.runner_package).join(RUNNER_ENTRY);
       self.runner.output(
         Path::new("node"),
