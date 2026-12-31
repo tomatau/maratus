@@ -9,7 +9,6 @@
 - `just cli-test-system` builds the CLI and workspace artefacts, then installs and checks every component.
   To use another built binary and existing artefacts, set `MARATUS_BIN` and run `bun test ./system-tests` from `cli`.
 - `just typecheck` runs package-level type checks with `bun check`, including type test files.
-- `just cli-typecheck` type-checks the CLI's tests, which `just typecheck` leaves out.
 - `just traceability` checks that every current requirement is cited by a test.
 
 ## Component Test Structure

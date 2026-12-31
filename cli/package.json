@@ -1,0 +1,17 @@
+{
+  "name": "@maratus/cli-source",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cargo build --release --locked",
+    "test:functional": "MARATUS_BIN=target/release/maratus bun test ./tests",
+    "test:system": "MARATUS_BIN=target/release/maratus bun test ./system-tests",
+    "typecheck": "bun check",
+    "lint": "oxlint . && cargo clippy --all-targets --locked -- -D warnings",
+    "format": "oxfmt --write . && cargo fmt",
+    "format:check": "oxfmt --check . && cargo fmt --check"
+  },
+  "devDependencies": {
+    "@maratus/dotfiles": "workspace:*"
+  }
+}
