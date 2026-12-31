@@ -4,6 +4,9 @@ dependsOn:
   - 'codemods/rewrite-relative-imports'
 
 tasks:
+  typecheck:
+    command: 'bun check'
+
   lint:
     script: 'bunx oxlint tests system-tests && cargo clippy --all-targets --locked -- -D warnings'
 
