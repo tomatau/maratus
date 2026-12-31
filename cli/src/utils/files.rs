@@ -17,10 +17,17 @@ pub enum FilesError {
   Inspect { path: PathBuf, source: io::Error },
   #[error("cannot read {}: {source}", path.display())]
   Read { path: PathBuf, source: io::Error },
-  #[error("cannot use a temporary folder: {0}")]
-  Temp(io::Error),
-  #[error("cannot copy through {}", .0.display())]
-  UnsafePath(PathBuf),
+  #[error("cannot use {} for temporary files: {source}", path.display())]
+  Temp { path: PathBuf, source: io::Error },
+  #[error(
+    "cannot use {} for temporary files: it is inside the project",
+    .0.display()
+  )]
+  TempInProject(PathBuf),
+  #[error("cannot copy through {}: it is not a plain {needs}", path.display())]
+  NotPlain { path: PathBuf, needs: &'static str },
+  #[error("cannot copy to {}: it is outside {}", path.display(), base.display())]
+  Outside { path: PathBuf, base: PathBuf },
   #[error("cannot list the folders in {}: {source}", path.display())]
   List { path: PathBuf, source: io::Error },
   #[error("cannot create the folder {}: {source}", path.display())]
