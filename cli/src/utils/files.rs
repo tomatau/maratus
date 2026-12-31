@@ -4,7 +4,7 @@ mod list;
 mod safety;
 
 pub use contents::{read, read_bytes, read_bytes_if_present, write};
-pub use inspect::{exists, is_file, is_link};
+pub use inspect::{exists, is_link};
 pub use list::{folders, tree};
 pub use safety::{check_destination, workspace};
 

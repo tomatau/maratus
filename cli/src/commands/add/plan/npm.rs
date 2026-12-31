@@ -19,10 +19,8 @@ pub fn packages(
     .flatten()
     .map(|file| file.destination.path())
     .collect();
-  let mut install = input
-    .source
-    .manager()
-    .map(|manager| (manager, Additions::default()));
+  let mut install =
+    input.manager.map(|manager| (manager, Additions::default()));
   for package in &input.packages {
     for file in &staged[&package.name] {
       let Some(text) = file.script() else {

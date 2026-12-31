@@ -4,7 +4,6 @@ mod internal;
 mod relative;
 
 use super::{PlanError, stage::Staged};
-use crate::clients::codemods::{CodemodRunner, RUNNER_PACKAGE};
 use crate::commands::add::{AddError, gather::Input};
 use crate::domains::placement::Placement;
 use crate::utils::{paths::slash, process::Runner};
@@ -17,19 +16,14 @@ pub fn rewrite(
   placement: &Placement<'_>,
   staged: &mut Staged<'_>,
 ) -> Result<(), AddError> {
-  let workspace = input.workspace.path();
-  let runner_package =
-    input
-      .source
-      .package_path(runner, workspace, RUNNER_PACKAGE)?;
-  let codemods = CodemodRunner {
+  relative::rewrite(
     runner,
-    folder: input.source.folder(workspace),
-    runner_package: &runner_package,
-    workspace,
-  };
-  relative::rewrite(&codemods, &input.relative, placement, staged)?;
-  internal::rewrite(&codemods, input, project, placement, staged)
+    &input.codemods,
+    &input.relative,
+    placement,
+    staged,
+  )?;
+  internal::rewrite(runner, input, project, placement, staged)
 }
 
 fn relative_to(path: &Path, anchor: &Path) -> Result<String, PlanError> {

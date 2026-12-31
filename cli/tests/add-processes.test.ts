@@ -150,7 +150,7 @@ const fallbacks = [
     name: 'a codemod runner without a link',
     lockfile: 'package-lock.json',
     add: 'menu',
-    said: 'starting the codemod runner through node',
+    said: 'codemods will run through node',
     packages: unlinked,
   },
 ]

@@ -3,7 +3,7 @@
 mod options;
 
 use super::{PlanError, relative_to};
-use crate::clients::codemods::{CodemodRunner, Options, SourceFile};
+use crate::clients::codemods::{Options, SourceFile};
 use crate::commands::add::{
   AddError,
   gather::{FetchedPackage, Input},
@@ -14,6 +14,7 @@ use crate::domains::{
   package::{PackageError, PackageName},
   placement::Placement,
 };
+use crate::utils::process::Runner;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -21,7 +22,7 @@ use std::path::Path;
 type Importers<'a, 'b> = (BTreeSet<PackageName>, Vec<&'a mut StagedFile<'b>>);
 
 pub fn rewrite(
-  runner: &CodemodRunner<'_>,
+  runner: &Runner,
   input: &Input,
   project: &Path,
   placement: &Placement<'_>,
@@ -34,7 +35,8 @@ pub fn rewrite(
   let anchor = anchor(project, placement, &used, &scripts)?;
   let packages = options::packages(input, placement, &used, anchor)?;
   let request = sources(&scripts, anchor)?;
-  let mut reply = runner.rewrite(
+  let mut reply = input.codemods.rewrite(
+    runner,
     &input.internal.release.package,
     &input.internal.export_name,
     request,
