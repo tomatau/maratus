@@ -189,6 +189,56 @@ test.concurrent.each(changing)(
   },
 )
 
+const dependencyEdit = '{"name":"edited"}\n'
+const dependencyEdits = [
+  {
+    path: 'package.json',
+    edit: 'changes',
+    before: manifest,
+    after: dependencyEdit,
+  },
+  { path: 'package.json', edit: 'disappears', before: manifest },
+  { path: 'package.json', edit: 'appears', after: dependencyEdit },
+  { path: 'deno.json', edit: 'appears', after: dependencyEdit },
+  { path: 'deno.jsonc', edit: 'changes', before: '{}', after: dependencyEdit },
+  { path: 'deno.jsonc', edit: 'disappears', before: '{}' },
+]
+
+test.concurrent.each(dependencyEdits)(
+  'PRD-010 leaves only the edit when $path $edit during a codemod',
+  async ({ path, before, after }) => {
+    const files: Record<string, string> = {
+      'maratus.json': JSON.stringify(config),
+    }
+    if (path.startsWith('deno.')) {
+      files['deno.lock'] = '{}'
+      files['deno.jsonc'] = '{}'
+    }
+    if (before !== undefined) {
+      files[path] = before
+    }
+    await using project = await createProject({ files })
+    await project.setPackageManager({
+      registry: first,
+      editDuringCodemod: { path: join(project.root, path), contents: after },
+    })
+
+    const result = await project.run('add', 'menu')
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain(`${path} changed while add ran`)
+    expect(
+      (await project.records('package-manager')).map(({ cwd }) => cwd),
+    ).not.toContain(project.root)
+    if (after === undefined) {
+      delete files[path]
+    } else {
+      files[path] = after
+    }
+    expect(await project.snapshot()).toEqual(files)
+  },
+)
+
 test.concurrent('PRD-011 PRD-012 reads the project after the picker', async () => {
   await using project = await edited()
   await project.setPackageManager({ registry: second })

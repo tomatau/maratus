@@ -34,6 +34,7 @@ export type PackageManagerScenario = {
   /** Fails, after its other effects, when asked for this package. */
   failsOn?: string
   codemodFailure?: CodemodFailure
+  editDuringCodemod?: { path: string; contents?: string }
   /** The only codemod that fails, by package name. Else each one does. */
   failingCodemod?: string
   /** Puts a folder at `at`, in place of any file, when asked for `asked`. */
