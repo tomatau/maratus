@@ -2,7 +2,11 @@
 
 use std::collections::HashSet;
 
-/// `first`, then the existing directories that are neither hidden nor ignored.
+/// Left out by name, since outside a repository git ignores nothing.
+const DEPENDENCIES: &str = "node_modules";
+
+/// `first`, then the existing directories that are not hidden, ignored, or
+/// installed dependencies.
 pub fn offered(
   first: &[&str],
   existing: Vec<String>,
@@ -12,6 +16,7 @@ pub fn offered(
     first.iter().map(|name| name.to_string()).collect();
   offered.extend(existing.into_iter().filter(|name| {
     !name.starts_with('.')
+      && name != DEPENDENCIES
       && !ignored.contains(name)
       && !first.contains(&name.as_str())
   }));

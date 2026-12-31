@@ -204,7 +204,7 @@ test.concurrent('PRD-021 PRD-022 takes the defaults for empty answers, and ignor
   })
 })
 
-test.concurrent('PRD-023 offers the directories that are neither hidden nor ignored, and takes a new name', async () => {
+test.concurrent('PRD-023 offers the directories that are not hidden, ignored, or node_modules, and takes a new name', async () => {
   await using project = await createProject({
     files: {
       // Enough of a repository for git to read its ignore rules.
@@ -215,6 +215,7 @@ test.concurrent('PRD-023 offers the directories that are neither hidden nor igno
       'c-kept/.hidden/': '',
       'c-kept/dist/': '',
       'c-kept/cache/': '',
+      'c-kept/node_modules/': '',
       'z-ignored/': '',
     },
   })
@@ -238,7 +239,7 @@ test.concurrent('PRD-023 offers the directories that are neither hidden nor igno
     srcDir: 'c-kept',
     componentsDir: 'com',
     libDir: 'hid',
-    // `dist` sorts after it, and is ignored.
+    // `dist` and `node_modules` sort after it, and only `dist` is ignored.
     themeDir: 'cache',
   })
 })
