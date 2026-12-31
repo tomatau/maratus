@@ -41,7 +41,7 @@ fn files(
   kind: Kind,
 ) -> Vec<String> {
   let placement = Placement::new(&input.config, &input.config_folder);
-  let packages = input.packages.iter().filter(|one| one.name.kind == kind);
+  let packages = input.packages.iter().filter(|one| one.name.kind() == kind);
   let mut lines = Vec::new();
   for package in packages {
     let name = package.name.installed_as();

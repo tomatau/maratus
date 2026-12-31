@@ -25,13 +25,13 @@ pub fn packages(
   {
     let name = &package.name;
     packages.push(PackageOption {
-      package_name: name.name.clone(),
-      import_package_name: (name.kind == Kind::Component)
+      package_name: name.segment().to_owned(),
+      import_package_name: (name.kind() == Kind::Component)
         .then(|| name.imported_as()),
       source_dir: wire(&package.source)?,
       destination_dir: relative_to(&placement.destination(name), anchor)?,
-      barrel: placement.barrel(name.kind),
-      file_names: file_names(name.kind, &input.config.filenames),
+      barrel: placement.barrel(name.kind()),
+      file_names: file_names(name.kind(), &input.config.filenames),
     });
   }
   Ok(packages)

@@ -48,7 +48,7 @@ pub fn stage<'a>(
   for package in &input.packages {
     let entries = stage_package(placement, package)?;
     for file in &entries {
-      let root = placement.package_root(package.name.kind);
+      let root = placement.package_root(package.name.kind());
       files::check_destination(root, file.destination.path())?;
     }
     staged.insert(package.name.clone(), entries);
@@ -70,7 +70,7 @@ fn stage_package<'a>(
     .files
     .iter()
     .filter(|(path, _)| {
-      placement.barrel(package.name.kind) || !path.is_barrel()
+      placement.barrel(package.name.kind()) || !path.is_barrel()
     })
     .map(|(path, bytes)| stage_file(placement, package, path, bytes))
     .collect()
@@ -88,7 +88,7 @@ fn stage_file<'a>(
     } else {
       (Body::Asset(bytes.to_vec()), false, false)
     };
-  let naming = placement.naming(package.name.kind, exports_hook);
+  let naming = placement.naming(package.name.kind(), exports_hook);
   Ok(StagedFile {
     source: path,
     destination: ProjectPath::new(placement, &package.name, path, naming),

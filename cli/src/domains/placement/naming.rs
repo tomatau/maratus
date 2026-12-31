@@ -16,8 +16,8 @@ pub fn renamed(
     .expect("validated package path");
   let changed = match naming {
     FileNaming::KebabCase => kebab_file(base),
-    FileNaming::MatchExport if package.kind == Kind::Component => {
-      export_file(&package.name, base)
+    FileNaming::MatchExport if package.kind() == Kind::Component => {
+      export_file(package.segment(), base)
     }
     FileNaming::MatchExport => None,
   };
@@ -51,10 +51,12 @@ fn export_file(component: &str, base: &str) -> Option<String> {
 /// What a person calls the package, spelt as its files are.
 pub fn label(package: &PackageName, naming: FileNaming) -> String {
   match naming {
-    FileNaming::MatchExport if package.kind == Kind::Component => {
-      title_case(&package.name)
+    FileNaming::MatchExport if package.kind() == Kind::Component => {
+      title_case(package.segment())
     }
-    FileNaming::MatchExport | FileNaming::KebabCase => package.name.clone(),
+    FileNaming::MatchExport | FileNaming::KebabCase => {
+      package.segment().to_owned()
+    }
   }
 }
 

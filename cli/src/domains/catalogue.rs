@@ -1,8 +1,10 @@
 mod release;
 
-pub use release::{Codemod, Release, package_segment};
+pub use release::{Codemod, Release};
 
-use crate::domains::package::{Kind, PackageName};
+use crate::domains::package::{
+  CODEMOD_SCOPE, Kind, PackageName, REGISTRY_SCOPE, SEGMENT_RULE,
+};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -28,8 +30,21 @@ pub enum CatalogueError {
   UnknownComponent(String),
   #[error("manifest does not list the {0} codemod")]
   MissingCodemod(&'static str),
-  #[error("invalid manifest release for '{0}'")]
-  InvalidRelease(String),
+  #[error(
+    "invalid package '{package}' in {MANIFEST_PACKAGE}: expected \
+     {REGISTRY_SCOPE}{component}, whose name must {SEGMENT_RULE}"
+  )]
+  InvalidComponentRelease { package: String, component: String },
+  #[error(
+    "invalid package '{0}' in {MANIFEST_PACKAGE}: use the {REGISTRY_SCOPE} \
+     or {CODEMOD_SCOPE} scope; the name must {SEGMENT_RULE}"
+  )]
+  InvalidReleaseName(String),
+  #[error(
+    "invalid version '{version}' for {package} in {MANIFEST_PACKAGE}: start \
+     with an ASCII digit and use only ASCII letters, digits, '.', '-' or '+'"
+  )]
+  InvalidReleaseVersion { package: String, version: String },
 }
 
 impl Catalogue {
@@ -59,13 +74,15 @@ impl Catalogue {
           .components
           .get(name)
           .ok_or_else(|| CatalogueError::UnknownComponent(name.clone()))?;
-        if release.package.strip_prefix("@maratus-registry/") != Some(name) {
-          return Err(CatalogueError::InvalidRelease(release.package.clone()));
-        }
-        let name = PackageName {
-          kind: Kind::Component,
-          name: name.clone(),
-        };
+        let name = release
+          .package
+          .strip_prefix(REGISTRY_SCOPE)
+          .filter(|segment| *segment == name)
+          .and_then(|segment| PackageName::new(Kind::Component, segment))
+          .ok_or_else(|| CatalogueError::InvalidComponentRelease {
+            package: release.package.clone(),
+            component: name.clone(),
+          })?;
         Ok((name, release))
       })
       .collect()

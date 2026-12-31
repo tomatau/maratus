@@ -55,13 +55,13 @@ fn planned(staged: Staged<'_>) -> Result<Vec<Planned>, AddError> {
 
 fn note_components(record: &mut Record, input: &Input) {
   for package in &input.packages {
-    if let Kind::Component = package.name.kind {
+    if let Kind::Component = package.name.kind() {
       let component = Component {
         package: package.name.installed_as(),
         version: package.version.clone(),
         style: input.config.style,
       };
-      record.set_component(package.name.name.clone(), component);
+      record.set_component(package.name.segment().to_owned(), component);
     }
   }
 }

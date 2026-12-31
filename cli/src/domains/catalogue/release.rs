@@ -1,4 +1,5 @@
 use super::CatalogueError;
+use crate::domains::package::{CODEMOD_SCOPE, REGISTRY_SCOPE, package_segment};
 use serde::Deserialize;
 
 #[derive(Clone, Deserialize)]
@@ -19,10 +20,12 @@ impl Release {
   pub fn spec(&self) -> Result<String, CatalogueError> {
     let name = self
       .package
-      .strip_prefix("@maratus-registry/")
-      .or_else(|| self.package.strip_prefix("@maratus-codemod/"));
-    if name.is_some_and(package_segment)
-      && self.version.starts_with(|c: char| c.is_ascii_digit())
+      .strip_prefix(REGISTRY_SCOPE)
+      .or_else(|| self.package.strip_prefix(CODEMOD_SCOPE));
+    if !name.is_some_and(package_segment) {
+      return Err(CatalogueError::InvalidReleaseName(self.package.clone()));
+    }
+    if self.version.starts_with(|c: char| c.is_ascii_digit())
       && self
         .version
         .bytes()
@@ -30,14 +33,10 @@ impl Release {
     {
       Ok(format!("{}@{}", self.package, self.version))
     } else {
-      Err(CatalogueError::InvalidRelease(self.package.clone()))
+      Err(CatalogueError::InvalidReleaseVersion {
+        package: self.package.clone(),
+        version: self.version.clone(),
+      })
     }
   }
-}
-
-pub fn package_segment(name: &str) -> bool {
-  name.starts_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit())
-    && name.bytes().all(|c| {
-      c.is_ascii_lowercase() || c.is_ascii_digit() || b"-_".contains(&c)
-    })
 }
