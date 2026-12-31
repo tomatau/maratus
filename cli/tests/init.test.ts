@@ -147,13 +147,17 @@ test.concurrent.each(['--config-file', '-c'])(
   },
 )
 
-test.concurrent('PRD-030 prints no colour codes for init into a pipe', async () => {
-  await using project = await createProject()
+test.concurrent.each(['--help', '--yes'])(
+  'PRD-030 prints no colour codes for init %s into a pipe',
+  async (flag) => {
+    await using project = await createProject()
 
-  const { stdout } = await project.run('init', '--help')
+    const { exitCode, stdout } = await project.run('init', flag)
 
-  expect(stdout).not.toMatch(colourCode)
-})
+    expect(exitCode).toBe(0)
+    expect(stdout).not.toMatch(colourCode)
+  },
+)
 
 test.concurrent('PRD-021 saves the answers to the prompts', async () => {
   await using project = await createProject()
