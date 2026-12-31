@@ -1,5 +1,4 @@
 {
   "extends": "@maratus/dotfiles/tsconfig/bun",
-  "include": ["tests", "system-tests"],
-  "exclude": ["tests/fixtures/codemod-contract"]
+  "include": ["tests", "system-tests"]
 }

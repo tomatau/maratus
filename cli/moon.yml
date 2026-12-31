@@ -1,4 +1,5 @@
 dependsOn:
+  - 'codemod-contract'
   - 'codemod-runner'
   - 'codemods/rewrite-internal-imports'
   - 'codemods/rewrite-relative-imports'

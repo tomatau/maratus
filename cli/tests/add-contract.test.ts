@@ -27,7 +27,7 @@ type Request = {
   }
 }
 
-const contract = join(import.meta.dir, 'fixtures/codemod-contract')
+const contract = join(import.meta.dir, '../../contracts/codemods')
 const cases = [...new Bun.Glob('*/*/request.json').scanSync(contract)]
   .map((path) => dirname(path))
   .sort()

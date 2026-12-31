@@ -11,7 +11,7 @@ import { rewriteInternalPackageImports } from './index'
 
 const CONTRACT_DIR = join(
   import.meta.dir,
-  '../../../cli/tests/fixtures/codemod-contract/rewrite-internal-imports',
+  '../../../contracts/codemods/rewrite-internal-imports',
 )
 
 async function readCase(name: string) {

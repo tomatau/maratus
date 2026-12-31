@@ -13,7 +13,7 @@ const PACKAGE_NAME = '@maratus-lib/focus-ring'
 const DESTINATION_DIR = 'src/lib/focus-ring'
 const FOCUS_RING_SOURCE = join(
   import.meta.dir,
-  '../../../cli/tests/fixtures/codemod-contract/rewrite-internal-imports/lib-without-barrel/project/packages/focus-ring/src',
+  '../../../contracts/codemods/rewrite-internal-imports/lib-without-barrel/project/packages/focus-ring/src',
 )
 
 function rewriteImports(
