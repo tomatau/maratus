@@ -1,6 +1,6 @@
 //! How help looks. `clap` leaves colour out of a stream that is no terminal.
 
-use super::{colour_disabled, colour_forced, palette};
+use super::{colour_refused, palette};
 use clap::ColorChoice;
 use clap::builder::styling::{Ansi256Color, Style, Styles};
 
@@ -22,8 +22,7 @@ pub fn about(name: &str, rest: &str) -> String {
 }
 
 pub fn colour_choice() -> ColorChoice {
-  // Forcing colour would put codes into pipes.
-  if colour_disabled() || colour_forced() {
+  if colour_refused() {
     ColorChoice::Never
   } else {
     ColorChoice::Auto

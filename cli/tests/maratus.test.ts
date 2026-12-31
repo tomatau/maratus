@@ -32,6 +32,14 @@ test.concurrent.each(pipes)(
   },
 )
 
+test.concurrent('PRD-030 keeps colour in a terminal with colour forced', async () => {
+  await using project = await createProject({ env: { CLICOLOR_FORCE: '1' } })
+
+  const output = await project.runInTerminal().output()
+
+  expect(output).toMatch(colourCode)
+})
+
 test.concurrent('PRD-030 prints no colour codes in a terminal when NO_COLOR is set', async () => {
   await using project = await createProject({ env: { NO_COLOR: '1' } })
 

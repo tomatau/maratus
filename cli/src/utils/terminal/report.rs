@@ -1,7 +1,7 @@
 //! What a command says when it ends, on stdout.
 
 use super::theme::{POINTER, muted, paint};
-use super::{colour_disabled, colour_forced, palette};
+use super::{colour_refused, palette};
 use anstream::{AutoStream, ColorChoice};
 use std::io::Write;
 
@@ -30,8 +30,7 @@ fn pointed(text: &str) -> String {
 
 /// A closed pipe is no failure: the work is done by now.
 pub fn print(text: &str) {
-  // Forcing colour would put codes into pipes.
-  let choice = if colour_disabled() || colour_forced() {
+  let choice = if colour_refused() {
     ColorChoice::Never
   } else {
     ColorChoice::Auto

@@ -148,9 +148,9 @@ test.concurrent.each(['--config-file', '-c'])(
 )
 
 test.concurrent.each(['--help', '--yes'])(
-  'PRD-030 prints no colour codes for init %s into a pipe',
+  'PRD-030 prints no colour codes for init %s into a pipe, even when forced',
   async (flag) => {
-    await using project = await createProject()
+    await using project = await createProject({ env: { CLICOLOR_FORCE: '1' } })
 
     const { exitCode, stdout } = await project.run('init', flag)
 
