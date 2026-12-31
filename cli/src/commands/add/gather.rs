@@ -6,7 +6,7 @@ mod packages;
 mod repository;
 mod source;
 
-pub use current::Current;
+pub use current::{Current, DependencyFiles};
 pub use packages::FetchedPackage;
 
 use super::{AddError, Options};

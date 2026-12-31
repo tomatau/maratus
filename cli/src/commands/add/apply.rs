@@ -3,6 +3,7 @@ mod write;
 use super::{AddError, plan::Plan};
 use crate::clients::package_manager::{self, PackageManager};
 use crate::utils::{
+  files, paths,
   process::Runner,
   snapshot::{self, Snapshot},
   terminal::progress::Progress,
@@ -18,6 +19,12 @@ pub fn apply(
   format_command: &str,
   plan: Plan,
 ) -> Result<(), AddError> {
+  for (path, seen) in &plan.dependency_files {
+    let current = files::read_bytes_if_present(path)?;
+    if current.as_deref() != seen.as_deref().map(str::as_bytes) {
+      return Err(AddError::Changed(paths::relative(path, project)));
+    }
+  }
   snapshot::restoring(|snapshot| {
     let packages = &plan.npm_packages;
     install(runner, progress, project, manager, packages, snapshot)?;

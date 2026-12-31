@@ -6,13 +6,17 @@ mod theme;
 
 pub use theme::Theme;
 
-use super::{AddError, gather::Input};
+use super::{
+  AddError,
+  gather::{DependencyFiles, Input},
+};
 use crate::domains::{change::Change, placement::Placement, record::Record};
 use crate::utils::{process::Runner, terminal::progress::Progress};
 use std::path::{Path, PathBuf};
 
 pub struct Plan {
   pub change: Change,
+  pub dependency_files: DependencyFiles,
   pub record_file: PathBuf,
   /// `name@range` for each npm package the project does not declare.
   pub npm_packages: Vec<String>,
@@ -41,6 +45,7 @@ pub fn plan(
   let change = settle::settle(project, input, record, staged, overwrite)?;
   Ok(Plan {
     change,
+    dependency_files: input.current.dependency_files.clone(),
     record_file: input.record_file.clone(),
     record_seen: input.current.record_text.clone(),
     npm_packages,

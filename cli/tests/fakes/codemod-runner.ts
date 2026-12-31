@@ -1,5 +1,5 @@
 import type { PackageManagerScenario } from './package-manager'
-import { readFile } from 'node:fs/promises'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { record } from './state'
@@ -14,7 +14,15 @@ export async function runCodemodRunner(state: string, args: string[]) {
   const scenario: PackageManagerScenario = JSON.parse(
     await readFile(join(state, 'scenario.json'), 'utf8'),
   )
-  const { failingCodemod, codemodExchange } = scenario
+  const { failingCodemod, codemodExchange, editDuringCodemod } = scenario
+  if (editDuringCodemod) {
+    const { path, contents } = editDuringCodemod
+    if (contents === undefined) {
+      await rm(path)
+    } else {
+      await writeFile(path, contents)
+    }
+  }
   const codemodFailure =
     !failingCodemod || failingCodemod === request.codemodPackageName
       ? scenario.codemodFailure
