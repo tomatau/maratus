@@ -6,7 +6,7 @@ use crate::clients::codemods::{
 };
 use crate::commands::add::{
   AddError,
-  plan::stage::{Body, Staged, StagedFile},
+  plan::stage::{Body, StagedFile, StagedPackage},
 };
 use crate::domains::{catalogue::Codemod, placement::Placement};
 use crate::utils::process::Runner;
@@ -17,13 +17,14 @@ pub fn rewrite(
   codemods: &CodemodRunner,
   codemod: &Codemod,
   placement: &Placement<'_>,
-  staged: &mut Staged<'_>,
+  staged: &mut [StagedPackage<'_>],
 ) -> Result<(), AddError> {
-  for (name, files) in staged {
+  for StagedPackage { package, files } in staged {
     if !files.iter().any(|file| file.has_relative_import) {
       continue;
     }
-    let (request, graph) = request(files, &placement.destination(name))?;
+    let (request, graph) =
+      request(files, &placement.destination(&package.name))?;
     let mut reply = codemods.rewrite(
       runner,
       &codemod.release.package,
