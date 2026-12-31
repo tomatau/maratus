@@ -55,7 +55,8 @@ impl<'a> Placement<'a> {
   }
 
   pub fn label(&self, package: &PackageName) -> String {
-    naming::label(package, self.naming(package.kind(), false))
+    let exports_hook = false;
+    naming::label(package, self.naming(package.kind(), exports_hook))
   }
 
   pub fn barrel(&self, kind: Kind) -> bool {

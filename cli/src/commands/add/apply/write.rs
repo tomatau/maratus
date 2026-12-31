@@ -19,10 +19,11 @@ pub fn write(
 ) -> Result<(), AddError> {
   let mut files = Files { project, snapshot };
   let mut written = Vec::new();
+  let linked = false;
   let writing = progress.step("Writing files");
   for (path, contents, seen) in plan.change.writes() {
     interrupt::check()?;
-    files.replace(path, seen, false, contents)?;
+    files.replace(path, seen, linked, contents)?;
     written.push(paths::relative(path, project));
   }
   if let Some(theme) = plan.theme {
@@ -41,7 +42,7 @@ pub fn write(
     .collect::<Result<Vec<_>, _>>()?;
   let record = plan.change.into_record(on_disk).render();
   let seen = plan.record_seen.as_deref().map(str::as_bytes);
-  files.replace(&plan.record_file, seen, false, record.as_bytes())?;
+  files.replace(&plan.record_file, seen, linked, record.as_bytes())?;
   // The last chance, before the changes are kept.
   interrupt::check()?;
   Ok(())

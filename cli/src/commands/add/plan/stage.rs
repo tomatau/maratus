@@ -82,12 +82,19 @@ fn stage_file<'a>(
   path: &'a PackagePath,
   bytes: &[u8],
 ) -> Result<StagedFile<'a>, PlanError> {
-  let (body, exports_hook, has_relative_import) =
-    if imports::is_source(path.path()) {
-      script(package, path, bytes)?
-    } else {
-      (Body::Asset(bytes.to_vec()), false, false)
-    };
+  let Inspected {
+    body,
+    exports_hook,
+    has_relative_import,
+  } = if imports::is_source(path.path()) {
+    script(package, path, bytes)?
+  } else {
+    Inspected {
+      body: Body::Asset(bytes.to_vec()),
+      exports_hook: false,
+      has_relative_import: false,
+    }
+  };
   let naming = placement.naming(package.name.kind(), exports_hook);
   Ok(StagedFile {
     source: path,
@@ -98,21 +105,27 @@ fn stage_file<'a>(
   })
 }
 
-/// A script, whether it exports a hook, and whether it has a relative import.
+struct Inspected {
+  body: Body,
+  exports_hook: bool,
+  has_relative_import: bool,
+}
+
 fn script(
   package: &FetchedPackage,
   path: &PackagePath,
   bytes: &[u8],
-) -> Result<(Body, bool, bool), PlanError> {
+) -> Result<Inspected, PlanError> {
   let text = std::str::from_utf8(bytes).map_err(|error| {
     PlanError::SourceText(package.source.join(path.path()), error)
   })?;
   let source = imports::inspect(text);
-  let has_relative =
-    source.imports.iter().any(|name| imports::is_relative(name));
-  Ok((
-    Body::Script(text.to_owned()),
-    source.exports_hook,
-    has_relative,
-  ))
+  Ok(Inspected {
+    body: Body::Script(text.to_owned()),
+    exports_hook: source.exports_hook,
+    has_relative_import: source
+      .imports
+      .iter()
+      .any(|name| imports::is_relative(name)),
+  })
 }
