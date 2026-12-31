@@ -4,7 +4,7 @@ use super::{json::read_json, source::Source};
 use crate::commands::add::AddError;
 use crate::config::Style;
 use crate::domains::package::{Dependencies, Kind, PackageName, PackagePath};
-use crate::utils::files;
+use crate::utils::{files, process::Runner};
 use serde::Deserialize;
 use std::collections::{BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -32,6 +32,7 @@ struct Meta {
 }
 
 pub fn collect(
+  runner: &Runner,
   workspace: &Path,
   source: &Source,
   style: Style,
@@ -44,7 +45,7 @@ pub fn collect(
     if !seen.insert(name.clone()) {
       continue;
     }
-    let root = source.package_path(workspace, &name.installed_as())?;
+    let root = source.package_path(runner, workspace, &name.installed_as())?;
     let (package, meta) = metadata(&folder.join(&root), name.kind(), source)?;
     pending.extend(package.dependencies.internal(&name)?);
     let source_dir = root.join(name.source_folder(style));

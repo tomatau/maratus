@@ -319,3 +319,31 @@ test.concurrent('PRD-030 prints no colour codes in prompts with NO_COLOR', async
   // Colour is not all that parts a title from its hint.
   expect(output).toContain('Source directory - Parent directory')
 })
+
+const repository = {
+  '.git/HEAD': 'ref: refs/heads/main\n',
+  '.git/objects/': '',
+  '.git/refs/': '',
+}
+
+const ignoreRules = [
+  { name: 'outside a repository', git: {}, explains: true },
+  { name: 'with nothing ignored', git: repository, explains: false },
+]
+
+test.concurrent.each(ignoreRules)(
+  'NFR-005 explains under --debug when git cannot name ignored folders, $name',
+  async ({ git, explains }) => {
+    await using project = await createProject({
+      files: { ...git, 'kept/': '' },
+    })
+    const init = project.runInTerminal('--debug', 'init')
+
+    await answer(init, Array<string>(prompts.length).fill(enter))
+
+    expect(await init.exited).toBe(0)
+    const output = Bun.stripANSI(await init.output())
+    expect(output).toContain('check-ignore')
+    expect(output.includes('git cannot say which are ignored')).toBe(explains)
+  },
+)

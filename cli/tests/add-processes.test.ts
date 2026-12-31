@@ -65,22 +65,33 @@ test.concurrent.each(lockfiles)(
   },
 )
 
+/** A `menu` with an import to rewrite, and an npm package to install. */
+const rewritten = {
+  clsx: { version: '2.1.1' },
+  ...registryOf({
+    components: {
+      menu: {
+        version: '1.0.0',
+        peerDependencies: { clsx: '^2.1.1' },
+        files: {
+          'css-files/Menu.tsx': "import 'clsx'\nexport * from './MenuItem'\n",
+          'css-files/MenuItem.tsx': 'export const MenuItem = 1\n',
+        },
+      },
+    },
+  }),
+}
+
 test.concurrent('NFR-005 shows each external command under --debug', async () => {
   await using project = await createProject({
-    files: { 'maratus.json': JSON.stringify(config) },
-    packageManager: {
-      registry: registryOf({
-        components: {
-          menu: {
-            version: '1.0.0',
-            files: {
-              'css-files/Menu.tsx': "export * from './MenuItem'\n",
-              'css-files/MenuItem.tsx': 'export const MenuItem = 1\n',
-            },
-          },
-        },
+    files: {
+      'maratus.json': JSON.stringify({
+        ...config,
+        formatCommand: 'path-format',
       }),
+      'package-lock.json': '',
     },
+    packageManager: { registry: rewritten },
   })
 
   const { exitCode, stdout, stderr } = await project.run(
@@ -92,7 +103,10 @@ test.concurrent('NFR-005 shows each external command under --debug', async () =>
   expect(exitCode).toBe(0)
   const shown = stdout + stderr
   const fetches = await project.records('package-manager')
-  for (const { name, args } of fetches) {
+  expect(fetches.map(({ cwd }) => cwd)).toContain(project.root)
+  const formats = await project.records('formatter')
+  expect(formats).not.toBeEmpty()
+  for (const { name, args } of [...fetches, ...formats]) {
     for (const word of [name, ...args]) {
       expect(shown).toContain(word)
     }
@@ -100,3 +114,62 @@ test.concurrent('NFR-005 shows each external command under --debug', async () =>
   expect(await project.records('codemod-runner')).not.toBeEmpty()
   expect(shown).toContain('maratus-codemod-runner')
 })
+
+/** A runner that its package manager links no program for. */
+const unlinked = {
+  ...registry,
+  ...rewritten,
+  '@maratus/codemod-runner': {
+    version: '1.0.0',
+    files: {
+      'dist/cli.mjs': `
+import { readFileSync } from 'node:fs'
+const { files } = JSON.parse(readFileSync(process.argv[2], 'utf8'))
+process.stdout.write(JSON.stringify({ files }))
+`,
+    },
+  },
+}
+
+const fallbacks = [
+  {
+    name: 'npm, without a lockfile',
+    lockfile: '',
+    add: 'button',
+    said: 'using npm, because the project has no lockfile',
+    packages: registry,
+  },
+  {
+    name: 'a package outside node_modules',
+    lockfile: 'pnpm-lock.yaml',
+    add: 'button',
+    said: 'reading @maratus-lib/props from node_modules/.pnpm',
+    packages: registry,
+  },
+  {
+    name: 'a codemod runner without a link',
+    lockfile: 'package-lock.json',
+    add: 'menu',
+    said: 'starting the codemod runner through node',
+    packages: unlinked,
+  },
+]
+
+test.concurrent.each(fallbacks)(
+  'NFR-005 says under --debug why it falls back to $name',
+  async ({ lockfile, add, said, packages }) => {
+    const files = {
+      'maratus.json': JSON.stringify(config),
+      ...(lockfile && { [lockfile]: '' }),
+    }
+    await using project = await createProject({
+      files,
+      packageManager: { registry: packages },
+    })
+
+    const result = await project.run('--debug', 'add', add)
+
+    expect(result.exitCode).toBe(0)
+    expect(result.stderr).toContain(said)
+  },
+)

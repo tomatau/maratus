@@ -24,6 +24,13 @@ impl Runner {
     self.debug
   }
 
+  /// Says under `--debug` what was done instead of the usual, and why.
+  pub fn fallback(&self, reason: &str) {
+    if self.debug {
+      eprintln!("debug: {reason}");
+    }
+  }
+
   /// Runs a program in `folder`, and collects what it prints.
   pub fn output(
     &self,

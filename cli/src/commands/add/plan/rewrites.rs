@@ -18,7 +18,10 @@ pub fn rewrite(
   staged: &mut Staged<'_>,
 ) -> Result<(), AddError> {
   let workspace = input.workspace.path();
-  let runner_package = input.source.package_path(workspace, RUNNER_PACKAGE)?;
+  let runner_package =
+    input
+      .source
+      .package_path(runner, workspace, RUNNER_PACKAGE)?;
   let codemods = CodemodRunner {
     runner,
     folder: input.source.folder(workspace),
