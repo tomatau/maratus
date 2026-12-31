@@ -99,6 +99,7 @@ test.concurrent('PRD-034 lists nothing that an earlier run wrote', async () => {
 const terminals: Array<{ name: string; env: Record<string, string> }> = [
   { name: 'with colour', env: {} },
   { name: 'with NO_COLOR', env: { NO_COLOR: '1' } },
+  { name: 'with colour forced', env: { CLICOLOR_FORCE: '1' } },
 ]
 
 test.concurrent.each(terminals)(
@@ -111,6 +112,10 @@ test.concurrent.each(terminals)(
 
     const output = await add.output()
     expect(Bun.stripANSI(output)).toContain('Installing packages')
-    expect(colourCode.test(output)).toBe(env.NO_COLOR === undefined)
+    const coloured = env.NO_COLOR === undefined
+    expect(colourCode.test(output)).toBe(coloured)
+    // The summary's title, which the step's colour would otherwise stand for.
+    const title = new RegExp(`${colourCode.source}Installed components`)
+    expect(title.test(output)).toBe(coloured)
   },
 )
