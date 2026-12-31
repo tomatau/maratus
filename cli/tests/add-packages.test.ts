@@ -168,16 +168,28 @@ test.concurrent('PRD-012 runs no package manager in the project when nothing is 
   expect(await installs(project)).toEqual([])
 })
 
-test.concurrent('PRD-012 writes no file when the install fails', async () => {
-  await using project = await projectWith(undefined, { failsOn: 'clsx' })
+const failingInstalls = [
+  { on: 'stderr', failsOnStdout: false },
+  { on: 'stdout', failsOnStdout: true },
+]
 
-  const result = await project.run('add', 'button')
+test.concurrent.each(failingInstalls)(
+  'PRD-012 writes no file when the install fails, and says why from $on',
+  async ({ failsOnStdout }) => {
+    await using project = await projectWith(undefined, {
+      failsOn: 'clsx',
+      failsOnStdout,
+    })
 
-  expect(result.exitCode).not.toBe(0)
-  expect(result.stderr).toContain('clsx@^2.1.1')
-  const paths = Object.keys(await project.readTree('.'))
-  expect(paths.filter((path) => path.startsWith('src/'))).toEqual([])
-})
+    const result = await project.run('add', 'button')
+
+    expect(result.exitCode).not.toBe(0)
+    expect(result.stderr).toContain('clsx@^2.1.1')
+    expect(result.stderr).toContain('the fake npm fails on clsx')
+    const paths = Object.keys(await project.readTree('.'))
+    expect(paths.filter((path) => path.startsWith('src/'))).toEqual([])
+  },
+)
 
 test.concurrent("PRD-005 does not count a component's devDependencies as declared", async () => {
   await using project = await projectWith(

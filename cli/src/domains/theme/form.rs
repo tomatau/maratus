@@ -51,15 +51,18 @@ Constraints:
 
   /// The inside of the file's one theme block.
   pub fn block(&self, code: &str) -> Result<Range<usize>, ThemeError> {
-    let wrong = || ThemeError(self.description);
-    let mut found = self.blocks(code).ok_or_else(wrong)?;
-    if found.iter().any(|blocks| blocks.len() != 1) {
-      return Err(wrong());
+    let count = |found| ThemeError::Count {
+      wanted: self.description,
+      found,
+    };
+    let mut found = self.blocks(code).ok_or(ThemeError::Unpaired)?;
+    if let Some(blocks) = found.iter().find(|blocks| blocks.len() != 1) {
+      return Err(count(blocks.len()));
     }
     found
       .pop()
       .and_then(|mut blocks| blocks.pop())
-      .ok_or_else(wrong)
+      .ok_or_else(|| count(0))
   }
 
   /// The blocks that each step of the path leads to, unless braces don't pair.

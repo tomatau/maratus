@@ -46,6 +46,16 @@ impl Runner {
   }
 }
 
+/// What a failed program said, which some put on stdout alone.
+pub fn said(output: &Output) -> String {
+  let stderr = String::from_utf8_lossy(&output.stderr);
+  if stderr.trim().is_empty() {
+    String::from_utf8_lossy(&output.stdout).trim().to_owned()
+  } else {
+    stderr.trim().to_owned()
+  }
+}
+
 /// The file in `folder` that runs as `name`. Windows needs its extension.
 pub fn program_in(folder: &Path, name: &str) -> Option<PathBuf> {
   let extensions: &[&str] = if cfg!(windows) {

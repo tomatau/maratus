@@ -1,9 +1,9 @@
 use super::PackageManager;
-use crate::utils::process::Runner;
+use crate::utils::process::{self, Runner};
 use std::ffi::OsStr;
 use std::io;
 use std::path::Path;
-use std::process::{ExitStatus, Output};
+use std::process::ExitStatus;
 
 #[derive(Debug, thiserror::Error)]
 pub enum InstallError {
@@ -47,7 +47,7 @@ impl PackageManager {
       program,
       specs: specs.join(" "),
       status: output.status,
-      message: message(&output),
+      message: process::said(&output),
     })
   }
 
@@ -69,14 +69,4 @@ impl PackageManager {
       spec.to_owned()
     }
   }
-}
-
-/// What the program said went wrong.
-fn message(output: &Output) -> String {
-  let said = if output.stderr.is_empty() {
-    &output.stdout
-  } else {
-    &output.stderr
-  };
-  String::from_utf8_lossy(said).trim().to_owned()
 }
