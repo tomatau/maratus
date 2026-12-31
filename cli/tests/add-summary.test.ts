@@ -96,7 +96,7 @@ test.concurrent('PRD-034 lists nothing that an earlier run wrote', async () => {
   expect(output).toBe('Everything is already up to date.\n')
 })
 
-const terminals = [
+const terminals: Array<{ name: string; env: Record<string, string> }> = [
   { name: 'with colour', env: {} },
   { name: 'with NO_COLOR', env: { NO_COLOR: '1' } },
 ]

@@ -41,6 +41,10 @@ jobs:
         with:
           components: clippy,rustfmt
 
+      # `cli` is no workspace package, so moon installs nothing for its tasks.
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
       - name: Run affected lint, format, and type checks
         run: |
           moon ci :lint :format-check :typecheck \

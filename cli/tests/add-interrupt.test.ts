@@ -61,7 +61,11 @@ async function expectStopped(pids: number[]) {
 }
 
 /** The project is as it was, and nothing of the run is left behind. */
-async function expectUndone(project: Project, before: object, pids: number[]) {
+async function expectUndone(
+  project: Project,
+  before: Awaited<ReturnType<Project['snapshot']>>,
+  pids: number[],
+) {
   await expectStopped(pids)
   expect(await project.temporaryFiles()).toEqual([])
   expect(await project.snapshot()).toEqual(before)

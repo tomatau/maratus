@@ -15,7 +15,7 @@ test.concurrent('PRD-025 prints help when run with no arguments', async () => {
   expect(stdout).toContain('--config-file')
 })
 
-const pipes = [
+const pipes: Array<{ name: string; env: Record<string, string> }> = [
   { name: 'a pipe', env: {} },
   { name: 'a pipe with colour forced', env: { CLICOLOR_FORCE: '1' } },
 ]

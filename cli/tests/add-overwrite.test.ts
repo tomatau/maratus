@@ -1,4 +1,5 @@
 // surface: maratus-add
+import type { FakePackage } from './fakes/package-manager'
 import { expect, test } from 'bun:test'
 import { mkdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -17,7 +18,7 @@ const item = 'src/components/menu/Item.tsx'
 const lib = 'src/lib/props/props.ts'
 
 /** `menu`, which needs a lib and `clsx`, with every file at one release. */
-function release(number: 1 | 2) {
+function release(number: 1 | 2): Record<string, FakePackage> {
   const version = `${number}.0.0`
   const source = (name: string) => `export const ${name} = ${number}\n`
   return {
@@ -46,7 +47,7 @@ function release(number: 1 | 2) {
 }
 const [first, second] = [release(1), release(2)]
 const incoming = (registry: typeof first) =>
-  registry['@maratus-registry/menu'].files!['css-files/Menu.tsx']!
+  registry['@maratus-registry/menu']!.files!['css-files/Menu.tsx']!
 
 type Project = Awaited<ReturnType<typeof createProject>>
 

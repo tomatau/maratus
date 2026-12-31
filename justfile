@@ -36,6 +36,11 @@ cli-format-check:
   cargo fmt --check --manifest-path cli/Cargo.toml
 
 [group('cli')]
+[group('lint')]
+cli-typecheck:
+  cd cli && bun check
+
+[group('cli')]
 [group('test')]
 cli-test: cli-build
   cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_BIN}}" bun test ./tests
