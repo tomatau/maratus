@@ -1,9 +1,10 @@
 // surface: maratus
 import { expect, test } from 'bun:test'
-import { join } from 'node:path'
+import { chmod, rm, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { binaryUnderTest, createProject } from './harness/project'
 import { colourCode } from './harness/terminal'
-import { installWrapper, runWrapperOn } from './harness/wrapper'
+import { installWrapper, platformBinary, runWrapperOn } from './harness/wrapper'
 
 test.concurrent('PRD-025 prints help when run with no arguments', async () => {
   await using project = await createProject()
@@ -46,6 +47,49 @@ test.concurrent('PRD-033 the npm package tells an Intel Mac it is not supported'
   expect(exitCode).toBe(1)
   expect(stderr).toContain('Maratus CLI does not support darwin-x64.')
 })
+
+const unstartable = [
+  {
+    name: 'a missing binary as not packaged',
+    spoil: (binary: string) => rm(binary),
+    said: ['not packaged yet', 'Expected executable at'],
+  },
+  {
+    name: 'a binary it may not run, with its path and why',
+    spoil: (binary: string) => chmod(binary, 0o644),
+    said: ['cannot be run', join('bin', 'maratus'), 'EACCES'],
+    // Windows has no permission to take away.
+    skipped: process.platform === 'win32',
+  },
+  {
+    name: 'a missing platform package as not installed',
+    spoil: (binary: string) =>
+      rm(dirname(dirname(binary)), { recursive: true }),
+    said: ['not installed'],
+  },
+  {
+    name: 'a platform package it cannot read, with why',
+    spoil: (binary: string) =>
+      writeFile(join(binary, '../../package.json'), '{"exports":{}}'),
+    said: ['cannot read its package', 'package.json'],
+  },
+]
+
+for (const { name, spoil, said, skipped } of unstartable) {
+  test.skipIf(!!skipped)(`the npm package reports ${name}`, async () => {
+    await using project = await createProject()
+    const [node, script] = await installWrapper(project.root, binaryUnderTest())
+    await spoil(platformBinary(project.root))
+
+    const child = Bun.spawn([node!, script!], { stderr: 'pipe' })
+
+    const stderr = await new Response(child.stderr).text()
+    for (const text of said) {
+      expect(stderr).toContain(text)
+    }
+    expect(await child.exited).toBe(1)
+  })
+}
 
 // Only on macOS does Node throw this rather than emit it.
 test.skipIf(process.platform !== 'darwin')(
