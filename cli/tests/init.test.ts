@@ -317,7 +317,8 @@ test.concurrent('PRD-030 prints no colour codes in prompts with NO_COLOR', async
   const output = await init.output()
   expect(output).not.toMatch(colourCode)
   // Colour is not all that parts a title from its hint.
-  expect(output).toContain('Source directory - Parent directory')
+  // Windows' terminal puts codes of its own between two writes.
+  expect(Bun.stripANSI(output)).toContain('Source directory - Parent directory')
 })
 
 const repository = {
