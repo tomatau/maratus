@@ -34,7 +34,12 @@ pub fn write(
   format(runner, progress, project, format_command, &written);
   interrupt::check()?;
   // Last, so its hashes are of the files as formatting left them.
-  let record = plan.change.into_record(files::read_bytes)?.render();
+  let on_disk = plan
+    .change
+    .writes()
+    .map(|(path, ..)| files::read_bytes(path))
+    .collect::<Result<Vec<_>, _>>()?;
+  let record = plan.change.into_record(on_disk).render();
   let seen = plan.record_seen.as_deref().map(str::as_bytes);
   files.replace(&plan.record_file, seen, false, record.as_bytes())?;
   // The last chance, before the changes are kept.

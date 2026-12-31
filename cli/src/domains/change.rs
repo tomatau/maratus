@@ -103,17 +103,14 @@ impl Change {
       .map(|write| (write.package.as_str(), write.path.path()))
   }
 
-  /// The record to save, where `on_disk` reads back a written file, which
-  /// formatting may have changed.
-  pub fn into_record<E>(
-    mut self,
-    mut on_disk: impl FnMut(&Path) -> Result<Vec<u8>, E>,
-  ) -> Result<Record, E> {
-    for write in self.writes {
-      let left = on_disk(write.path.path())?;
-      let (key, package) = (write.key, write.package);
-      self.record.set_file(key, package, &write.contents, &left);
+  /// The record to save, with the formatted bytes in `writes` order.
+  pub fn into_record(mut self, on_disk: Vec<Vec<u8>>) -> Record {
+    assert_eq!(on_disk.len(), self.writes.len());
+    for (write, left) in self.writes.into_iter().zip(on_disk) {
+      self
+        .record
+        .set_file(write.key, write.package, &write.contents, &left);
     }
-    Ok(self.record)
+    self.record
   }
 }
