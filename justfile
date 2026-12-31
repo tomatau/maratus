@@ -15,40 +15,37 @@ changeset command *args:
 [group('cli')]
 [group('build')]
 cli-build:
-  cargo build --release --locked --manifest-path cli/Cargo.toml
+  just _run-cli build
 
 [group('cli')]
 [group('lint')]
 cli-lint:
-  bunx oxlint cli/tests cli/system-tests contracts
-  cargo clippy --all-targets --locked --manifest-path cli/Cargo.toml -- -D warnings
+  just _run-cli lint
 
 [group('cli')]
 [group('lint')]
 cli-format:
-  bunx oxfmt --write cli/tests cli/system-tests contracts
-  cargo fmt --manifest-path cli/Cargo.toml
+  just _run-cli format
 
 [group('cli')]
 [group('lint')]
 cli-format-check:
-  bunx oxfmt --check cli/tests cli/system-tests contracts
-  cargo fmt --check --manifest-path cli/Cargo.toml
+  just _run-cli format:check
 
 [group('cli')]
 [group('lint')]
 cli-typecheck:
-  cd cli && bun check
+  just _run-cli typecheck
 
 [group('cli')]
 [group('test')]
 cli-test: cli-build
-  cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_BIN}}" bun test ./tests
+  just _run-cli test:functional
 
 [group('cli')]
 [group('test')]
 cli-test-system: cli-build build
-  cd cli && MARATUS_BIN="{{justfile_directory()}}/{{CLI_BIN}}" bun test ./system-tests
+  just _run-cli test:system
 
 [group('test')]
 test workspace='' package='':
@@ -240,6 +237,9 @@ _workspace-filter workspace:
 
 @_run-package command workspace package:
   bunx pacwich run {{command}} "$(just _package-name {{workspace}} {{package}})"
+
+@_run-cli command:
+  bunx pacwich run {{command}} "@maratus/cli-source"
 
 @_clean-package workspace package command='clean':
   just _run-package {{command}} {{workspace}} {{package}}

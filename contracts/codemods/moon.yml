@@ -1,6 +1,0 @@
-tasks:
-  lint:
-    command: 'bunx oxlint .'
-
-  format-check:
-    command: 'bunx oxfmt --check .'

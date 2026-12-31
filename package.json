@@ -8,7 +8,9 @@
     "lib/*",
     "consumers/*",
     "registry/*",
-    "tools/*"
+    "tools/*",
+    "contracts/*",
+    "cli"
   ],
   "scripts": {
     "changeset": "changeset"

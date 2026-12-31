@@ -1,0 +1,9 @@
+{
+  "name": "@maratus/codemod-contract",
+  "private": true,
+  "scripts": {
+    "lint": "oxlint .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
+  }
+}

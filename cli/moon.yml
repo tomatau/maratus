@@ -4,12 +4,6 @@ dependsOn:
   - 'codemods/rewrite-internal-imports'
   - 'codemods/rewrite-relative-imports'
 
-tasks:
-  typecheck:
-    command: 'bun check'
-
-  lint:
-    script: 'bunx oxlint tests system-tests && cargo clippy --all-targets --locked -- -D warnings'
-
-  format-check:
-    script: 'bunx oxfmt --check tests system-tests && cargo fmt --check'
+toolchains:
+  javascript:
+    syncProjectWorkspaceDependencies: false

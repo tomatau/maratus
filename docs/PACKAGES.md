@@ -18,6 +18,8 @@ This document defines Maratus's package naming and visibility rules.
 - `codemods/*` publishes non-direct-consumption public packages under `@maratus-codemod/*`.
 - `components/*` stays private under `@maratus-component/*`.
 - `consumers/*` stays private under `@maratus-consumer/*`.
+- `cli` stays private as `@maratus/cli-source`. `packages/maratus-cli*` publish its binaries.
+- `contracts/*` stays private under `@maratus/*`.
 
 ## Notes
 

@@ -75,6 +75,8 @@ export async function createProject({
     MARATUS_FAKE_STATE: state,
     MARATUS_CONFIG_FILE: undefined,
     NO_COLOR: undefined,
+    FORCE_COLOR: undefined,
+    CLICOLOR_FORCE: undefined,
     TMPDIR: temp,
     TMP: temp,
     TEMP: temp,
