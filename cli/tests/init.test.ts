@@ -116,8 +116,18 @@ test.concurrent('PRD-026 lists the flags of init', async () => {
   const { exitCode, stdout } = await project.run('init', '--help')
 
   expect(exitCode).toBe(0)
-  expect(stdout).toContain('--yes')
-  expect(stdout).toContain('--overwrite')
+  for (const flag of [
+    '--yes',
+    '--overwrite',
+    '--src-dir',
+    '--components-dir',
+    '--lib-dir',
+    '--theme-dir',
+    '--layout',
+    '--style',
+  ]) {
+    expect(stdout).toContain(flag)
+  }
 })
 
 test.concurrent.each(['--config-file', '-c'])(

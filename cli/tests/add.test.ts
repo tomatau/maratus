@@ -211,6 +211,7 @@ test.concurrent('PRD-026 lists the flags of add in its help', async () => {
 
   expect(exitCode).toBe(0)
   expect(stdout).toContain('COMPONENT')
+  expect(stdout).toContain('--overwrite')
   expect(stdout).toContain('--config-file')
 })
 
