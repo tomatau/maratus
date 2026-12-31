@@ -20,6 +20,7 @@ type RepoConfig = {
     lib: WorkspaceConfig
     codemods: WorkspaceConfig
     packages: WorkspaceConfig
+    contracts: WorkspaceConfig
   }
 }
 

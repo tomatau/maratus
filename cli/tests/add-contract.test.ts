@@ -3,6 +3,7 @@ import type { FakePackage } from './fakes/package-manager'
 import { expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
+import { readRepoContext } from '@maratus/utils'
 import { createProject } from './harness/project'
 import { registryOf } from './harness/registry'
 
@@ -27,7 +28,12 @@ type Request = {
   }
 }
 
-const contract = join(import.meta.dir, '../../contracts/codemods')
+const { repoConfig, repoRoot } = await readRepoContext(import.meta.url)
+const contract = join(
+  repoRoot,
+  repoConfig.workspaces.contracts.path,
+  'codemods',
+)
 const cases = [...new Bun.Glob('*/*/request.json').scanSync(contract)]
   .map((path) => dirname(path))
   .sort()

@@ -1,5 +1,7 @@
 // surface: maratus-add
 import { expect, test } from 'bun:test'
+import { join } from 'node:path'
+import { readRepoContext } from '@maratus/utils'
 import {
   linkCodemods,
   localArtifacts,
@@ -133,7 +135,8 @@ test.concurrent("PRD-031 fetches from npm beside another project's repo.yml", as
 })
 
 test.concurrent('PRD-031 reads the checked-in repo.yml and looks for its local manifest', async () => {
-  const repo = await Bun.file(new URL('../../repo.yml', import.meta.url)).text()
+  const { repoRoot } = await readRepoContext(import.meta.url)
+  const repo = await Bun.file(join(repoRoot, 'repo.yml')).text()
   const manifest = 'packages/catalogue/dist/index.json'
   await using project = await createProject({
     files: {

@@ -4,3 +4,5 @@ tasks:
     inputs:
       - '**/*'
       - '@group(codemod-contract)'
+      - '@group(repo-config)'
+      - 'project://tools-utils'

@@ -17,6 +17,7 @@
       "name": "@maratus/cli-source",
       "devDependencies": {
         "@maratus/dotfiles": "workspace:*",
+        "@maratus/utils": "workspace:*",
       },
     },
     "codemods/rewrite-internal-imports": {
@@ -26,6 +27,7 @@
         "@maratus/codemod-runner": "0.1.1",
       },
       "devDependencies": {
+        "@maratus/utils": "workspace:*",
         "@types/bun": "^1.4.5",
       },
     },
@@ -36,6 +38,7 @@
         "@maratus/codemod-runner": "0.1.1",
       },
       "devDependencies": {
+        "@maratus/utils": "workspace:*",
         "@types/bun": "^1.4.5",
       },
     },
@@ -352,6 +355,7 @@
         "maratus-codemod-runner": "./dist/cli.mjs",
       },
       "devDependencies": {
+        "@maratus/utils": "workspace:*",
         "ts-morph": "^29.0.0",
       },
     },

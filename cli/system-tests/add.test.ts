@@ -2,12 +2,17 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { readRepoContext } from '@maratus/utils'
 import { checkImports } from './imports'
 
-const ROOT = resolve(import.meta.dir, '../..')
-const TMP = join(ROOT, 'tmp')
-const MANIFEST = join(ROOT, 'packages/maratus-manifest/dist/index.json')
-const TSC = join(ROOT, 'node_modules/.bin/tsc')
+const { repoConfig, repoRoot } = await readRepoContext(import.meta.url)
+const TMP = join(repoRoot, 'tmp')
+const MANIFEST = join(
+  repoRoot,
+  repoConfig.workspaces.packages.path,
+  'maratus-manifest/dist/index.json',
+)
+const TSC = join(repoRoot, 'node_modules/.bin/tsc')
 
 const CONFIGS = [
   {
@@ -84,7 +89,7 @@ async function typecheck(project: string, style: string) {
 
 async function run([command, ...args]: [string, ...string[]]) {
   const process = Bun.spawn([command, ...args], {
-    cwd: ROOT,
+    cwd: repoRoot,
     stdin: 'ignore',
     stdout: 'inherit',
     stderr: 'inherit',

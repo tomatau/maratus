@@ -6,12 +6,15 @@ import { expect, it } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { runCodemod } from '@maratus/codemod-runner'
+import { readRepoContext } from '@maratus/utils'
 import packageManifest from '../package.json'
 import { rewriteInternalPackageImports } from './index'
 
+const { repoConfig, repoRoot } = await readRepoContext(import.meta.url)
 const CONTRACT_DIR = join(
-  import.meta.dir,
-  '../../../contracts/codemods/rewrite-internal-imports',
+  repoRoot,
+  repoConfig.workspaces.contracts.path,
+  'codemods/rewrite-internal-imports',
 )
 
 async function readCase(name: string) {

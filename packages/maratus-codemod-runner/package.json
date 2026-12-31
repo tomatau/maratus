@@ -19,6 +19,7 @@
     "format:check": "oxfmt --check ."
   },
   "devDependencies": {
+    "@maratus/utils": "workspace:*",
     "ts-morph": "^29.0.0"
   }
 }

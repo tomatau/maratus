@@ -12,6 +12,7 @@
     "format:check": "oxfmt --check . && cargo fmt --check"
   },
   "devDependencies": {
-    "@maratus/dotfiles": "workspace:*"
+    "@maratus/dotfiles": "workspace:*",
+    "@maratus/utils": "workspace:*"
   }
 }
