@@ -1,9 +1,12 @@
 import { chmod, copyFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { readRepoContext } from '@maratus/utils'
 
+const { repoConfig, repoRoot } = await readRepoContext(import.meta.url)
 const wrapper = join(
-  import.meta.dir,
-  '../../../packages/maratus-cli/bin/maratus.mjs',
+  repoRoot,
+  repoConfig.workspaces.packages.path,
+  'maratus-cli/bin/maratus.mjs',
 )
 
 /** Runs the wrapper as Node would on another platform and architecture. */

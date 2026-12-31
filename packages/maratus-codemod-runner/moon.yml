@@ -4,5 +4,7 @@ tasks:
     inputs:
       - '**/*'
       - '@group(codemod-contract)'
+      - '@group(repo-config)'
+      - 'project://tools-utils'
       - '/codemods/rewrite-internal-imports/package.json'
       - '/codemods/rewrite-internal-imports/src/**/*.ts'

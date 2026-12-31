@@ -3,12 +3,15 @@ import { expect, it } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { runCodemod } from '@maratus/codemod-runner'
+import { readRepoContext } from '@maratus/utils'
 import packageManifest from '../package.json'
 import { rewriteRelativeImports } from './index'
 
+const { repoConfig, repoRoot } = await readRepoContext(import.meta.url)
 const CONTRACT_DIR = join(
-  import.meta.dir,
-  '../../../contracts/codemods/rewrite-relative-imports',
+  repoRoot,
+  repoConfig.workspaces.contracts.path,
+  'codemods/rewrite-relative-imports',
 )
 
 it.each(readdirSync(CONTRACT_DIR).sort())(

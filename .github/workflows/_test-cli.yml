@@ -38,6 +38,11 @@ jobs:
           auto-install: true
           auto-setup: true
 
+      - name: Install the CLI's test dependencies
+        run: |
+          bun install --frozen-lockfile --ignore-scripts \
+            --filter @maratus/cli-source
+
       - name: Download platform package artifact
         uses: actions/download-artifact@v8
         with:

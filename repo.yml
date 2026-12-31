@@ -46,3 +46,12 @@ workspaces:
       - built
     published: true
     consumption: direct
+
+  contracts:
+    path: contracts
+    scope: "@maratus/"
+    description: Agreed files that both sides of a boundary test themselves against.
+    artifactTypes:
+      - source
+    published: false
+    consumption: none

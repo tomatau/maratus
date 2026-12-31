@@ -3,14 +3,18 @@ import { afterAll, beforeAll, expect, it } from 'bun:test'
 import { copyFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { readRepoContext } from '@maratus/utils'
 
+const { repoConfig, repoRoot } = await readRepoContext(import.meta.url)
 const CASE_DIR = join(
-  import.meta.dir,
-  '../../../contracts/codemods/rewrite-internal-imports/component-barrel',
+  repoRoot,
+  repoConfig.workspaces.contracts.path,
+  'codemods/rewrite-internal-imports/component-barrel',
 )
 const CODEMOD_DIR = join(
-  import.meta.dir,
-  '../../../codemods/rewrite-internal-imports',
+  repoRoot,
+  repoConfig.workspaces.codemods.path,
+  'rewrite-internal-imports',
 )
 
 let buildDir: string

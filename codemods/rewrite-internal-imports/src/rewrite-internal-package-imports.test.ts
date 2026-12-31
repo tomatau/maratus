@@ -6,14 +6,17 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { runCodemod } from '@maratus/codemod-runner'
+import { readRepoContext } from '@maratus/utils'
 import { rewriteInternalPackageImports } from './index'
 
 const SOURCE_FILE = 'src/components/menu/use-menu.ts'
 const PACKAGE_NAME = '@maratus-lib/focus-ring'
 const DESTINATION_DIR = 'src/lib/focus-ring'
+const { repoConfig, repoRoot } = await readRepoContext(import.meta.url)
 const FOCUS_RING_SOURCE = join(
-  import.meta.dir,
-  '../../../contracts/codemods/rewrite-internal-imports/lib-without-barrel/project/packages/focus-ring/src',
+  repoRoot,
+  repoConfig.workspaces.contracts.path,
+  'codemods/rewrite-internal-imports/lib-without-barrel/project/packages/focus-ring/src',
 )
 
 function rewriteImports(
