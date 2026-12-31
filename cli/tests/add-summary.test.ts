@@ -96,6 +96,13 @@ test.concurrent('PRD-034 lists nothing that an earlier run wrote', async () => {
   expect(output).toBe('Everything is already up to date.\n')
 })
 
+/** Whether the last SGR code in `output` sets a foreground colour. */
+function endsInColour(output: string) {
+  // oxlint-disable-next-line no-control-regex -- an escape is what it matches.
+  const last = [...output.matchAll(/\x1b\[([0-9;]*)m/g)].at(-1)
+  return /(^|;)(3[0-8]|9[0-7])(;|$)/.test(last?.[1] ?? '')
+}
+
 const terminals: Array<{ name: string; env: Record<string, string> }> = [
   { name: 'with colour', env: {} },
   { name: 'with NO_COLOR', env: { NO_COLOR: '1' } },
@@ -115,7 +122,13 @@ test.concurrent.each(terminals)(
     const coloured = env.NO_COLOR === undefined
     expect(colourCode.test(output)).toBe(coloured)
     // The summary's title, which the step's colour would otherwise stand for.
-    const title = new RegExp(`${colourCode.source}Installed components`)
-    expect(title.test(output)).toBe(coloured)
+    // Windows' terminal may put codes of its own between colour and title.
+    const at = output.indexOf('Installed components')
+    expect(at, JSON.stringify(output)).toBeGreaterThan(0)
+    const before = output.slice(0, at)
+    expect(
+      endsInColour(before),
+      `before the title: ${JSON.stringify(before.slice(-200))}`,
+    ).toBe(coloured)
   },
 )
