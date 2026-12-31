@@ -60,6 +60,31 @@ export const Button = 1
   })
 })
 
+test.concurrent('PRD-031 copies local packages with incompatible npm ranges', async () => {
+  const props = '@maratus-lib/props'
+  await using project = await createProject({
+    files: {
+      ...files,
+      'helpers/props-source/package.json': JSON.stringify({
+        name: props,
+        version: '1.2.3',
+        peerDependencies: { clsx: '^1.0.0' },
+      }),
+      'helpers/props-source/src/props.ts': "import 'clsx'\n",
+    },
+  })
+  await linkCodemods(project.root)
+
+  const result = await project.run(...args)
+
+  expect(result).toMatchObject({ exitCode: 0, stderr: '' })
+  expect(await project.readTree('demo/src')).toMatchObject({
+    [`demo/${button}`]: expect.stringContaining("import 'clsx'"),
+    [`demo/${lib}`]: "import 'clsx'\n",
+  })
+  expect(await project.records('package-manager')).toEqual([])
+})
+
 test.concurrent('PRD-031 names a missing repository workspace path instead of fetching from npm', async () => {
   const repo = localWorkspaces['repo.yml'].replace(
     '    path: built/ui',

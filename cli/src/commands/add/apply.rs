@@ -1,7 +1,10 @@
 mod write;
 
-use super::{AddError, plan::Plan};
-use crate::clients::package_manager::{self, PackageManager};
+use super::{
+  AddError,
+  plan::{Install, Plan},
+};
+use crate::clients::package_manager;
 use crate::utils::{
   files, paths,
   process::Runner,
@@ -15,7 +18,6 @@ pub fn apply(
   runner: &Runner,
   progress: Progress,
   project: &Path,
-  manager: Option<PackageManager>,
   format_command: &str,
   plan: Plan,
 ) -> Result<(), AddError> {
@@ -26,30 +28,28 @@ pub fn apply(
     }
   }
   snapshot::restoring(|snapshot| {
-    let packages = &plan.npm_packages;
-    install(runner, progress, project, manager, packages, snapshot)?;
+    if let Some(install) = &plan.install {
+      install_packages(runner, progress, project, install, snapshot)?;
+    }
     write::write(runner, progress, project, format_command, plan, snapshot)
   })
   .map_err(|undone| AddError::undone(undone, project))
 }
 
 /// Runs before any file is written.
-fn install(
+fn install_packages(
   runner: &Runner,
   progress: Progress,
   project: &Path,
-  manager: Option<PackageManager>,
-  packages: &[String],
+  install: &Install,
   snapshot: &mut Snapshot,
 ) -> Result<(), AddError> {
-  let (Some(manager), Some((first, rest))) = (manager, packages.split_first())
-  else {
-    return Ok(());
-  };
   let _step = progress.step("Installing packages");
   for path in package_manager::editable_files(project)? {
     snapshot.keep(&path)?;
   }
-  manager.install(runner, project, first, rest)?;
+  install
+    .manager
+    .install(runner, project, &install.first, &install.rest)?;
   Ok(())
 }

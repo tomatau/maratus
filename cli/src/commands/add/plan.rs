@@ -4,6 +4,7 @@ mod settle;
 mod stage;
 mod theme;
 
+pub use npm::Install;
 pub use theme::Theme;
 
 use super::{
@@ -18,8 +19,7 @@ pub struct Plan {
   pub change: Change,
   pub dependency_files: DependencyFiles,
   pub record_file: PathBuf,
-  /// `name@range` for each npm package the project does not declare.
-  pub npm_packages: Vec<String>,
+  pub install: Option<Install>,
   /// What `record_file` held when the record was read.
   pub record_seen: Option<String>,
   /// The theme file, when it changes.
@@ -41,14 +41,14 @@ pub fn plan(
     let _step = progress.step("Rewriting imports");
     rewrites::rewrite(runner, project, input, &placement, &mut staged)?;
   }
-  let npm_packages = npm::packages(input, &staged)?;
+  let install = npm::packages(input, &staged)?;
   let change = settle::settle(project, input, record, staged, overwrite)?;
   Ok(Plan {
     change,
     dependency_files: input.current.dependency_files.clone(),
     record_file: input.record_file.clone(),
     record_seen: input.current.record_text.clone(),
-    npm_packages,
+    install,
     theme,
   })
 }

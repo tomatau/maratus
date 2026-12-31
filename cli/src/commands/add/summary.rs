@@ -16,7 +16,7 @@ pub fn summary(project: &Path, input: &Input, plan: &Plan) -> String {
   let sections: Vec<_> = [
     section(COMPONENTS, files(project, input, plan, Kind::Component)),
     section(LIBS, files(project, input, plan, Kind::Lib)),
-    section(PACKAGES, npm_packages(input, plan)),
+    section(PACKAGES, npm_packages(plan)),
     theme_file(project, plan),
   ]
   .into_iter()
@@ -57,14 +57,12 @@ fn files(
   lines
 }
 
-/// The repository's own workspaces need none installed.
-fn npm_packages(input: &Input, plan: &Plan) -> Vec<String> {
-  if input.source.manager().is_none() {
+fn npm_packages(plan: &Plan) -> Vec<String> {
+  let Some(install) = &plan.install else {
     return Vec::new();
-  }
-  plan
-    .npm_packages
-    .iter()
+  };
+  std::iter::once(&install.first)
+    .chain(&install.rest)
     .map(|spec| report::item(spec))
     .collect()
 }

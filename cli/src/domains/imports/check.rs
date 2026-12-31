@@ -39,10 +39,10 @@ pub fn internal<'a>(
 /// must be a file that is written with it.
 pub fn external<'a>(
   path: &Path,
-  specifiers: &'a [String],
+  specifiers: &[String],
   written: &BTreeSet<&Path>,
-  declared: &Dependencies,
-) -> Result<Vec<&'a str>, ImportError> {
+  declared: &'a Dependencies,
+) -> Result<Vec<(&'a str, &'a str)>, ImportError> {
   let mut packages = Vec::new();
   for specifier in specifiers {
     if is_internal(specifier) {
@@ -73,11 +73,11 @@ fn check_written(
 
 fn declared_package<'a>(
   path: &Path,
-  specifier: &'a str,
-  declared: &Dependencies,
-) -> Result<&'a str, ImportError> {
+  specifier: &str,
+  declared: &'a Dependencies,
+) -> Result<(&'a str, &'a str), ImportError> {
   package_name(specifier)
-    .filter(|name| declared.declares(name))
+    .and_then(|name| declared.declared_range(name))
     .ok_or_else(|| ImportError::Undeclared {
       path: path.into(),
       specifier: specifier.into(),
