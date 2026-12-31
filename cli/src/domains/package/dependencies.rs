@@ -24,20 +24,16 @@ impl Dependencies {
       .collect()
   }
 
-  pub fn declares(&self, name: &str) -> bool {
-    self.range(name).is_some()
-  }
-
   /// A peer range is the one the package asks of the project, so it wins.
-  pub fn range(&self, name: &str) -> Option<&str> {
+  pub fn declared_range(&self, name: &str) -> Option<(&str, &str)> {
     [
       &self.peer_dependencies,
       &self.dependencies,
       &self.optional_dependencies,
     ]
     .into_iter()
-    .find_map(|ranges| ranges.get(name))
-    .map(String::as_str)
+    .find_map(|ranges| ranges.get_key_value(name))
+    .map(|(name, range)| (name.as_str(), range.as_str()))
   }
 }
 

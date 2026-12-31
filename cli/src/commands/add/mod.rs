@@ -45,14 +45,7 @@ fn add(
   // Read from the plan, which applying it uses up.
   let summary = summary::summary(project, &input, &plan);
   let format_command = &input.config.format_command;
-  apply::apply(
-    runner,
-    progress,
-    project,
-    input.source.manager(),
-    format_command,
-    plan,
-  )?;
+  apply::apply(runner, progress, project, format_command, plan)?;
   report::print(&summary);
   Ok(())
 }
