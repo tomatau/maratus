@@ -33,6 +33,8 @@ export type PackageManagerScenario = {
   lockfile?: string
   /** Fails, after its other effects, when asked for this package. */
   failsOn?: string
+  /** It says why on stdout, and leaves only blank lines on stderr. */
+  failsOnStdout?: boolean
   codemodFailure?: CodemodFailure
   editDuringCodemod?: { path: string; contents?: string }
   /** The only codemod that fails, by package name. Else each one does. */
@@ -146,7 +148,13 @@ export async function runPackageManager(
     for (const path of scenario.readOnly ?? []) {
       await chmod(join(cwd, path), 0o444)
     }
-    console.error(`the fake ${name} fails on ${scenario.failsOn}`)
+    const why = `the fake ${name} fails on ${scenario.failsOn}`
+    if (scenario.failsOnStdout) {
+      console.log(why)
+      console.error('\n')
+    } else {
+      console.error(why)
+    }
     process.exit(1)
   }
 }

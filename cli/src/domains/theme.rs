@@ -12,8 +12,12 @@ use std::collections::BTreeSet;
 pub const FILE_NAME: &str = "maratus-theme.css";
 
 #[derive(Debug, thiserror::Error)]
-#[error("it must contain exactly one {0}")]
-pub struct ThemeError(&'static str);
+pub enum ThemeError {
+  #[error("its braces do not pair")]
+  Unpaired,
+  #[error("it must contain exactly one {wanted}, and has {found}")]
+  Count { wanted: &'static str, found: usize },
+}
 
 /// The file's text with the missing tokens added, or `None` when nothing is
 /// missing. Every byte already there stays.

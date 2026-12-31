@@ -1,8 +1,9 @@
 //! One run of the codemod runner: a request file in, and a reply out.
 
-use super::protocol::{Reply, Request};
+use super::protocol::{Mismatch, Reply, Request};
 use super::{CodemodRunner, RUNNER_ENTRY};
 use crate::utils::files::{self, FilesError};
+use crate::utils::process;
 use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
@@ -22,8 +23,8 @@ pub enum ExchangeError {
   Run(io::Error),
   #[error("failed ({0}): {1}")]
   Failed(std::process::ExitStatus, String),
-  #[error("reply must include exactly the requested paths")]
-  UnexpectedFiles,
+  #[error("reply must include exactly the requested paths: {0}")]
+  UnexpectedFiles(Mismatch),
 }
 
 impl CodemodRunner<'_> {
@@ -36,16 +37,14 @@ impl CodemodRunner<'_> {
     files::write(&request_path, json).map_err(ExchangeError::Files)?;
     let output = self.run(&request_path)?;
     if !output.status.success() {
-      return Err(ExchangeError::Failed(
-        output.status,
-        String::from_utf8_lossy(&output.stderr).trim().to_owned(),
-      ));
+      let said = process::said(&output);
+      return Err(ExchangeError::Failed(output.status, said));
     }
     let reply: Reply =
       serde_json::from_slice(&output.stdout).map_err(ExchangeError::Decode)?;
     reply
       .answering(request)
-      .ok_or(ExchangeError::UnexpectedFiles)
+      .map_err(ExchangeError::UnexpectedFiles)
   }
 
   fn run(&self, request_path: &Path) -> Result<Output, ExchangeError> {

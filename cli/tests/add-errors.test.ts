@@ -155,11 +155,20 @@ test.concurrent.each(unresolved)(
   },
 )
 
-const badReplies = ['failure', 'malformed', 'extra-file'] as const
+const badReplies = [
+  { codemodFailure: 'failure', said: 'refused its input' },
+  { codemodFailure: 'failure-on-stdout', said: 'explained on stdout' },
+  { codemodFailure: 'malformed', said: 'cannot read reply' },
+  { codemodFailure: 'extra-file', said: 'missing none; extra ../../extra.ts' },
+  {
+    codemodFailure: 'no-files',
+    said: 'missing Menu.tsx; extra none',
+  },
+] as const
 
 test.concurrent.each(badReplies)(
-  'PRD-009 names the codemod after a bad reply: %s',
-  async (codemodFailure) => {
+  'PRD-009 names the codemod after a bad reply: $codemodFailure',
+  async ({ codemodFailure, said }) => {
     await using project = await createProject({
       files,
       packageManager: {
@@ -172,6 +181,7 @@ test.concurrent.each(badReplies)(
 
     expect(result.exitCode).not.toBe(0)
     expect(result.stderr).toContain('rewrite-relative-imports')
+    expect(result.stderr).toContain(said)
     expect(await project.readTree('.')).toEqual(files)
   },
 )

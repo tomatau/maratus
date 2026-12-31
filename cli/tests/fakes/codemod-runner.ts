@@ -4,7 +4,12 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { record } from './state'
 
-export type CodemodFailure = 'failure' | 'malformed' | 'extra-file'
+export type CodemodFailure =
+  | 'failure'
+  | 'failure-on-stdout'
+  | 'malformed'
+  | 'extra-file'
+  | 'no-files'
 
 export async function runCodemodRunner(state: string, args: string[]) {
   const [requestPath = ''] = args
@@ -31,6 +36,10 @@ export async function runCodemodRunner(state: string, args: string[]) {
     console.error('the fake codemod refused its input')
     process.exit(1)
   }
+  if (codemodFailure === 'failure-on-stdout') {
+    console.log('the fake codemod explained on stdout')
+    process.exit(1)
+  }
   if (codemodFailure === 'malformed') {
     process.stdout.write('not JSON')
     return
@@ -38,11 +47,15 @@ export async function runCodemodRunner(state: string, args: string[]) {
 
   const reply = isDeepStrictEqual(request, codemodExchange?.request)
     ? codemodExchange!.reply
-    : {
-        files:
-          codemodFailure === 'extra-file'
-            ? [...request.files, { path: '../../extra.ts', sourceText: '' }]
-            : request.files,
-      }
+    : { files: replied(request.files, codemodFailure) }
   process.stdout.write(JSON.stringify(reply))
+}
+
+function replied(files: object[], failure?: CodemodFailure) {
+  if (failure === 'no-files') {
+    return []
+  }
+  return failure === 'extra-file'
+    ? [...files, { path: '../../extra.ts', sourceText: '' }]
+    : files
 }

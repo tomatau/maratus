@@ -3,6 +3,7 @@
 use crate::config::FileNaming;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -52,26 +53,49 @@ pub struct Reply {
   files: Vec<SourceFile>,
 }
 
+/// How a reply's paths differ from the request's.
+#[derive(Debug)]
+pub struct Mismatch {
+  missing: Vec<String>,
+  /// Paths not requested, or answered again.
+  extra: Vec<String>,
+}
+
+impl fmt::Display for Mismatch {
+  fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+    let listed = |paths: &[String]| match paths {
+      [] => "none".to_owned(),
+      paths => paths.join(", "),
+    };
+    let (missing, extra) = (listed(&self.missing), listed(&self.extra));
+    write!(formatter, "missing {missing}; extra {extra}")
+  }
+}
+
 impl Reply {
   /// The text of each file, when the reply holds exactly those of `request`.
   pub fn answering(
     self,
     request: &Request<'_>,
-  ) -> Option<BTreeMap<String, String>> {
-    let expected: BTreeSet<_> = request
+  ) -> Result<BTreeMap<String, String>, Mismatch> {
+    let mut unanswered: BTreeSet<_> = request
       .files
       .iter()
       .map(|file| file.path.as_str())
       .collect();
-    let count = self.files.len();
-    let files: BTreeMap<_, _> = self
-      .files
-      .into_iter()
-      .map(|file| (file.path, file.source_text))
-      .collect();
-    let exact = count == expected.len()
-      && files.len() == expected.len()
-      && files.keys().all(|path| expected.contains(path.as_str()));
-    exact.then_some(files)
+    let mut files = BTreeMap::new();
+    let mut extra = Vec::new();
+    for file in self.files {
+      if unanswered.remove(file.path.as_str()) {
+        files.insert(file.path, file.source_text);
+      } else {
+        extra.push(file.path);
+      }
+    }
+    if unanswered.is_empty() && extra.is_empty() {
+      return Ok(files);
+    }
+    let missing = unanswered.into_iter().map(str::to_owned).collect();
+    Err(Mismatch { missing, extra })
   }
 }

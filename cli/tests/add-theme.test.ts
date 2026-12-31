@@ -172,26 +172,31 @@ test.concurrent('PRD-015 writes no theme file for components without tokens', as
 const unusable = [
   {
     name: 'no block',
+    said: 'and has 0',
     style: 'css-files',
     theme: ':root { --ara-color: red; }\n',
   },
   {
     name: "another style's block",
+    said: 'and has 0',
     style: 'css-modules',
     theme: '@theme inline {\n}\n',
   },
   {
     name: 'two blocks',
+    said: 'and has 2',
     style: 'tailwind-css',
     theme: '@theme inline {\n}\n@theme inline {\n}\n',
   },
   {
     name: 'a block only in a comment',
+    said: 'and has 0',
     style: 'tailwind-css',
     theme: '/* @theme inline {} */\n',
   },
   {
     name: 'an unclosed block',
+    said: 'braces do not pair',
     style: 'tailwind-css',
     theme: '@theme inline {\n',
   },
@@ -199,13 +204,14 @@ const unusable = [
 
 test.concurrent.each(unusable)(
   'PRD-016 stops at a theme file with $name, before any change',
-  async ({ style, theme }) => {
+  async ({ style, theme, said }) => {
     await using project = await projectWith(style, theme)
 
     const result = await project.run('add', 'menu')
 
     expect(result.exitCode).not.toBe(0)
     expect(result.stderr).toContain('maratus-theme.css')
+    expect(result.stderr).toContain(said)
     expect(Object.keys(await project.readTree('.')).sort()).toEqual([
       'maratus.json',
       themePath,
