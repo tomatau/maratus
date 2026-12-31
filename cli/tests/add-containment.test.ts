@@ -52,17 +52,17 @@ async function everything(project: Project) {
   )
 }
 
-/** A registry whose manifest lists a component by a name that climbs out. */
-function climbingName(name: string) {
+/** A registry whose manifest has `entry` under `name` in one of its groups. */
+function listing(
+  group: 'components' | 'codemods',
+  name: string,
+  entry: object,
+) {
   const registry = menu()
   const manifest = JSON.parse(
     registry['@maratus/manifest']!.files!['dist/index.json']!,
   )
-  manifest.components[name] = {
-    name,
-    package: `@maratus-registry/${name}`,
-    version: '1.0.0',
-  }
+  manifest[group][name] = { version: '1.0.0', ...entry }
   registry['@maratus/manifest']!.files!['dist/index.json'] =
     JSON.stringify(manifest)
   return registry
@@ -117,11 +117,26 @@ const hostile: Array<{
   {
     sends: 'a manifest name with ..',
     add: '../../../evil',
-    scenario: { registry: climbingName('../../../evil') },
+    scenario: {
+      registry: listing('components', '../../../evil', {
+        package: '@maratus-registry/../../../evil',
+      }),
+    },
     said: "invalid package '@maratus-registry/../../../evil' in @maratus/manifest",
     // The manifest's alone.
     installs: 1,
   },
+  ...['@maratus-codemod/..', '@maratus-registry/menu'].map((name) => ({
+    sends: `the codemod package ${name}`,
+    scenario: {
+      registry: listing('codemods', 'rewrite-relative-imports', {
+        package: name,
+        exportName: 'rewriteRelativeImports',
+      }),
+    },
+    said: `invalid codemod package '${name}' in @maratus/manifest`,
+    installs: 1,
+  })),
   ...['@maratus-lib/..', '@maratus-registry/../../evil'].map((name) => ({
     sends: `the dependency ${name}`,
     scenario: { registry: declaring(name) },
