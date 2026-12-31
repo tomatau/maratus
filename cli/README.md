@@ -6,8 +6,8 @@ Sets up Maratus in a project, and copies components into it.
 - Where code goes: [docs/architecture.md](docs/architecture.md)
 - How it is tested: [docs/test-design.md](docs/test-design.md)
 
-`just cli-build` builds it, and `just cli-test` tests it. `just cli-lint` lints it, and
-`just cli-format` formats it.
+`just cli-build` builds it, and `just cli-test` tests it. `just cli-lint` lints it,
+`just cli-format` formats it, and `just cli-format-check` checks the formatting.
 
 The npm package `@maratus/cli` wraps one binary for each platform: macOS arm64, Linux x64, and
 Windows x64. CI builds each once, then tests, smoke tests, and publishes that build.
