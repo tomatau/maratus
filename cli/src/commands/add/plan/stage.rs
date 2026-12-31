@@ -8,13 +8,15 @@ use crate::commands::add::{
 use crate::config::FileNaming;
 use crate::domains::{
   imports,
-  package::{PackageName, PackagePath},
+  package::PackagePath,
   placement::{self, Placement, ProjectPath},
 };
 use crate::utils::files;
-use std::collections::BTreeMap;
 
-pub type Staged<'a> = BTreeMap<PackageName, Vec<StagedFile<'a>>>;
+pub struct StagedPackage<'a> {
+  pub package: &'a FetchedPackage,
+  pub files: Vec<StagedFile<'a>>,
+}
 
 pub struct StagedFile<'a> {
   pub source: &'a PackagePath,
@@ -38,25 +40,27 @@ impl StagedFile<'_> {
   }
 }
 
-/// Fails unless every file can be written where it belongs.
+/// Each package by name. Fails unless every file can be written where it
+/// belongs.
 pub fn stage<'a>(
   input: &'a Input,
   placement: &Placement<'_>,
-) -> Result<Staged<'a>, AddError> {
+) -> Result<Vec<StagedPackage<'a>>, AddError> {
   files::check_destination(&input.config_folder, &input.record_file)?;
-  let mut staged = BTreeMap::new();
+  let mut staged = Vec::new();
   for package in &input.packages {
-    let entries = stage_package(placement, package)?;
-    for file in &entries {
+    let files = stage_package(placement, package)?;
+    for file in &files {
       let root = placement.package_root(package.name.kind());
       files::check_destination(root, file.destination.path())?;
     }
-    staged.insert(package.name.clone(), entries);
+    staged.push(StagedPackage { package, files });
   }
+  staged.sort_by_key(|one| &one.package.name);
   placement::check_distinct(
     staged
-      .values()
-      .flatten()
+      .iter()
+      .flat_map(|one| &one.files)
       .map(|file| file.destination.path()),
   )?;
   Ok(staged)

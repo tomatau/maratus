@@ -1,4 +1,4 @@
-use super::stage::Staged;
+use super::stage::StagedPackage;
 use crate::clients::package_manager::PackageManager;
 use crate::commands::add::{AddError, gather::Input};
 use crate::domains::{imports, package::Additions};
@@ -12,17 +12,17 @@ pub struct Install {
 /// Checks imports in either mode; only npm projects need an install.
 pub fn packages(
   input: &Input,
-  staged: &Staged<'_>,
+  staged: &[StagedPackage<'_>],
 ) -> Result<Option<Install>, AddError> {
   let written = staged
-    .values()
-    .flatten()
+    .iter()
+    .flat_map(|one| &one.files)
     .map(|file| file.destination.path())
     .collect();
   let mut install =
     input.manager.map(|manager| (manager, Additions::default()));
-  for package in &input.packages {
-    for file in &staged[&package.name] {
+  for StagedPackage { package, files } in staged {
+    for file in files {
       let Some(text) = file.script() else {
         continue;
       };

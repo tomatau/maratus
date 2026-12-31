@@ -7,7 +7,7 @@ use crate::clients::codemods::{Options, SourceFile};
 use crate::commands::add::{
   AddError,
   gather::{FetchedPackage, Input},
-  plan::stage::{Body, Staged, StagedFile},
+  plan::stage::{Body, StagedFile, StagedPackage},
 };
 use crate::domains::{
   imports,
@@ -26,9 +26,9 @@ pub fn rewrite(
   input: &Input,
   project: &Path,
   placement: &Placement<'_>,
-  staged: &mut Staged<'_>,
+  staged: &mut [StagedPackage<'_>],
 ) -> Result<(), AddError> {
-  let (used, scripts) = importers(input, staged)?;
+  let (used, scripts) = importers(staged)?;
   if scripts.is_empty() {
     return Ok(());
   }
@@ -54,18 +54,12 @@ pub fn rewrite(
 }
 
 fn importers<'a, 'b>(
-  input: &Input,
-  staged: &'a mut Staged<'b>,
+  staged: &'a mut [StagedPackage<'b>],
 ) -> Result<Importers<'a, 'b>, AddError> {
   let mut used_packages = BTreeSet::new();
   let mut scripts = Vec::new();
-  let fetched: BTreeMap<_, _> = input
-    .packages
-    .iter()
-    .map(|package| (&package.name, package))
-    .collect();
-  for (name, files) in staged {
-    let available = imported_names(fetched[name])?;
+  for StagedPackage { package, files } in staged {
+    let available = imported_names(package)?;
     for file in files {
       let Some(text) = file.script() else {
         continue;

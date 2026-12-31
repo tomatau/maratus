@@ -1,4 +1,4 @@
-use super::stage::{Body, Staged};
+use super::stage::{Body, StagedPackage};
 use crate::commands::add::{AddError, gather::Input};
 use crate::domains::{
   change::{self, Change, ChangeError, Planned},
@@ -13,7 +13,7 @@ pub fn settle(
   project: &Path,
   input: &Input,
   mut record: Record,
-  staged: Staged<'_>,
+  staged: Vec<StagedPackage<'_>>,
   overwrite: bool,
 ) -> Result<Change, AddError> {
   let files = planned(staged)?;
@@ -30,11 +30,11 @@ pub fn settle(
 }
 
 /// The files to settle, each with what the project holds in its place.
-fn planned(staged: Staged<'_>) -> Result<Vec<Planned>, AddError> {
+fn planned(staged: Vec<StagedPackage<'_>>) -> Result<Vec<Planned>, AddError> {
   staged
     .into_iter()
-    .flat_map(|(name, files)| {
-      let package = name.installed_as();
+    .flat_map(|StagedPackage { package, files }| {
+      let package = package.name.installed_as();
       files.into_iter().map(move |file| (package.clone(), file))
     })
     .map(|(package, file)| {

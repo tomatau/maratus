@@ -3,7 +3,7 @@
 mod internal;
 mod relative;
 
-use super::{PlanError, stage::Staged};
+use super::{PlanError, stage::StagedPackage};
 use crate::commands::add::{AddError, gather::Input};
 use crate::domains::placement::Placement;
 use crate::utils::{paths::slash, process::Runner};
@@ -14,7 +14,7 @@ pub fn rewrite(
   project: &Path,
   input: &Input,
   placement: &Placement<'_>,
-  staged: &mut Staged<'_>,
+  staged: &mut [StagedPackage<'_>],
 ) -> Result<(), AddError> {
   relative::rewrite(
     runner,
