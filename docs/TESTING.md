@@ -2,12 +2,11 @@
 
 ## Local Commands
 
-- `just test` runs package-level functional test tasks.
+- `just test` runs package-level functional tests. The CLI's run its built binary in temporary projects.
+  Set `MARATUS_BIN` to an absolute path to judge another binary.
 - `just test-unit` runs package-level unit test tasks.
-- `just cli-test` builds the Rust CLI and runs the functional tests in `cli/tests` against it.
-  Set `MARATUS_BIN` and run `bun test ./tests` from `cli` to judge another binary.
-- `just cli-test-system` builds the CLI and workspace artefacts, then installs and checks every component.
-  To use another built binary and existing artefacts, set `MARATUS_BIN` and run `bun test ./system-tests` from `cli`.
+- `just test-contract` runs contract tests, in `*.contract.test.ts` files: both sides of a boundary check the same cases in `contracts/`.
+- `just test-system` builds the CLI and workspace artefacts, then installs and checks every component.
 - `just typecheck` runs package-level type checks with `bun check`, including type test files.
 - `just traceability` checks that every current requirement is cited by a test.
 
@@ -41,8 +40,9 @@
 
 - `test-unit` runs Moon `:test-unit` tasks.
 - `test-functional` runs Moon `:test` tasks and executes Cypress component tests.
-- `test-cli` runs the CLI functional tests against the built binary on every published platform.
-- `test-cli-system` checks all installed components on Linux and gates stable publishing.
+- `test-functional-platforms` runs the CLI's functional tests against the built binary on every published platform.
+- `test-contract` runs Moon `:test-contract` tasks on the same platforms.
+- `test-system` runs Moon `:test-system` tasks. It checks all installed components on Linux and gates stable publishing.
 - `cli-smoke` validates the packaged CLI after CLI artefacts build.
 - `consumer-smoke` adds components to a new project with the published CLI, once for each
   package manager. `.github/workflows/_consumer-smoke.sh` holds its steps.
@@ -55,6 +55,7 @@
 
 - `ci-context` computes affected flags before the test workflows start.
 - `test-unit` and `test-functional` only run when their task family is affected.
-- `test-cli` and `cli-smoke` only run when CLI changes are affected.
-- `test-cli-system` runs only on `main`, when its inputs change or stable publishing is due.
+- `test-functional-platforms` and `cli-smoke` only run when CLI changes are affected.
+- `test-contract` also runs when only its own inputs change.
+- `test-system` runs only on `main`, when its inputs change or stable publishing is due.
 - `consumer-smoke` runs after every successful publish. PR runs cover npm and pnpm. Stable releases cover npm, pnpm, Bun, Yarn 1, Yarn 4, and Deno, and check that components bundle and match the latest versions, because PR runs install the stable manifest.

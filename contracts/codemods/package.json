@@ -1,5 +1,5 @@
 {
-  "name": "@maratus/codemod-contract",
+  "name": "@maratus-contract/codemods",
   "private": true,
   "scripts": {
     "lint": "oxlint .",

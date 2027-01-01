@@ -6,7 +6,7 @@ Sets up Maratus in a project, and copies components into it.
 - Where code goes: [docs/architecture.md](docs/architecture.md)
 - How it is tested: [docs/test-design.md](docs/test-design.md)
 
-`just cli-build` builds it, and `just cli-test` tests it. `just cli-lint` lints it,
+`just cli-build` builds it, and `just test cli` tests it. `just cli-lint` lints it,
 `just cli-format` formats it, `just cli-format-check` checks the formatting, and
 `just cli-typecheck` checks the types of the tests.
 

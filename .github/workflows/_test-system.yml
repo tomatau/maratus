@@ -1,4 +1,4 @@
-name: _Test CLI System
+name: _Test System
 
 on:
   workflow_call:
@@ -10,7 +10,7 @@ env:
   PROTO_BUILTIN_REGISTRY_NAMESPACE: titon
 
 jobs:
-  test-cli-system:
+  test-system:
     runs-on: ubuntu-latest
 
     defaults:
@@ -44,11 +44,7 @@ jobs:
         run: moon run manifest:build codemod-runner:build 'codemods/*:build' --force
 
       - name: Build the Rust CLI
-        run: cargo build --release --locked --manifest-path cli/Cargo.toml
+        run: moon run cli:build
 
-      # Run from `cli`, so the root bunfig's DOM preload does not apply.
-      - name: Check all installed components
-        working-directory: cli
-        env:
-          MARATUS_BIN: target/release/maratus
-        run: bun test ./system-tests
+      - name: Run system tests
+        run: moon run :test-system

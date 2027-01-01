@@ -49,7 +49,7 @@ workspaces:
 
   contracts:
     path: contracts
-    scope: "@maratus/"
+    scope: "@maratus-contract/"
     description: Agreed files that both sides of a boundary test themselves against.
     artifactTypes:
       - source

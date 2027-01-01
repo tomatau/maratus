@@ -13,9 +13,9 @@ on:
       cli_affected:
         description: Whether CLI smoke should run
         value: ${{ jobs.ci-context.outputs.cli_affected }}
-      cli_system_affected:
-        description: Whether inputs to the CLI system suite changed
-        value: ${{ jobs.ci-context.outputs.cli_system_affected }}
+      test_system_affected:
+        description: Whether inputs to the system tests changed
+        value: ${{ jobs.ci-context.outputs.test_system_affected }}
       manifest_affected:
         description: Whether the manifest package is affected
         value: ${{ jobs.ci-context.outputs.manifest_affected }}
@@ -25,6 +25,9 @@ on:
       test_affected:
         description: Whether any functional test tasks are affected
         value: ${{ jobs.ci-context.outputs.test_affected }}
+      test_contract_affected:
+        description: Whether any contract test tasks are affected
+        value: ${{ jobs.ci-context.outputs.test_contract_affected }}
       test_unit_affected:
         description: Whether any unit test tasks are affected
         value: ${{ jobs.ci-context.outputs.test_unit_affected }}
@@ -43,8 +46,9 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       cli_affected: ${{ steps.cli_affected.outputs.value }}
-      cli_system_affected: ${{ steps.cli_system_affected.outputs.value }}
+      test_system_affected: ${{ steps.test_system_affected.outputs.value }}
       test_affected: ${{ steps.test_affected.outputs.value }}
+      test_contract_affected: ${{ steps.test_contract_affected.outputs.value }}
       test_unit_affected: ${{ steps.test_unit_affected.outputs.value }}
       manifest_affected: ${{ steps.manifest_affected.outputs.value }}
       manifest_changed: ${{ steps.manifest_changed.outputs.value }}
@@ -88,8 +92,8 @@ jobs:
             echo "value=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Detect CLI system test input changes
-        id: cli_system_affected
+      - name: Detect system test input changes
+        id: test_system_affected
         env:
           BASE_SHA: ${{ inputs.base-sha }}
           HEAD_SHA: ${{ inputs.head-sha }}
@@ -97,7 +101,7 @@ jobs:
           if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- \
             cli components lib codemods registry packages tools \
             repo.yml bun.lock package.json .prototools .moon .oxfmtrc.json justfile \
-            .github/actions/setup-rust .github/workflows/_test-cli-system.yml \
+            .github/actions/setup-rust .github/workflows/_test-system.yml \
             .github/workflows/main.on-push.yml .github/workflows/_ci-context.yml
           then
             echo "value=false" >> "$GITHUB_OUTPUT"
@@ -113,7 +117,22 @@ jobs:
         run: |
           affected=$(moon query tasks --affected --id test)
 
-          if jq -e '[.tasks[] | select(has("test"))] | length > 0' <<<"$affected" >/dev/null
+          if jq -e '[.tasks[].test | select(. and .options.runInCI != false)] | length > 0' <<<"$affected" >/dev/null
+          then
+            echo "value=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Detect affected contract tests
+        id: test_contract_affected
+        env:
+          MOON_BASE: ${{ inputs.base-sha }}
+          MOON_HEAD: ${{ inputs.head-sha }}
+        run: |
+          affected=$(moon query tasks --affected --id test-contract)
+
+          if jq -e '[.tasks[] | select(has("test-contract"))] | length > 0' <<<"$affected" >/dev/null
           then
             echo "value=true" >> "$GITHUB_OUTPUT"
           else

@@ -1,6 +1,6 @@
 tasks:
-  test-unit:
-    command: 'bun run test:unit'
+  test-contract:
+    command: 'bun run test:contract'
     inputs:
       - '**/*'
       - '@group(codemod-contract)'

@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "cargo build --release --locked",
-    "test:functional": "MARATUS_BIN=target/release/maratus bun test ./tests",
-    "test:system": "MARATUS_BIN=target/release/maratus bun test ./system-tests",
+    "test": "bun test --max-concurrency 8 --path-ignore-patterns '**/*.contract.test.ts' ./tests",
+    "test:contract": "bun test .contract.test.ts",
+    "test:system": "bun test ./system-tests",
     "typecheck": "bun check",
     "lint": "oxlint . && cargo clippy --all-targets --locked -- -D warnings",
     "format": "oxfmt --write . && cargo fmt",

@@ -1,8 +1,9 @@
 // surface: maratus-add
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { readRepoContext } from '@maratus/utils'
+import { binaryUnderTest } from '../tests/harness/project'
 import { checkImports } from './imports'
 
 const { repoConfig, repoRoot } = await readRepoContext(import.meta.url)
@@ -41,9 +42,6 @@ const TSCONFIG = {
 test.each(CONFIGS)(
   'SYS-002 all components typecheck with $style',
   async ({ style, layout, naming }) => {
-    const binary = process.env.MARATUS_BIN
-    if (!binary)
-      throw new Error('set MARATUS_BIN to the maratus binary under test')
     const { components } = await Bun.file(MANIFEST).json()
     const names = Object.keys(components)
     await mkdir(TMP, { recursive: true })
@@ -62,7 +60,7 @@ test.each(CONFIGS)(
           componentsDir: 'components',
         }),
       )
-      await run([resolve(binary), '-c', config, 'add', ...names])
+      await run([binaryUnderTest(), '-c', config, 'add', ...names])
       const record = await Bun.file(
         join(project, 'maratus-components.json'),
       ).json()

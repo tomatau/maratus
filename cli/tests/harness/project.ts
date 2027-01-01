@@ -19,12 +19,10 @@ import { installWrapper } from './wrapper'
 // The package managers, and a formatter.
 const onPath = ['bun', 'deno', 'npm', 'pnpm', 'yarn', 'path-format']
 
+const LOCAL_BUILD = 'target/release/maratus'
+
 export function binaryUnderTest() {
-  const binary = process.env.MARATUS_BIN
-  if (!binary) {
-    throw new Error('set MARATUS_BIN to the maratus binary under test')
-  }
-  return resolve(binary)
+  return resolve(process.env.MARATUS_BIN ?? LOCAL_BUILD)
 }
 
 /**
@@ -76,6 +74,7 @@ export async function createProject({
     MARATUS_CONFIG_FILE: undefined,
     NO_COLOR: undefined,
     FORCE_COLOR: undefined,
+    CLICOLOR: undefined,
     CLICOLOR_FORCE: undefined,
     TMPDIR: temp,
     TMP: temp,

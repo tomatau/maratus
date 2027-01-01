@@ -30,8 +30,8 @@ language. `MARATUS_BIN` names the binary under test.
   declarations do not prove the files exist. It runs from the repository root in local
   workspace mode, so no package manager is needed during installation. This runs in its
   own job on `main`, and a failure blocks the stable publish.
-- **Contract, in pull requests:** see below.
-- **Functional, most tests:** Bun tests, one table per behaviour, run concurrently, with
+- **Contract:** `just test-contract` runs both sides. See below.
+- **Functional, most tests:** `just test cli` runs them. Bun tests, one table per behaviour, run concurrently, with
   fake codemods.
 - **Unit:** none planned. A table earns a place only for an algorithm whose cases are
   hard to see through `add`.

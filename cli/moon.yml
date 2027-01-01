@@ -1,5 +1,5 @@
 dependsOn:
-  - 'codemod-contract'
+  - 'contracts/codemods'
   - 'codemod-runner'
   - 'codemods/rewrite-internal-imports'
   - 'codemods/rewrite-relative-imports'
@@ -7,3 +7,33 @@ dependsOn:
 toolchains:
   javascript:
     syncProjectWorkspaceDependencies: false
+
+# Each entry repeats its script's command, or Moon would run nothing.
+tasks:
+  # A cached result would hide a missing or stale binary.
+  build:
+    command: 'bun run build'
+    options:
+      cache: false
+  # Its own CI job runs it on every platform, against the binary that ships.
+  test:
+    command: 'bun run test'
+    options:
+      cache: false
+      runInCI: false
+  test-contract:
+    command: 'bun run test:contract'
+    options:
+      cache: false
+  test-system:
+    command: 'bun run test:system'
+    options:
+      cache: false
+  lint:
+    command: 'bun run lint'
+  format:
+    command: 'bun run format'
+    options:
+      runInCI: false
+  format-check:
+    command: 'bun run format:check'

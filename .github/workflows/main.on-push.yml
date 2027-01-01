@@ -44,7 +44,11 @@ jobs:
 
   build-cli:
     needs: ci-context
-    if: ${{ needs.ci-context.outputs.cli_affected == 'true' }}
+    if: >-
+      ${{
+        needs.ci-context.outputs.cli_affected == 'true' ||
+        needs.ci-context.outputs.test_contract_affected == 'true'
+      }}
     uses: ./.github/workflows/_build-cli.yml
     with:
       cli-platform-matrix: ${{ needs.ci-context.outputs.cli_platform_matrix }}
@@ -58,22 +62,35 @@ jobs:
       }}
     uses: ./.github/workflows/_build-manifest.yml
 
-  test-cli:
+  test-functional-platforms:
     needs: [ci-context, build-cli]
     if: ${{ needs.ci-context.outputs.cli_affected == 'true' }}
-    uses: ./.github/workflows/_test-cli.yml
+    uses: ./.github/workflows/_test-on-platforms.yml
     with:
       cli-platform-matrix: ${{ needs.ci-context.outputs.cli_platform_matrix }}
+      target: 'cli:test'
 
-  test-cli-system:
+  test-contract:
+    needs: [ci-context, build-cli]
+    if: >-
+      ${{
+        needs.ci-context.outputs.cli_affected == 'true' ||
+        needs.ci-context.outputs.test_contract_affected == 'true'
+      }}
+    uses: ./.github/workflows/_test-on-platforms.yml
+    with:
+      cli-platform-matrix: ${{ needs.ci-context.outputs.cli_platform_matrix }}
+      target: ':test-contract'
+
+  test-system:
     needs: ci-context
     if: >-
       ${{
-        needs.ci-context.outputs.cli_system_affected == 'true' ||
+        needs.ci-context.outputs.test_system_affected == 'true' ||
         needs.ci-context.outputs.cli_affected == 'true' ||
         needs.ci-context.outputs.manifest_affected == 'true'
       }}
-    uses: ./.github/workflows/_test-cli-system.yml
+    uses: ./.github/workflows/_test-system.yml
 
   cli-smoke:
     needs:
@@ -81,7 +98,8 @@ jobs:
       - build-cli
       - test-unit
       - test-functional
-      - test-cli
+      - test-functional-platforms
+      - test-contract
     if: >-
       ${{
         always() &&
@@ -89,7 +107,8 @@ jobs:
         contains(fromJson('["success","skipped"]'), needs.build-cli.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-unit.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-functional.result) &&
-        contains(fromJson('["success","skipped"]'), needs.test-cli.result)
+        contains(fromJson('["success","skipped"]'), needs.test-functional-platforms.result) &&
+        contains(fromJson('["success","skipped"]'), needs.test-contract.result)
       }}
     uses: ./.github/workflows/_cli-smoke.yml
     with:
@@ -103,8 +122,9 @@ jobs:
       - lint-format
       - test-unit
       - test-functional
-      - test-cli
-      - test-cli-system
+      - test-functional-platforms
+      - test-contract
+      - test-system
       - cli-smoke
     if: >-
       ${{
@@ -118,8 +138,9 @@ jobs:
         contains(fromJson('["success","skipped"]'), needs.lint-format.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-unit.result) &&
         contains(fromJson('["success","skipped"]'), needs.test-functional.result) &&
-        contains(fromJson('["success","skipped"]'), needs.test-cli.result) &&
-        needs.test-cli-system.result == 'success' &&
+        contains(fromJson('["success","skipped"]'), needs.test-functional-platforms.result) &&
+        contains(fromJson('["success","skipped"]'), needs.test-contract.result) &&
+        needs.test-system.result == 'success' &&
         contains(fromJson('["success","skipped"]'), needs.cli-smoke.result)
       }}
     uses: ./.github/workflows/_npm-publish-stable.yml
