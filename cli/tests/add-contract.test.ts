@@ -48,8 +48,8 @@ test.concurrent.each(cases)(
     const reply: { files: SourceFile[] } = await read('reply.json')
     const [dependency] = request.options.packages ?? []
 
-    // `menu` holds the request's files, and needs the package they import.
-    const menu: FakePackage = {
+    // It holds the request's files, and needs the package they import.
+    const stub: FakePackage = {
       version: '1.0.0',
       files: Object.fromEntries(
         request.files.map(({ path, sourceText }) => [
@@ -58,7 +58,7 @@ test.concurrent.each(cases)(
         ]),
       ),
     }
-    const components: Record<string, FakePackage> = { menu }
+    const components: Record<string, FakePackage> = { 'stub-component': stub }
     const libs: Record<string, FakePackage> = {}
     if (dependency) {
       const isComponent = !!dependency.importPackageName
@@ -71,7 +71,7 @@ test.concurrent.each(cases)(
         ]),
       )
       const scope = isComponent ? '@maratus-registry' : '@maratus-lib'
-      menu.dependencies = { [`${scope}/${dependency.packageName}`]: '1.0.0' }
+      stub.dependencies = { [`${scope}/${dependency.packageName}`]: '1.0.0' }
       const group = isComponent ? components : libs
       group[dependency.packageName] = {
         version: '1.0.0',
@@ -98,15 +98,17 @@ test.concurrent.each(cases)(
       },
     })
 
-    expect(await project.run('add', 'menu')).toMatchObject({ exitCode: 0 })
+    expect(await project.run('add', 'stub-component')).toMatchObject({
+      exitCode: 0,
+    })
 
     const runs = await project.records('codemod-runner')
     expect(runs.map((run) => run.request)).toContainEqual(request)
-    const written = await project.readTree('src/components/menu')
+    const written = await project.readTree('src/components/stub-component')
     for (const { path, sourceText } of reply.files) {
       const renamed = request.options.files?.find((file) => file.path === path)
       const destination = renamed
-        ? `src/components/menu/${renamed.rewrittenPath}`
+        ? `src/components/stub-component/${renamed.rewrittenPath}`
         : path
       expect(written[destination]).toBe(sourceText)
     }

@@ -1,12 +1,12 @@
 {
   "files": [
     {
-      "path": "Menu.tsx",
-      "sourceText": "import type { MenuProps } from './menu-props'\nexport function Menu(_props: MenuProps) {\n  return null\n}\n"
+      "path": "StubComponent.tsx",
+      "sourceText": "import type { StubProps } from './stub-props'\nexport function StubComponent(_props: StubProps) {\n  return null\n}\n"
     },
     {
-      "path": "MenuProps.ts",
-      "sourceText": "export type MenuProps = { open: boolean }\n"
+      "path": "StubProps.ts",
+      "sourceText": "export type StubProps = { open: boolean }\n"
     }
   ]
 }

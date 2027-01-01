@@ -1,12 +1,12 @@
 {
   "files": [
     {
-      "path": "Menu.tsx",
-      "sourceText": "import { MenuItem } from './MenuItem'\nexport function Menu() {\n  return MenuItem()\n}\n"
+      "path": "StubComponent.tsx",
+      "sourceText": "import { StubItem } from './StubItem'\nexport function StubComponent() {\n  return StubItem()\n}\n"
     },
     {
-      "path": "MenuItem.tsx",
-      "sourceText": "export function MenuItem() {\n  return null\n}\n"
+      "path": "StubItem.tsx",
+      "sourceText": "export function StubItem() {\n  return null\n}\n"
     }
   ]
 }

@@ -3,16 +3,16 @@
   "codemodExportName": "rewriteInternalPackageImports",
   "files": [
     {
-      "path": "src/components/menu/Menu.tsx",
-      "sourceText": "import { useFocusRing } from '@maratus-lib/focus-ring'\nimport type { FocusRingOptions } from '@maratus-lib/focus-ring'\n"
+      "path": "src/components/stub-component/StubComponent.tsx",
+      "sourceText": "import { useStubLib } from '@maratus-lib/stub-lib'\nimport type { StubLibOptions } from '@maratus-lib/stub-lib'\n"
     }
   ],
   "options": {
     "packages": [
       {
-        "packageName": "focus-ring",
-        "sourceDir": "packages/focus-ring/src",
-        "destinationDir": "src/lib/focus-ring",
+        "packageName": "stub-lib",
+        "sourceDir": "packages/stub-lib/src",
+        "destinationDir": "src/lib/stub-lib",
         "barrel": false,
         "fileNames": { "lib": "kebab-case" }
       }

@@ -3,25 +3,25 @@
   "codemodExportName": "rewriteRelativeImports",
   "files": [
     {
-      "path": "Menu.tsx",
-      "sourceText": "import type { MenuProps } from './MenuProps'\nexport function Menu(_props: MenuProps) {\n  return null\n}\n"
+      "path": "StubComponent.tsx",
+      "sourceText": "import type { StubProps } from './StubProps'\nexport function StubComponent(_props: StubProps) {\n  return null\n}\n"
     },
     {
-      "path": "MenuProps.ts",
-      "sourceText": "export type MenuProps = { open: boolean }\n"
+      "path": "StubProps.ts",
+      "sourceText": "export type StubProps = { open: boolean }\n"
     }
   ],
   "options": {
     "files": [
       {
-        "path": "Menu.tsx",
+        "path": "StubComponent.tsx",
         "fileNameKind": "kebab-case",
-        "rewrittenPath": "menu.tsx"
+        "rewrittenPath": "stub-component.tsx"
       },
       {
-        "path": "MenuProps.ts",
+        "path": "StubProps.ts",
         "fileNameKind": "kebab-case",
-        "rewrittenPath": "menu-props.ts"
+        "rewrittenPath": "stub-props.ts"
       }
     ]
   }
