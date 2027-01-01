@@ -1,8 +1,8 @@
 {
   "files": [
     {
-      "path": "src/components/menu/Menu.tsx",
-      "sourceText": "import { useFocusRing } from '../../lib/focus-ring/use-focus-ring'\nimport type { FocusRingOptions } from '../../lib/focus-ring/focus-ring-options'\n"
+      "path": "src/components/stub-component/StubComponent.tsx",
+      "sourceText": "import { useStubLib } from '../../lib/stub-lib/use-stub-lib'\nimport type { StubLibOptions } from '../../lib/stub-lib/stub-lib-options'\n"
     }
   ]
 }

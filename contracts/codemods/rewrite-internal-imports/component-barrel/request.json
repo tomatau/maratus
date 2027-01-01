@@ -3,17 +3,17 @@
   "codemodExportName": "rewriteInternalPackageImports",
   "files": [
     {
-      "path": "src/components/menu/Menu.tsx",
-      "sourceText": "import { MenuItem } from '@maratus-component/menu-item'\n"
+      "path": "src/components/stub-component/StubComponent.tsx",
+      "sourceText": "import { StubItem } from '@maratus-component/stub-item'\n"
     }
   ],
   "options": {
     "packages": [
       {
-        "packageName": "menu-item",
-        "importPackageName": "@maratus-component/menu-item",
-        "sourceDir": "packages/menu-item/css-files",
-        "destinationDir": "src/components/menu-item",
+        "packageName": "stub-item",
+        "importPackageName": "@maratus-component/stub-item",
+        "sourceDir": "packages/stub-item/css-files",
+        "destinationDir": "src/components/stub-item",
         "barrel": true,
         "fileNames": { "components": "match-export", "hooks": "kebab-case" }
       }

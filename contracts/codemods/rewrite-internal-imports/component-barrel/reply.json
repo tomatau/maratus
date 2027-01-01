@@ -1,8 +1,8 @@
 {
   "files": [
     {
-      "path": "src/components/menu/Menu.tsx",
-      "sourceText": "import { MenuItem } from '../menu-item'\n"
+      "path": "src/components/stub-component/StubComponent.tsx",
+      "sourceText": "import { StubItem } from '../stub-item'\n"
     }
   ]
 }
