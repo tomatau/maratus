@@ -1,5 +1,18 @@
 # @maratus-codemod/rewrite-internal-imports
 
+## 0.2.0
+
+### Minor Changes
+
+- 321f005: Internal imports now rewrite in full or fail. Missing exports, including default exports, and namespace or side-effect imports without a barrel report the import and its file. The runner prints that message on stderr without a stack trace.
+
+  Use `rewriteInternalPackageImports` to rewrite imports from package folders. The unused `rewriteInternalImports` and `resolveInternalImportTargets` exports have been removed.
+
+### Patch Changes
+
+- Updated dependencies [321f005]
+  - @maratus/codemod-runner@0.1.2
+
 ## 0.1.6
 
 ### Patch Changes

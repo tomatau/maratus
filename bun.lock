@@ -22,9 +22,9 @@
     },
     "codemods/rewrite-internal-imports": {
       "name": "@maratus-codemod/rewrite-internal-imports",
-      "version": "0.1.6",
+      "version": "0.2.0",
       "dependencies": {
-        "@maratus/codemod-runner": "0.1.1",
+        "@maratus/codemod-runner": "0.1.2",
       },
       "devDependencies": {
         "@maratus/utils": "workspace:*",
@@ -33,9 +33,9 @@
     },
     "codemods/rewrite-relative-imports": {
       "name": "@maratus-codemod/rewrite-relative-imports",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "dependencies": {
-        "@maratus/codemod-runner": "0.1.1",
+        "@maratus/codemod-runner": "0.1.2",
       },
       "devDependencies": {
         "@maratus/utils": "workspace:*",
@@ -326,31 +326,31 @@
     },
     "packages/maratus-cli": {
       "name": "@maratus/cli",
-      "version": "0.3.11",
+      "version": "0.4.0",
       "bin": {
         "maratus": "./bin/maratus.mjs",
       },
       "optionalDependencies": {
-        "@maratus/cli-darwin-arm64": "0.2.11",
-        "@maratus/cli-linux-x64": "0.2.11",
-        "@maratus/cli-win32-x64": "0.2.11",
+        "@maratus/cli-darwin-arm64": "0.3.0",
+        "@maratus/cli-linux-x64": "0.3.0",
+        "@maratus/cli-win32-x64": "0.3.0",
       },
     },
     "packages/maratus-cli-darwin-arm64": {
       "name": "@maratus/cli-darwin-arm64",
-      "version": "0.2.11",
+      "version": "0.3.0",
     },
     "packages/maratus-cli-linux-x64": {
       "name": "@maratus/cli-linux-x64",
-      "version": "0.2.11",
+      "version": "0.3.0",
     },
     "packages/maratus-cli-win32-x64": {
       "name": "@maratus/cli-win32-x64",
-      "version": "0.2.11",
+      "version": "0.3.0",
     },
     "packages/maratus-codemod-runner": {
       "name": "@maratus/codemod-runner",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "bin": {
         "maratus-codemod-runner": "./dist/cli.mjs",
       },
@@ -361,7 +361,7 @@
     },
     "packages/maratus-manifest": {
       "name": "@maratus/manifest",
-      "version": "0.8.10",
+      "version": "0.8.11",
       "devDependencies": {
         "@maratus/utils": "workspace:*",
       },
