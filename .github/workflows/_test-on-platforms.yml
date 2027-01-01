@@ -63,5 +63,6 @@ jobs:
         env:
           MARATUS_BIN: ${{ github.workspace }}/packages/${{ matrix.package }}/bin/${{ matrix.binary }}
           CYPRESS_INSTALL_BINARY: '0'
-        # A named target runs here whatever its `runInCI` says.
-        run: moon exec "${{ inputs.target }}" --ignore-ci-checks
+        # A named target runs here whatever its `runInCI` says. Slow runners can
+        # pass Bun's limit of 5 seconds a test.
+        run: moon exec "${{ inputs.target }}" --ignore-ci-checks -- --timeout 20000
