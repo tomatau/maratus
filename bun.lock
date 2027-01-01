@@ -260,7 +260,7 @@
       },
     },
     "contracts/codemods": {
-      "name": "@maratus/codemod-contract",
+      "name": "@maratus-contract/codemods",
     },
     "lib/development": {
       "name": "@maratus-lib/development",
@@ -664,6 +664,8 @@
 
     "@maratus-consumer/vite-raw-css": ["@maratus-consumer/vite-raw-css@workspace:consumers/vite-raw-css"],
 
+    "@maratus-contract/codemods": ["@maratus-contract/codemods@workspace:contracts/codemods"],
+
     "@maratus-lib/development": ["@maratus-lib/development@workspace:lib/development"],
 
     "@maratus-lib/focus-modality": ["@maratus-lib/focus-modality@workspace:lib/focus-modality"],
@@ -703,8 +705,6 @@
     "@maratus/cli-source": ["@maratus/cli-source@workspace:cli"],
 
     "@maratus/cli-win32-x64": ["@maratus/cli-win32-x64@workspace:packages/maratus-cli-win32-x64"],
-
-    "@maratus/codemod-contract": ["@maratus/codemod-contract@workspace:contracts/codemods"],
 
     "@maratus/codemod-runner": ["@maratus/codemod-runner@workspace:packages/maratus-codemod-runner"],
 

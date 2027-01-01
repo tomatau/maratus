@@ -6,3 +6,10 @@ tasks:
       - '@group(codemod-contract)'
       - '@group(repo-config)'
       - 'project://tools-utils'
+  test-contract:
+    command: 'bun run test:contract'
+    inputs:
+      - '**/*'
+      - '@group(codemod-contract)'
+      - '@group(repo-config)'
+      - 'project://tools-utils'

@@ -1,12 +1,16 @@
 # surface: maratus
-# NFR-004: the functional suite runs on every published platform, against the
-# binary that ships.
-name: _Test CLI
+# NFR-004: these tests run on every published platform, against the binary that
+# ships.
+name: _Test on Platforms
 
 on:
   workflow_call:
     inputs:
       cli-platform-matrix:
+        required: true
+        type: string
+      target:
+        description: Moon target to run
         required: true
         type: string
 
@@ -17,7 +21,7 @@ env:
   PROTO_BUILTIN_REGISTRY_NAMESPACE: titon
 
 jobs:
-  test-cli:
+  test:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -31,17 +35,20 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Ensure local main branch
+        run: |
+          if ! git show-ref --verify --quiet refs/heads/main; then
+            git branch main origin/main
+          fi
 
       - name: Set up Moon toolchain
         uses: titon/setup-toolchain@v0
         with:
           auto-install: true
           auto-setup: true
-
-      - name: Install the CLI's test dependencies
-        run: |
-          bun install --frozen-lockfile --ignore-scripts \
-            --filter @maratus/cli-source
 
       - name: Download platform package artifact
         uses: actions/download-artifact@v8
@@ -52,10 +59,9 @@ jobs:
       - name: Restore CLI executable bit
         run: chmod +x "packages/${{ matrix.package }}/bin/${{ matrix.binary }}"
 
-      # Run from `cli`, so the root bunfig's DOM preload does not apply.
-      - name: Run CLI functional tests
-        working-directory: cli
+      - name: Run tests
         env:
-          MARATUS_BIN: ../packages/${{ matrix.package }}/bin/${{ matrix.binary }}
-        # Bun's default of 20 at once times tests out on Windows' few cores.
-        run: bun test --max-concurrency 8 ./tests
+          MARATUS_BIN: ${{ github.workspace }}/packages/${{ matrix.package }}/bin/${{ matrix.binary }}
+          CYPRESS_INSTALL_BINARY: '0'
+        # A named target runs here whatever its `runInCI` says.
+        run: moon exec "${{ inputs.target }}" --ignore-ci-checks

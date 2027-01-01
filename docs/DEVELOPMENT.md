@@ -16,14 +16,15 @@ How to work on Maratus locally. Testing rules live in [`TESTING.md`](./TESTING.m
 
 ## Checks
 
-| Recipe              | Runs                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| `just test`         | Cypress functional tests.                                                             |
-| `just test-unit`    | `bun test` unit and server-rendering tests.                                           |
-| `just typecheck`    | `bun check` over each package's tsconfigs, including `src/*.test-d.ts` files.         |
-| `just lint`         | `oxlint`, and `clippy` for the CLI.                                                   |
-| `just format-check` | `oxfmt --check`, and `cargo fmt --check` for the CLI. `just format` writes the fixes. |
-| `just traceability` | The requirements traceability check in `.checks/traceability.py`.                     |
+| Recipe               | Runs                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| `just test`          | The components' Cypress tests, and the CLI's tests against a fresh build.             |
+| `just test-contract` | Both sides of each contract in `contracts/`.                                          |
+| `just test-unit`     | `bun test` unit and server-rendering tests.                                           |
+| `just typecheck`     | `bun check` over each package's tsconfigs, including `src/*.test-d.ts` files.         |
+| `just lint`          | `oxlint`, and `clippy` for the CLI.                                                   |
+| `just format-check`  | `oxfmt --check`, and `cargo fmt --check` for the CLI. `just format` writes the fixes. |
+| `just traceability`  | The requirements traceability check in `.checks/traceability.py`.                     |
 
 Run them for every package a change touches before opening a pull request.
 

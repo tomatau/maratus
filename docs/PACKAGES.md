@@ -19,7 +19,14 @@ This document defines Maratus's package naming and visibility rules.
 - `components/*` stays private under `@maratus-component/*`.
 - `consumers/*` stays private under `@maratus-consumer/*`.
 - `cli` stays private as `@maratus/cli-source`. `packages/maratus-cli*` publish its binaries.
-- `contracts/*` stays private under `@maratus/*`.
+- `contracts/*` stays private under `@maratus-contract/*`.
+
+## Boundaries
+
+- `repo.yml` is the source of truth for where workspaces live. Code finds another workspace through it, with `readRepoContext` from `@maratus/utils`. A relative path in code never leaves its own package, so a workspace can move without breaking others.
+- Each package owns its commands as `package.json` scripts. `just` recipes call those scripts, and never change directory or pass a package's source files to a tool.
+- Each package owns its API. Where two packages are decoupled, as the CLI and the codemods are, contract tests on both sides check the same cases in `contracts/`, so a breaking change fails early and is carried across.
+- Name a new test command or CI job after its layer, such as `test-contract`, not after a package. Other packages can then join it.
 
 ## Notes
 

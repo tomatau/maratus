@@ -5,12 +5,12 @@ projects:
     - 'components/*'
     - 'lib/*'
     - 'codemods/*'
+    - 'contracts/*'
     - 'registry/*'
     - 'packages/maratus-cli-*'
 
   sources:
     cli: 'cli'
-    codemod-contract: 'contracts/codemods'
     tools-build-registry: 'tools/build-registry'
     tools-utils: 'tools/utils'
     tools-dotfiles: 'tools/dotfiles'

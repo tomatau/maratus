@@ -141,6 +141,8 @@ just test
 just test components
 # a specific component's test
 just test components button
+# the CLI's tests, against a fresh build
+just test cli
 # all tests of a workspace
 just test codemods
 just test lib
@@ -160,10 +162,10 @@ just test-unit codemods
 just test-unit lib
 ```
 
-Run cli tests
+Run contract tests, which check both sides of the CLI's contract with its codemods
 
 ```sh
-just cli-test
+just test-contract
 ```
 
 Type check and check requirement coverage

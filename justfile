@@ -37,18 +37,19 @@ cli-format-check:
 cli-typecheck:
   just _run-cli typecheck
 
-[group('cli')]
 [group('test')]
-cli-test: cli-build
-  just _run-cli test:functional
+test-contract: cli-build
+  just _run-workspace test:contract
 
-[group('cli')]
 [group('test')]
-cli-test-system: cli-build build
-  just _run-cli test:system
+test-system: cli-build build
+  just _run-workspace test:system
 
 [group('test')]
 test workspace='' package='':
+  @if [ -z "{{workspace}}" ] || [ "{{workspace}}" = "cli" ]; then \
+    just cli-build; \
+  fi
   @if [ -n "{{workspace}}" ] && [ -n "{{package}}" ]; then \
     just _test-package {{workspace}} {{package}}; \
   elif [ -n "{{workspace}}" ] && [ -z "{{package}}" ]; then \
@@ -221,6 +222,8 @@ _workspace-scope workspace:
     echo "@maratus-component/"; \
   elif [ "{{workspace}}" = "consumers" ]; then \
     echo "@maratus-consumer/"; \
+  elif [ "{{workspace}}" = "contracts" ]; then \
+    echo "@maratus-contract/"; \
   elif [ "{{workspace}}" = "lib" ]; then \
     echo "@maratus-lib/"; \
   else \
@@ -231,6 +234,8 @@ _workspace-scope workspace:
 _workspace-filter workspace:
   @if [ "{{workspace}}" = "packages" ] || [ "{{workspace}}" = "tools" ]; then \
     echo "path:{{workspace}}/*"; \
+  elif [ "{{workspace}}" = "cli" ]; then \
+    echo "@maratus/cli-source"; \
   else \
     echo "$(just _workspace-scope {{workspace}})*"; \
   fi
