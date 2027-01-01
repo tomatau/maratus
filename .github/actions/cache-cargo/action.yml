@@ -1,0 +1,15 @@
+name: Cache Cargo
+description: Caches Cargo's downloads and the CLI's build output
+runs:
+  using: composite
+  steps:
+    - name: Cache Cargo downloads and build output
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          cli/target
+        key: cargo-${{ github.job }}-${{ runner.os }}-${{ hashFiles('.prototools', 'cli/Cargo.lock') }}
+        restore-keys: |
+          cargo-${{ github.job }}-${{ runner.os }}-

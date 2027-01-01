@@ -34,8 +34,8 @@ jobs:
         with:
           node-version: 26
 
-      - name: Set up Rust
-        uses: ./.github/actions/setup-rust
+      - name: Cache Cargo
+        uses: ./.github/actions/cache-cargo
 
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile --ignore-scripts

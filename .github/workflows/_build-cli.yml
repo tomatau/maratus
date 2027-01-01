@@ -63,16 +63,28 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-
-      - name: Set up Rust
-        uses: ./.github/actions/setup-rust
         with:
-          targets: ${{ matrix.rust-target }}
+          fetch-depth: 0
 
-      # From `cli`, so Cargo reads `cli/.cargo/config.toml`.
+      - name: Ensure local main branch
+        run: |
+          if ! git show-ref --verify --quiet refs/heads/main; then
+            git branch main origin/main
+          fi
+
+      - name: Set up Moon toolchain
+        uses: titon/setup-toolchain@v0
+        with:
+          auto-install: true
+          auto-setup: true
+
+      - name: Cache Cargo
+        uses: ./.github/actions/cache-cargo
+
       - name: Build platform CLI binary
-        working-directory: cli
-        run: cargo build --release --locked --target "${{ matrix.rust-target }}"
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+        run: moon run cli:build -- --target "${{ matrix.rust-target }}"
 
       - name: Put the binary in its platform package
         run: |

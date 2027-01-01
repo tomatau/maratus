@@ -1,3 +1,8 @@
 # Windows needs no separate C runtime installed.
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
+
+# Moon runs Rust without rustup, and its strip tool then fails on macOS. The
+# linker can strip the binary itself.
+[target.aarch64-apple-darwin]
+rustflags = ["-C", "strip=none", "-C", "link-arg=-Wl,-S,-x"]

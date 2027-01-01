@@ -101,7 +101,7 @@ jobs:
           if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- \
             cli components lib codemods registry packages tools \
             repo.yml bun.lock package.json .prototools .moon .oxfmtrc.json justfile \
-            .github/actions/setup-rust .github/workflows/_test-system.yml \
+            .github/actions/cache-cargo .github/workflows/_test-system.yml \
             .github/workflows/main.on-push.yml .github/workflows/_ci-context.yml
           then
             echo "value=false" >> "$GITHUB_OUTPUT"

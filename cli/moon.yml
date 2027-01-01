@@ -13,6 +13,7 @@ tasks:
   # A cached result would hide a missing or stale binary.
   build:
     command: 'bun run build'
+    toolchains: ['javascript', 'rust']
     options:
       cache: false
   # Its own CI job runs it on every platform, against the binary that ships.
@@ -31,9 +32,12 @@ tasks:
       cache: false
   lint:
     command: 'bun run lint'
+    toolchains: ['javascript', 'rust']
   format:
     command: 'bun run format'
+    toolchains: ['javascript', 'rust']
     options:
       runInCI: false
   format-check:
     command: 'bun run format:check'
+    toolchains: ['javascript', 'rust']
