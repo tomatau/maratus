@@ -3,3 +3,14 @@ javascript:
   inferTasksFromScripts: true
 
 bun: {}
+
+rust:
+  components:
+    - 'clippy'
+    - 'rustfmt'
+  # The Linux build, besides the machine's own target.
+  targets:
+    - 'x86_64-unknown-linux-musl'
+  # Keeps `cli/rust-toolchain.toml` at this version. Without that file, Moon 2
+  # adds the components to rustup's default Rust instead.
+  syncToolchainConfig: true

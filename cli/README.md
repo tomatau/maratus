@@ -13,4 +13,5 @@ Sets up Maratus in a project, and copies components into it.
 The npm package `@maratus/cli` wraps one binary for each platform: macOS arm64, Linux x64, and
 Windows x64. CI builds each once, then tests, smoke tests, and publishes that build.
 
-`.prototools` pins the Rust toolchain. A Cargo from elsewhere, such as Homebrew, ignores the pin.
+`.prototools` pins Rust, and Moon copies the version to `rust-toolchain.toml`. Change both together. A Cargo
+from elsewhere, such as Homebrew, ignores the pin.

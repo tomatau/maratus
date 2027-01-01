@@ -36,10 +36,8 @@ jobs:
           auto-install: true
           auto-setup: true
 
-      - name: Set up Rust
-        uses: ./.github/actions/setup-rust
-        with:
-          components: clippy,rustfmt
+      - name: Cache Cargo
+        uses: ./.github/actions/cache-cargo
 
       - name: Run affected lint, format, and type checks
         run: |
