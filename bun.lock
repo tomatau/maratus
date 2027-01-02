@@ -326,27 +326,27 @@
     },
     "packages/maratus-cli": {
       "name": "@maratus/cli",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "bin": {
         "maratus": "./bin/maratus.mjs",
       },
       "optionalDependencies": {
-        "@maratus/cli-darwin-arm64": "0.3.0",
-        "@maratus/cli-linux-x64": "0.3.0",
-        "@maratus/cli-win32-x64": "0.3.0",
+        "@maratus/cli-darwin-arm64": "0.4.0",
+        "@maratus/cli-linux-x64": "0.4.0",
+        "@maratus/cli-win32-x64": "0.4.0",
       },
     },
     "packages/maratus-cli-darwin-arm64": {
       "name": "@maratus/cli-darwin-arm64",
-      "version": "0.3.0",
+      "version": "0.4.0",
     },
     "packages/maratus-cli-linux-x64": {
       "name": "@maratus/cli-linux-x64",
-      "version": "0.3.0",
+      "version": "0.4.0",
     },
     "packages/maratus-cli-win32-x64": {
       "name": "@maratus/cli-win32-x64",
-      "version": "0.3.0",
+      "version": "0.4.0",
     },
     "packages/maratus-codemod-runner": {
       "name": "@maratus/codemod-runner",
