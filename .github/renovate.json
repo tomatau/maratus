@@ -19,32 +19,40 @@
       "groupName": "Cypress and Vite"
     },
     {
-      "description": "Charm TUI modules depend on each other's versions",
-      "matchPackageNames": ["github.com/charmbracelet/**", "charm.land/**"],
-      "groupName": "Charm TUI"
-    },
-    {
-      "description": "React types follow React's major",
+      "description": "React and its types must move together",
       "matchPackageNames": [
         "react",
         "react-dom",
         "@types/react",
         "@types/react-dom"
       ],
-      "matchUpdateTypes": ["major"],
       "groupName": "React"
     },
     {
       "description": "oxlint and oxfmt release together from oxc",
       "matchPackageNames": ["oxlint", "oxfmt"],
-      "matchUpdateTypes": ["major"],
       "groupName": "oxc"
     },
     {
-      "description": "Bun types follow Bun's major",
+      "description": "Bun and its types must move together",
       "matchPackageNames": ["bun", "@types/bun"],
-      "matchUpdateTypes": ["major"],
       "groupName": "Bun"
+    },
+    {
+      "description": "Rust is pinned in both .prototools and rust-toolchain.toml",
+      "matchPackageNames": ["rust"],
+      "groupName": "Rust"
+    },
+    {
+      "description": "Tailwind's PostCSS plugin needs the same Tailwind version",
+      "matchPackageNames": ["tailwindcss", "@tailwindcss/**"],
+      "groupName": "Tailwind"
+    },
+    {
+      "description": "signal-hook must match the version inquire's crossterm uses",
+      "matchPackageNames": ["signal-hook"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
     }
   ],
   "customManagers": [
