@@ -4,7 +4,11 @@ import { stat } from 'node:fs/promises'
 import { createProject } from './harness/project'
 import { registryOf } from './harness/registry'
 
-const config = { srcDir: 'src', componentsDir: 'components' }
+const config = {
+  srcDir: 'src',
+  componentsDir: 'components',
+  packageManager: 'npm',
+}
 const files = { 'maratus.json': JSON.stringify(config) }
 
 /** A registry whose `menu` component has this one source file. */
@@ -52,6 +56,7 @@ test.concurrent.each(temporaryFolders)(
 
 const invalidValues = [
   { key: 'style', options: { style: 'sass' } },
+  { key: 'packageManager', options: { packageManager: 'other' } },
   { key: 'componentsDir', options: { componentsDir: 5 } },
   { key: 'layout.barrel', options: { layout: { barrel: 'yes' } } },
   { key: 'layout.kind', options: { layout: { kind: 'sideways' } } },

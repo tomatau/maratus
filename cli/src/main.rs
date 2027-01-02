@@ -5,6 +5,8 @@ mod domains;
 mod utils;
 
 use clap::{CommandFactory, Parser, Subcommand};
+use clients::package_manager::{self, USER_AGENT_VARIABLE};
+use config::PackageManager;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use utils::{interrupt, process::Runner, terminal::help};
@@ -66,6 +68,13 @@ fn config_file(flag: Option<PathBuf>) -> PathBuf {
     .unwrap_or_else(|| DEFAULT_CONFIG_FILE.into())
 }
 
+/// The package manager that started the command, when one did.
+#[expect(clippy::disallowed_methods, reason = "main reads the environment")]
+fn started_by() -> Option<PackageManager> {
+  let agent = std::env::var(USER_AGENT_VARIABLE).ok()?;
+  package_manager::from_user_agent(&agent)
+}
+
 #[expect(clippy::disallowed_methods, reason = "main reads the environment")]
 fn run(
   command: Option<Command>,
@@ -80,7 +89,7 @@ fn run(
           .map_err(|error| error.to_string())
       }),
     Some(Command::Init(options)) => {
-      commands::init::run(runner, config_file, options)
+      commands::init::run(runner, config_file, started_by(), options)
         .map_err(|error| error.to_string())
     }
     None => Cli::command()

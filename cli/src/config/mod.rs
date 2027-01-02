@@ -4,7 +4,9 @@ mod choices;
 mod parse;
 pub mod repository;
 
-pub use choices::{FileNaming, Layout, Style};
+pub use choices::{
+  FileNaming, Layout, PACKAGE_MANAGERS, PackageManager, Style,
+};
 pub use parse::ConfigError;
 
 use serde::Serialize;
@@ -21,6 +23,8 @@ pub struct Config {
   pub layout: LayoutOptions,
   pub filenames: FileNames,
   pub style: Style,
+  /// `init` always saves one, but a person may leave it out.
+  pub package_manager: Option<PackageManager>,
 }
 
 #[derive(Debug, Serialize)]
@@ -37,7 +41,8 @@ pub struct FileNames {
 }
 
 impl Default for Config {
-  /// What `init` saves without prompts.
+  /// What `init` saves without prompts, apart from `package_manager`, which
+  /// has no default.
   fn default() -> Self {
     Self {
       src_dir: "src".into(),
@@ -55,6 +60,7 @@ impl Default for Config {
         components: FileNaming::MatchExport,
       },
       style: Style::CssFiles,
+      package_manager: None,
     }
   }
 }

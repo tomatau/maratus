@@ -56,6 +56,7 @@ The CLI will ask you:
 - Where to put components
 - Where to put lib files such as the Maratus stores
 - Your choice of styling system
+- Which package manager installs what components need
 - Your filename conventions
 
 You can edit the resulting config file at any time.

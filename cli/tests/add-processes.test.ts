@@ -5,7 +5,11 @@ import { relative } from 'node:path'
 import { createProject } from './harness/project'
 import { registryOf } from './harness/registry'
 
-const config = { srcDir: 'src', componentsDir: 'components' }
+const config = {
+  srcDir: 'src',
+  componentsDir: 'components',
+  packageManager: 'npm',
+}
 
 // A component that needs a lib, so one fetch follows another.
 const registry = registryOf({
@@ -29,23 +33,22 @@ const registry = registryOf({
   },
 })
 
-const lockfiles = [
-  { lockfile: '', manager: 'npm', scheme: '' },
-  { lockfile: 'package-lock.json', manager: 'npm', scheme: '' },
-  { lockfile: 'bun.lock', manager: 'bun', scheme: '' },
-  { lockfile: 'bun.lockb', manager: 'bun', scheme: '' },
-  { lockfile: 'pnpm-lock.yaml', manager: 'pnpm', scheme: '' },
-  { lockfile: 'yarn.lock', manager: 'yarn', scheme: '' },
-  { lockfile: 'deno.lock', manager: 'deno', scheme: 'npm:' },
+const managers = [
+  { manager: 'npm', scheme: '' },
+  { manager: 'bun', scheme: '' },
+  { manager: 'pnpm', scheme: '' },
+  { manager: 'yarn', scheme: '' },
+  { manager: 'deno', scheme: 'npm:' },
 ]
 
-test.concurrent.each(lockfiles)(
-  'PRD-014 fetches with $manager for lockfile "$lockfile", outside the project',
-  async ({ lockfile, manager, scheme }) => {
+test.concurrent.each(managers)(
+  'PRD-014 fetches with $manager when the config names it, outside the project',
+  async ({ manager, scheme }) => {
     await using project = await createProject({
       files: {
-        'maratus.json': JSON.stringify(config),
-        ...(lockfile && { [lockfile]: '' }),
+        'maratus.json': JSON.stringify({ ...config, packageManager: manager }),
+        // Another's lockfile does not count.
+        [manager === 'bun' ? 'yarn.lock' : 'bun.lock']: '',
       },
       packageManager: { registry },
     })
@@ -64,6 +67,30 @@ test.concurrent.each(lockfiles)(
     await expect(stat(cwd)).rejects.toMatchObject({ code: 'ENOENT' })
   },
 )
+
+test.concurrent('PRD-014 stops when the config names no package manager', async () => {
+  const files = {
+    'maratus.json': JSON.stringify({ ...config, packageManager: undefined }),
+    'bun.lock': '',
+  }
+  await using project = await createProject({
+    files,
+    packageManager: { registry },
+  })
+
+  const result = await project.run('add', 'button')
+
+  expect(result.exitCode).not.toBe(0)
+  for (const text of [
+    'maratus.json',
+    'packageManager',
+    ...managers.map((m) => m.manager),
+  ]) {
+    expect(result.stderr).toContain(text)
+  }
+  expect(await project.records('package-manager')).toEqual([])
+  expect(await project.readTree('.')).toEqual(files)
+})
 
 /** A `menu` with an import to rewrite, and an npm package to install. */
 const rewritten = {
@@ -89,7 +116,6 @@ test.concurrent('NFR-005 shows each external command under --debug', async () =>
         ...config,
         formatCommand: 'path-format',
       }),
-      'package-lock.json': '',
     },
     packageManager: { registry: rewritten },
   })
@@ -133,22 +159,15 @@ process.stdout.write(JSON.stringify({ files }))
 
 const fallbacks = [
   {
-    name: 'npm, without a lockfile',
-    lockfile: '',
-    add: 'button',
-    said: 'using npm, because the project has no lockfile',
-    packages: registry,
-  },
-  {
     name: 'a package outside node_modules',
-    lockfile: 'pnpm-lock.yaml',
+    manager: 'pnpm',
     add: 'button',
     said: 'reading @maratus-lib/props from node_modules/.pnpm',
     packages: registry,
   },
   {
     name: 'a codemod runner without a link',
-    lockfile: 'package-lock.json',
+    manager: 'npm',
     add: 'menu',
     said: 'codemods will run through node',
     packages: unlinked,
@@ -157,13 +176,11 @@ const fallbacks = [
 
 test.concurrent.each(fallbacks)(
   'NFR-005 says under --debug why it falls back to $name',
-  async ({ lockfile, add, said, packages }) => {
-    const files = {
-      'maratus.json': JSON.stringify(config),
-      ...(lockfile && { [lockfile]: '' }),
-    }
+  async ({ manager, add, said, packages }) => {
     await using project = await createProject({
-      files,
+      files: {
+        'maratus.json': JSON.stringify({ ...config, packageManager: manager }),
+      },
       packageManager: { registry: packages },
     })
 

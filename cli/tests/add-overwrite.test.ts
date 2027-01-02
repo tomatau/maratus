@@ -9,6 +9,7 @@ import { registryOf } from './harness/registry'
 const config = {
   srcDir: 'src',
   componentsDir: 'components',
+  packageManager: 'npm',
   formatCommand: 'path-format',
 }
 const marked = '/* formatted */\n'

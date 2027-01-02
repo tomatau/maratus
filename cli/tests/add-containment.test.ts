@@ -6,7 +6,11 @@ import { join } from 'node:path'
 import { createProject } from './harness/project'
 import { registryOf } from './harness/registry'
 
-const config = { srcDir: 'src', componentsDir: 'components' }
+const config = {
+  srcDir: 'src',
+  componentsDir: 'components',
+  packageManager: 'npm',
+}
 
 type Menu = {
   source?: string

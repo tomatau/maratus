@@ -48,8 +48,11 @@ fn install_packages(
   for path in package_manager::editable_files(project)? {
     snapshot.keep(&path)?;
   }
-  install
-    .manager
-    .install(runner, project, &install.first, &install.rest)?;
+  let Install {
+    manager,
+    first,
+    rest,
+  } = install;
+  package_manager::install(*manager, runner, project, first, rest)?;
   Ok(())
 }

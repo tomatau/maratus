@@ -1,4 +1,4 @@
-use super::PackageManager;
+use crate::config::PackageManager;
 use crate::utils::process::{self, Runner};
 use std::ffi::OsStr;
 use std::io;
@@ -21,52 +21,50 @@ pub enum InstallError {
   },
 }
 
-impl PackageManager {
-  pub fn install(
-    self,
-    runner: &Runner,
-    folder: &Path,
-    first: &str,
-    rest: &[String],
-  ) -> Result<(), InstallError> {
-    let (program, verb) = self.command();
-    let specs: Vec<_> = std::iter::once(first)
-      .chain(rest.iter().map(String::as_str))
-      .collect();
-    let args: Vec<_> = std::iter::once(verb.to_owned())
-      .chain(specs.iter().map(|spec| self.argument(spec)))
-      .collect();
-    let args: Vec<_> = args.iter().map(OsStr::new).collect();
-    let output = runner
-      .output(Path::new(program), &args, folder)
-      .map_err(|error| InstallError::Run { program, error })?;
-    if output.status.success() {
-      return Ok(());
-    }
-    Err(InstallError::Failed {
-      program,
-      specs: specs.join(" "),
-      status: output.status,
-      message: process::said(&output),
-    })
+pub fn install(
+  manager: PackageManager,
+  runner: &Runner,
+  folder: &Path,
+  first: &str,
+  rest: &[String],
+) -> Result<(), InstallError> {
+  let program = manager.name();
+  let specs: Vec<_> = std::iter::once(first)
+    .chain(rest.iter().map(String::as_str))
+    .collect();
+  let args: Vec<_> = std::iter::once(verb(manager).to_owned())
+    .chain(specs.iter().map(|spec| argument(manager, spec)))
+    .collect();
+  let args: Vec<_> = args.iter().map(OsStr::new).collect();
+  let output = runner
+    .output(Path::new(program), &args, folder)
+    .map_err(|error| InstallError::Run { program, error })?;
+  if output.status.success() {
+    return Ok(());
   }
+  Err(InstallError::Failed {
+    program,
+    specs: specs.join(" "),
+    status: output.status,
+    message: process::said(&output),
+  })
+}
 
-  /// The program, and its word for adding packages.
-  fn command(self) -> (&'static str, &'static str) {
-    match self {
-      Self::Bun => ("bun", "add"),
-      Self::Pnpm => ("pnpm", "add"),
-      Self::Npm => ("npm", "install"),
-      Self::Yarn => ("yarn", "add"),
-      Self::Deno => ("deno", "add"),
-    }
+/// Its word for adding packages.
+fn verb(manager: PackageManager) -> &'static str {
+  match manager {
+    PackageManager::Npm => "install",
+    PackageManager::Bun
+    | PackageManager::Pnpm
+    | PackageManager::Yarn
+    | PackageManager::Deno => "add",
   }
+}
 
-  fn argument(self, spec: &str) -> String {
-    if let Self::Deno = self {
-      format!("npm:{spec}")
-    } else {
-      spec.to_owned()
-    }
+fn argument(manager: PackageManager, spec: &str) -> String {
+  if let PackageManager::Deno = manager {
+    format!("npm:{spec}")
+  } else {
+    spec.to_owned()
   }
 }

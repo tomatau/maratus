@@ -1,6 +1,7 @@
 //! Which components to add, out of those the manifest lists.
 
 use super::{json::read_required, source::Source};
+use crate::clients::package_manager;
 use crate::commands::add::AddError;
 use crate::domains::catalogue::{Catalogue, MANIFEST_PACKAGE};
 use crate::utils::terminal::{
@@ -54,7 +55,7 @@ fn new_workspace(
 ) -> Result<tempfile::TempDir, AddError> {
   let workspace = files::workspace(project)?;
   if let Some(manager) = source.manager() {
-    manager.prepare(workspace.path())?;
+    package_manager::prepare(manager, workspace.path())?;
   }
   Ok(workspace)
 }
@@ -67,7 +68,13 @@ fn fetch_manifest(
 ) -> Result<Catalogue, AddError> {
   if let Some(manager) = source.manager() {
     let _step = progress.step("Fetching the component list");
-    manager.install(runner, workspace, MANIFEST_PACKAGE, &[])?;
+    package_manager::install(
+      manager,
+      runner,
+      workspace,
+      MANIFEST_PACKAGE,
+      &[],
+    )?;
   }
   let path = source
     .folder(workspace)

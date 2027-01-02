@@ -86,6 +86,7 @@ test.concurrent.each(cases)(
         'maratus.json': JSON.stringify({
           srcDir: 'src',
           componentsDir: 'components',
+          packageManager: 'npm',
           layout: { kind: 'nested', barrel: dependency?.barrel ?? false },
           filenames: dependency?.fileNames ?? {
             components: request.options.files![0]!.fileNameKind,

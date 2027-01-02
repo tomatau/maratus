@@ -118,7 +118,15 @@ test.concurrent('PRD-031 names a missing repository workspace path instead of fe
 
 test.concurrent("PRD-031 fetches from npm beside another project's repo.yml", async () => {
   await using project = await createProject({
-    files: { ...files, 'repo.yml': 'workspaces:\n  apps:\n    path: apps\n' },
+    files: {
+      ...files,
+      'repo.yml': 'workspaces:\n  apps:\n    path: apps\n',
+      'demo/maratus.json': JSON.stringify({
+        srcDir: 'src',
+        componentsDir: 'ui',
+        packageManager: 'bun',
+      }),
+    },
     packageManager: {
       registry: registryOf({
         components: {

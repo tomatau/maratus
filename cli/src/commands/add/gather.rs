@@ -13,8 +13,8 @@ use super::{AddError, Options};
 use crate::clients::codemods::{
   CodemodRunner, INTERNAL, RELATIVE, RUNNER_ENTRY, RUNNER_PACKAGE, Start,
 };
-use crate::clients::package_manager::PackageManager;
-use crate::config::Config;
+use crate::clients::package_manager;
+use crate::config::{Config, PackageManager};
 use crate::domains::catalogue::{Catalogue, Codemod, Release};
 use crate::domains::package::PackageName;
 use crate::domains::record::Record;
@@ -45,7 +45,7 @@ pub fn gather(
   options: Options,
 ) -> Result<(Input, Record), AddError> {
   let located = located::locate(project, config_file)?;
-  let source = Source::detect(runner, project)?;
+  let source = Source::choose(project, &located)?;
   let chosen =
     choose::choose(runner, progress, project, &source, options.names)?;
   let folder = chosen.workspace.path();
@@ -108,7 +108,13 @@ fn prepare_packages(
     .chain([relative.release.spec()])
     .collect::<Result<Vec<_>, _>>()?;
   let _step = progress.step("Fetching components");
-  manager.install(runner, folder, &internal.release.spec()?, &specs)?;
+  package_manager::install(
+    manager,
+    runner,
+    folder,
+    &internal.release.spec()?,
+    &specs,
+  )?;
   Ok((relative, internal))
 }
 

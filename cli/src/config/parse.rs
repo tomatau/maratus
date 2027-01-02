@@ -29,6 +29,7 @@ struct Raw {
   layout: Option<RawLayout>,
   filenames: Option<RawFileNames>,
   style: Option<Value>,
+  package_manager: Option<Value>,
 }
 
 #[derive(Default, Deserialize)]
@@ -65,6 +66,11 @@ impl Config {
         defaults.filenames,
       )?,
       style: choice("style", file.style, defaults.style)?,
+      package_manager: choice(
+        "packageManager",
+        file.package_manager,
+        defaults.package_manager,
+      )?,
     })
   }
 }

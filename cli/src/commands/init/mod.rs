@@ -1,7 +1,7 @@
 mod prompts;
 mod summary;
 
-use crate::config::{Layout, Style};
+use crate::config::{Layout, PACKAGE_MANAGERS, PackageManager, Style};
 use crate::utils::files::{self, FilesError};
 use crate::utils::process::Runner;
 use crate::utils::terminal::{self, prompt::PromptError};
@@ -59,6 +59,11 @@ pub struct Options {
   /// css-files, css-modules, or tailwind-css [default: css-files]
   #[arg(long)]
   style: Option<Style>,
+
+  /// bun, deno, npm, pnpm, or yarn [default: from the lockfile here, or from
+  /// what started the command]
+  #[arg(long, value_name = "NAME")]
+  package_manager: Option<PackageManager>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -69,18 +74,25 @@ pub enum InitError {
   Prompt(#[from] PromptError),
   #[error("{0}; no config was saved")]
   Files(#[from] FilesError),
+  #[error(
+    "cannot tell which package manager to use; pass --package-manager with \
+     {PACKAGE_MANAGERS}"
+  )]
+  NoPackageManager,
 }
 
 pub fn run(
   runner: &Runner,
   config_file: &Path,
+  started_by: Option<PackageManager>,
   options: Options,
 ) -> Result<(), InitError> {
   if !options.overwrite && files::exists(config_file)? {
     return Err(InitError::ConfigExists(config_file.to_owned()));
   }
   let ask = !options.yes && terminal::is_interactive();
-  let config = prompts::complete(runner, config_file, options, ask)?;
+  let config =
+    prompts::complete(runner, config_file, started_by, options, ask)?;
   let saved = config.to_json();
   files::write(config_file, &saved)?;
   summary::print(config_file, &saved);

@@ -1,6 +1,6 @@
 use super::stage::StagedPackage;
-use crate::clients::package_manager::PackageManager;
 use crate::commands::add::{AddError, gather::Input};
+use crate::config::PackageManager;
 use crate::domains::{imports, package::Additions};
 
 pub struct Install {

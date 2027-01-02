@@ -4,7 +4,11 @@ import { expect, test } from 'bun:test'
 import { createProject } from './harness/project'
 import { registryOf } from './harness/registry'
 
-const config = { srcDir: 'src', componentsDir: 'components' }
+const config = {
+  srcDir: 'src',
+  componentsDir: 'components',
+  packageManager: 'npm',
+}
 
 /** The component and lib files in the project. */
 async function written(project: Awaited<ReturnType<typeof createProject>>) {
