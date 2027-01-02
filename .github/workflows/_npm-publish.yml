@@ -48,6 +48,7 @@ jobs:
     outputs:
       cli-version: ${{ steps.cli_version.outputs.value }}
       has-version-changes: ${{ steps.version_changes.outputs.value }}
+      released-packages: ${{ steps.released_packages.outputs.specs }}
     env:
       RELEASE_BOT_NAME: github-actions[bot]
       RELEASE_BOT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
@@ -275,42 +276,6 @@ jobs:
           PUBLISH_COMMAND: ${{ inputs.publish-command }}
         run: eval "$PUBLISH_COMMAND"
 
-      - name: Wait for published packages
-        env:
-          RELEASED_PACKAGE_SPECS: ${{ steps.released_packages.outputs.specs }}
-        # A package name published for the first time can take minutes to
-        # resolve on npm, so checks back off up to one shared deadline.
-        # npm can also list a version before its tarball downloads.
-        # Packages that already exist resolve on the first check.
-        run: |
-          deadline=$((SECONDS + 480))
-
-          can_install() {
-            local tarball
-            tarball=$(bun pm view "$1" dist.tarball 2>/dev/null) &&
-              curl --fail --silent --location --output /dev/null "$tarball"
-          }
-
-          while IFS= read -r spec; do
-            [ -n "$spec" ] || continue
-
-            delay=15
-            until can_install "$spec"; do
-              remaining=$((deadline - SECONDS))
-              if [ "$remaining" -le 0 ]; then
-                echo "Timed out waiting for $spec to be installable from npm" >&2
-                exit 1
-              fi
-
-              wait_for=$((delay < remaining ? delay : remaining))
-              echo "Waiting ${wait_for}s for $spec to be installable from npm"
-              sleep "$wait_for"
-              delay=$((delay * 2 > 60 ? 60 : delay * 2))
-            done
-          done <<'EOF'
-          ${{ steps.released_packages.outputs.specs }}
-          EOF
-
       - name: Find existing publish PR comment
         if: ${{ inputs.pr-number != '' }}
         id: find_publish_comment
@@ -366,3 +331,43 @@ jobs:
             ```
             ${{ steps.released_packages.outputs.specs }}
             ```
+
+  # A separate job can be rerun after the release commit is pushed.
+  wait-for-npm:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for published packages
+        env:
+          RELEASED_PACKAGE_SPECS: ${{ needs.publish.outputs.released-packages }}
+        # npm can take minutes to list a version, and can list it before its
+        # tarball downloads, so checks back off up to one shared deadline.
+        # Packages that already exist resolve on the first check.
+        run: |
+          deadline=$((SECONDS + 1200))
+
+          can_install() {
+            local tarball
+            tarball=$(
+              curl --fail --silent "https://registry.npmjs.org/${1%@*}/${1##*@}" |
+                jq -er '.dist.tarball'
+            ) && curl --fail --silent --output /dev/null "$tarball"
+          }
+
+          while IFS= read -r spec; do
+            [ -n "$spec" ] || continue
+
+            delay=15
+            until can_install "$spec"; do
+              remaining=$((deadline - SECONDS))
+              if [ "$remaining" -le 0 ]; then
+                echo "Timed out waiting for $spec to be installable from npm" >&2
+                exit 1
+              fi
+
+              wait_for=$((delay < remaining ? delay : remaining))
+              echo "Waiting ${wait_for}s for $spec to be installable from npm"
+              sleep "$wait_for"
+              delay=$((delay * 2 > 60 ? 60 : delay * 2))
+            done
+          done <<<"$RELEASED_PACKAGE_SPECS"
