@@ -31,7 +31,7 @@ thiserror = "2"
 # What `inquire` already builds, so interrupts add no crate.
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
-signal-hook = { version = "0.4", default-features = false }
+signal-hook = { version = "0.3", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101", features = [
