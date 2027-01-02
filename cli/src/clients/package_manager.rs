@@ -2,68 +2,90 @@ mod edits;
 mod install;
 
 pub use edits::editable_files;
-pub use install::InstallError;
+pub use install::{InstallError, install};
 
+use crate::config::PackageManager;
 use crate::utils::files::{self, FilesError};
 use crate::utils::process::Runner;
 use std::path::{Path, PathBuf};
 
-#[derive(Clone, Copy)]
-pub enum PackageManager {
-  Bun,
-  Pnpm,
-  Npm,
-  Yarn,
-  Deno,
+/// Package managers describe themselves here to what they run.
+pub const USER_AGENT_VARIABLE: &str = "npm_config_user_agent";
+
+/// The one whose lockfile the folder holds, else the one that started the
+/// command.
+pub fn detect(
+  runner: &Runner,
+  folder: &Path,
+  started_by: Option<PackageManager>,
+) -> Result<Option<PackageManager>, FilesError> {
+  if let Some(manager) = from_lockfile(folder)? {
+    return Ok(Some(manager));
+  }
+  if let Some(manager) = started_by {
+    runner.fallback(&format!(
+      "choosing {}, which started the command, because this folder has \
+       no lockfile",
+      manager.name()
+    ));
+  }
+  Ok(started_by)
 }
 
-impl PackageManager {
-  pub fn detect(runner: &Runner, project: &Path) -> Result<Self, FilesError> {
-    for (lockfile, manager) in [
-      ("bun.lock", Self::Bun),
-      ("bun.lockb", Self::Bun),
-      ("pnpm-lock.yaml", Self::Pnpm),
-      ("package-lock.json", Self::Npm),
-      ("yarn.lock", Self::Yarn),
-      ("deno.lock", Self::Deno),
-    ] {
-      if files::exists(&project.join(lockfile))? {
-        return Ok(manager);
-      }
+fn from_lockfile(folder: &Path) -> Result<Option<PackageManager>, FilesError> {
+  for (lockfile, manager) in [
+    ("bun.lock", PackageManager::Bun),
+    ("bun.lockb", PackageManager::Bun),
+    ("pnpm-lock.yaml", PackageManager::Pnpm),
+    ("package-lock.json", PackageManager::Npm),
+    ("yarn.lock", PackageManager::Yarn),
+    ("deno.lock", PackageManager::Deno),
+  ] {
+    if files::exists(&folder.join(lockfile))? {
+      return Ok(Some(manager));
     }
-    runner.fallback("using npm, because the project has no lockfile");
-    Ok(Self::Npm)
   }
+  Ok(None)
+}
 
-  pub fn prepare(self, folder: &Path) -> Result<(), FilesError> {
-    files::write(&folder.join("package.json"), "{\"private\":true}\n")?;
-    if let Self::Yarn = self {
-      files::write(&folder.join("yarn.lock"), "")?;
-      files::write(&folder.join(".yarnrc.yml"), "nodeLinker: node-modules\n")?;
-    }
-    Ok(())
-  }
+/// The one that describes itself as `agent`, such as `pnpm/10.1.0 npm/?`.
+pub fn from_user_agent(agent: &str) -> Option<PackageManager> {
+  agent.split('/').next()?.parse().ok()
+}
 
-  pub fn package_path(
-    self,
-    runner: &Runner,
-    folder: &Path,
-    package: &str,
-  ) -> Result<PathBuf, FilesError> {
-    let path = Path::new("node_modules").join(package);
-    let hoisted = match self {
-      Self::Pnpm => Some("node_modules/.pnpm"),
-      Self::Deno => Some("node_modules/.deno"),
-      Self::Bun | Self::Npm | Self::Yarn => None,
-    };
-    if let Some(hoisted) = hoisted
-      && !files::exists(&folder.join(&path))?
-    {
-      runner.fallback(&format!(
-        "reading {package} from {hoisted}, because it is not in node_modules"
-      ));
-      return Ok(Path::new(hoisted).join(path));
-    }
-    Ok(path)
+/// Makes `folder` a project that it can install into.
+pub fn prepare(
+  manager: PackageManager,
+  folder: &Path,
+) -> Result<(), FilesError> {
+  files::write(&folder.join("package.json"), "{\"private\":true}\n")?;
+  if let PackageManager::Yarn = manager {
+    files::write(&folder.join("yarn.lock"), "")?;
+    files::write(&folder.join(".yarnrc.yml"), "nodeLinker: node-modules\n")?;
   }
+  Ok(())
+}
+
+/// Where in `folder` it puts a package.
+pub fn package_path(
+  manager: PackageManager,
+  runner: &Runner,
+  folder: &Path,
+  package: &str,
+) -> Result<PathBuf, FilesError> {
+  let path = Path::new("node_modules").join(package);
+  let hoisted = match manager {
+    PackageManager::Pnpm => Some("node_modules/.pnpm"),
+    PackageManager::Deno => Some("node_modules/.deno"),
+    PackageManager::Bun | PackageManager::Npm | PackageManager::Yarn => None,
+  };
+  if let Some(hoisted) = hoisted
+    && !files::exists(&folder.join(&path))?
+  {
+    runner.fallback(&format!(
+      "reading {package} from {hoisted}, because it is not in node_modules"
+    ));
+    return Ok(Path::new(hoisted).join(path));
+  }
+  Ok(path)
 }

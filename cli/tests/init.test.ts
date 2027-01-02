@@ -18,6 +18,18 @@ const defaults = {
     components: 'match-export',
   },
   style: 'css-files',
+  packageManager: 'npm',
+}
+
+/** A project where `npx` starts the binary, so that `init` finds npm. */
+function npxProject({
+  env,
+  ...options
+}: Parameters<typeof createProject>[0] = {}) {
+  return createProject({
+    ...options,
+    env: { npm_config_user_agent: 'npm/11.6.0 node/v24.8.0', ...env },
+  })
 }
 
 // The prompts, by title, in the order they are asked.
@@ -28,9 +40,11 @@ const prompts = [
   'Theme directory',
   'Components layout',
   'Style mode',
+  'Package manager',
 ]
 
 const enter = '\r'
+const up = '\x1b[A'
 const down = '\x1b[B'
 const escape = '\x1b'
 const interrupt = '\x03'
@@ -53,6 +67,7 @@ const everyFlag = [
   ['--theme-dir', 'look'],
   ['--layout', 'flat'],
   ['--style', 'tailwind-css'],
+  ['--package-manager', 'deno'],
 ].flat()
 
 const flagged = {
@@ -63,10 +78,11 @@ const flagged = {
   themeDir: 'look',
   layout: { kind: 'flat', barrel: false },
   style: 'tailwind-css',
+  packageManager: 'deno',
 }
 
 test.concurrent('PRD-020 PRD-035 saves and shows the default config without a terminal', async () => {
-  await using project = await createProject()
+  await using project = await npxProject()
 
   const result = await project.run('init')
 
@@ -77,7 +93,7 @@ test.concurrent('PRD-020 PRD-035 saves and shows the default config without a te
 })
 
 test.concurrent('PRD-020 saves the default config in a terminal with --yes', async () => {
-  await using project = await createProject()
+  await using project = await npxProject()
 
   expect(await project.runInTerminal('init', '--yes').exited).toBe(0)
 
@@ -99,7 +115,7 @@ test.concurrent('PRD-024 stops at an existing config file', async () => {
 })
 
 test.concurrent('PRD-024 replaces an existing config file with --overwrite', async () => {
-  await using project = await createProject({
+  await using project = await npxProject({
     files: { 'maratus.json': '{ "componentsDir": "mine" }' },
   })
 
@@ -125,6 +141,7 @@ test.concurrent('PRD-026 lists the flags of init', async () => {
     '--theme-dir',
     '--layout',
     '--style',
+    '--package-manager',
   ]) {
     expect(stdout).toContain(flag)
   }
@@ -133,7 +150,7 @@ test.concurrent('PRD-026 lists the flags of init', async () => {
 test.concurrent.each(['--config-file', '-c'])(
   'PRD-027 takes the config file from %s over MARATUS_CONFIG_FILE',
   async (flag) => {
-    await using project = await createProject({
+    await using project = await npxProject({
       env: { MARATUS_CONFIG_FILE: 'from-variable.json' },
     })
 
@@ -150,7 +167,7 @@ test.concurrent.each(['--config-file', '-c'])(
 test.concurrent.each(['--help', '--yes'])(
   'PRD-030 prints no colour codes for init %s into a pipe, even when forced',
   async (flag) => {
-    await using project = await createProject({ env: { CLICOLOR_FORCE: '1' } })
+    await using project = await npxProject({ env: { CLICOLOR_FORCE: '1' } })
 
     const { exitCode, stdout } = await project.run('init', flag)
 
@@ -160,7 +177,7 @@ test.concurrent.each(['--help', '--yes'])(
 )
 
 test.concurrent('PRD-021 saves the answers to the prompts', async () => {
-  await using project = await createProject()
+  await using project = await npxProject()
   const init = project.runInTerminal('init')
 
   await answer(
@@ -170,9 +187,10 @@ test.concurrent('PRD-021 saves the answers to the prompts', async () => {
       'widgets',
       'helpers',
       'look',
-      // `flat`, then `tailwind-css`.
+      // `flat`, `tailwind-css`, then `deno`, above `npm`.
       down,
       down + down,
+      up,
     ].map((keys) => keys + enter),
   )
 
@@ -198,7 +216,7 @@ test.concurrent.each(
 })
 
 test.concurrent('PRD-021 PRD-022 takes the defaults for empty answers, and ignores text at a list', async () => {
-  await using project = await createProject()
+  await using project = await npxProject()
   const init = project.runInTerminal('init')
 
   await answer(init, [
@@ -208,6 +226,8 @@ test.concurrent('PRD-021 PRD-022 takes the defaults for empty answers, and ignor
     enter,
     'zzz' + down + enter,
     'zzz' + down + down + enter,
+    // The first letter of another choice.
+    'b' + enter,
   ])
 
   expect(await init.exited).toBe(0)
@@ -246,6 +266,7 @@ test.concurrent('PRD-023 offers the directories that are not hidden, ignored, or
     last,
     enter,
     enter,
+    enter,
   ])
 
   expect(await init.exited).toBe(0)
@@ -268,6 +289,96 @@ test.concurrent('NFR-002 sets every prompted option by flag without a terminal',
   expect(await project.readJson('maratus.json')).toEqual(flagged)
 })
 
+const found = [
+  { file: 'package-lock.json', agent: '', manager: 'npm' },
+  { file: 'bun.lock', agent: '', manager: 'bun' },
+  { file: 'bun.lockb', agent: '', manager: 'bun' },
+  { file: 'pnpm-lock.yaml', agent: '', manager: 'pnpm' },
+  { file: 'yarn.lock', agent: '', manager: 'yarn' },
+  { file: 'deno.lock', agent: '', manager: 'deno' },
+  { file: 'pnpm-lock.yaml', agent: 'npm/11.6.0', manager: 'pnpm' },
+  // An app in a workspace has its lockfile above it, which is not searched.
+  { file: '../yarn.lock', agent: 'pnpm/10.34.11 npm/?', manager: 'pnpm' },
+  { file: '../yarn.lock', agent: 'npm/11.6.0 node/v24.8.0', manager: 'npm' },
+  { file: '../yarn.lock', agent: 'bun/1.3.13 npm/?', manager: 'bun' },
+  { file: '../bun.lock', agent: 'yarn/4.9.2 npm/?', manager: 'yarn' },
+]
+
+test.concurrent.each(found)(
+  'PRD-037 saves $manager with $file, when started by "$agent"',
+  async ({ file, agent, manager }) => {
+    await using project = await createProject({
+      files: { [file]: '' },
+      env: { npm_config_user_agent: agent },
+    })
+
+    expect(await project.run('init')).toMatchObject({ exitCode: 0 })
+
+    expect((await project.readJson('maratus.json')).packageManager).toBe(
+      manager,
+    )
+  },
+)
+
+test.concurrent('PRD-037 takes --package-manager over the lockfile', async () => {
+  await using project = await createProject({ files: { 'bun.lock': '' } })
+
+  expect(await project.run('init', '--package-manager', 'pnpm')).toMatchObject({
+    exitCode: 0,
+  })
+
+  expect((await project.readJson('maratus.json')).packageManager).toBe('pnpm')
+})
+
+test.concurrent('PRD-037 asks from the one it found', async () => {
+  await using project = await createProject({ files: { 'yarn.lock': '' } })
+  const init = project.runInTerminal('init')
+
+  await answer(init, Array<string>(prompts.length).fill(enter))
+
+  expect(await init.exited).toBe(0)
+  expect((await project.readJson('maratus.json')).packageManager).toBe('yarn')
+})
+
+test.concurrent('PRD-037 asks when it found none', async () => {
+  await using project = await createProject()
+  const init = project.runInTerminal('init')
+
+  await answer(init, [
+    ...Array<string>(prompts.length - 1).fill(enter),
+    down + enter,
+  ])
+
+  expect(await init.exited).toBe(0)
+  expect((await project.readJson('maratus.json')).packageManager).toBe('deno')
+})
+
+test.concurrent.each(['', 'other/1.0.0 npm/?'])(
+  'PRD-037 stops without a prompt when started by "%s" with no lockfile, and names the flag',
+  async (agent) => {
+    await using project = await createProject({
+      env: { npm_config_user_agent: agent },
+    })
+
+    const result = await project.run('init', '--yes')
+
+    expect(result.exitCode).not.toBe(0)
+    expect(result.stderr).toContain('--package-manager')
+    expect(await project.readTree('.')).toEqual({})
+  },
+)
+
+test.concurrent('NFR-005 says under --debug that it chose what started it', async () => {
+  await using project = await createProject({
+    env: { npm_config_user_agent: 'pnpm/10.34.11' },
+  })
+
+  const { exitCode, stderr } = await project.run('--debug', 'init')
+
+  expect(exitCode).toBe(0)
+  expect(stderr).toContain('choosing pnpm, which started the command')
+})
+
 test.concurrent.each([{ extra: [] }, { extra: ['--yes'] }])(
   'NFR-002 asks nothing in a terminal for what flags set, with $extra',
   async ({ extra }) => {
@@ -286,6 +397,11 @@ test.concurrent.each([
     flag: '--style',
     value: 'sass',
     allowed: ['css-files', 'css-modules', 'tailwind-css'],
+  },
+  {
+    flag: '--package-manager',
+    value: 'other',
+    allowed: ['bun', 'pnpm', 'npm', 'yarn', 'deno'],
   },
   // A directory may have any name but none.
   { flag: '--src-dir', value: '', allowed: ['a value is required'] },

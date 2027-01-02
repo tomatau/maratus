@@ -19,7 +19,11 @@ const component = (name: string) => ({
 const registry = registryOf({
   components: { menu: component('Menu'), item: component('Item') },
 })
-const config = JSON.stringify({ srcDir: 'src', componentsDir: 'components' })
+const config = JSON.stringify({
+  srcDir: 'src',
+  componentsDir: 'components',
+  packageManager: 'npm',
+})
 const item = 'src/components/item/Item.tsx'
 const menu = 'src/components/menu/Menu.tsx'
 

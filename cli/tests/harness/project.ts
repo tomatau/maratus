@@ -38,8 +38,8 @@ export async function createProject({
   /** Contents by path inside the project. A path ending in `/` is a folder. */
   files?: Record<string, string>
   packageManager?: PackageManagerScenario
-  /** Environment variables to set for the binary. */
-  env?: Record<string, string>
+  /** Environment variables to set for the binary, or to unset. */
+  env?: Record<string, string | undefined>
   /** Runs the binary as the npm package does, through its wrapper. */
   throughWrapper?: boolean
 } = {}) {
@@ -72,6 +72,8 @@ export async function createProject({
     ...shimEnv,
     MARATUS_FAKE_STATE: state,
     MARATUS_CONFIG_FILE: undefined,
+    // Bun, which runs the tests, sets its own.
+    npm_config_user_agent: undefined,
     NO_COLOR: undefined,
     FORCE_COLOR: undefined,
     CLICOLOR: undefined,

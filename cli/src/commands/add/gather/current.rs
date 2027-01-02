@@ -2,8 +2,8 @@
 //! which take long enough for a person to edit.
 
 use super::json::parse_json;
-use crate::clients::package_manager::PackageManager;
 use crate::commands::add::AddError;
+use crate::config::PackageManager;
 use crate::domains::package::ProjectDependencies;
 use crate::domains::record::Record;
 use crate::utils::files;

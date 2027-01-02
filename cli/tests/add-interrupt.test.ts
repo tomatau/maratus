@@ -32,6 +32,7 @@ function newProject(scenario: Scenario, { throughWrapper = false } = {}) {
       'maratus.json': JSON.stringify({
         srcDir: 'src',
         componentsDir: 'components',
+        packageManager: 'npm',
         formatCommand: 'path-format',
       }),
       'package.json': '{"name":"app"}\n',

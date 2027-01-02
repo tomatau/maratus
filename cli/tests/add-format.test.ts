@@ -30,6 +30,7 @@ function projectWith(
       'maratus.json': JSON.stringify({
         srcDir: 'src',
         componentsDir: 'components',
+        packageManager: 'npm',
         formatCommand,
       }),
       ...files,

@@ -9,6 +9,7 @@ import { registryOf } from './harness/registry'
 const config = {
   srcDir: 'src',
   componentsDir: 'components',
+  packageManager: 'npm',
   formatCommand: 'path-format',
 }
 const menu = 'src/components/menu/Menu.tsx'
@@ -211,7 +212,10 @@ test.concurrent.each(dependencyEdits)(
       'maratus.json': JSON.stringify(config),
     }
     if (path.startsWith('deno.')) {
-      files['deno.lock'] = '{}'
+      files['maratus.json'] = JSON.stringify({
+        ...config,
+        packageManager: 'deno',
+      })
       files['deno.jsonc'] = '{}'
     }
     if (before !== undefined) {

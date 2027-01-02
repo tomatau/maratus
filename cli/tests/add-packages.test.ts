@@ -4,7 +4,12 @@ import { expect, test } from 'bun:test'
 import { createProject } from './harness/project'
 import { registryOf } from './harness/registry'
 
-const config = JSON.stringify({ srcDir: 'src', componentsDir: 'components' })
+const configFor = (packageManager: string) =>
+  JSON.stringify({
+    srcDir: 'src',
+    componentsDir: 'components',
+    packageManager,
+  })
 
 const npm = {
   clsx: { version: '2.1.1' },
@@ -57,7 +62,7 @@ async function projectWith(
 ) {
   return createProject({
     files: {
-      'maratus.json': config,
+      'maratus.json': configFor('npm'),
       ...(packageJson && { 'package.json': JSON.stringify(packageJson) }),
       ...files,
     },
@@ -74,18 +79,22 @@ async function installs(project: Awaited<ReturnType<typeof createProject>>) {
 }
 
 const managers = [
-  { lockfile: 'package-lock.json', command: ['npm', 'install'], scheme: '' },
-  { lockfile: 'bun.lock', command: ['bun', 'add'], scheme: '' },
-  { lockfile: 'pnpm-lock.yaml', command: ['pnpm', 'add'], scheme: '' },
-  { lockfile: 'yarn.lock', command: ['yarn', 'add'], scheme: '' },
-  { lockfile: 'deno.lock', command: ['deno', 'add'], scheme: 'npm:' },
+  { manager: 'npm', command: ['npm', 'install'], scheme: '' },
+  { manager: 'bun', command: ['bun', 'add'], scheme: '' },
+  { manager: 'pnpm', command: ['pnpm', 'add'], scheme: '' },
+  { manager: 'yarn', command: ['yarn', 'add'], scheme: '' },
+  { manager: 'deno', command: ['deno', 'add'], scheme: 'npm:' },
 ]
 
 // The range reaches a `.cmd` shim on Windows, where `^`, `>` and `<` are syntax.
 test.concurrent.each(managers)(
   'PRD-012 installs the imported packages at their ranges with $command',
-  async ({ lockfile, command, scheme }) => {
-    await using project = await projectWith({}, {}, { [lockfile]: '' })
+  async ({ manager, command, scheme }) => {
+    await using project = await projectWith(
+      {},
+      {},
+      { 'maratus.json': configFor(manager) },
+    )
 
     const result = await project.run('add', 'button')
 
@@ -140,7 +149,7 @@ test.concurrent.each(['deno.json', 'deno.jsonc'])(
     await using project = await projectWith(
       undefined,
       {},
-      { 'deno.lock': '', [file]: declared },
+      { 'maratus.json': configFor('deno'), [file]: declared },
     )
 
     expect(await project.run('add', 'button')).toMatchObject({ exitCode: 0 })

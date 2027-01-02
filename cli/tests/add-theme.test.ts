@@ -35,6 +35,7 @@ function projectWith(style: string, theme?: string, options: object = {}) {
       'maratus.json': JSON.stringify({
         srcDir: 'src',
         componentsDir: 'components',
+        packageManager: 'npm',
         style,
         ...options,
       }),

@@ -1,6 +1,6 @@
 use super::plan;
 use crate::clients::{codemods::CodemodError, package_manager::InstallError};
-use crate::config::ConfigError;
+use crate::config::{ConfigError, PACKAGE_MANAGERS};
 use crate::domains::{
   catalogue::CatalogueError, change::ChangeError, imports::ImportError,
   package::PackageError, placement::Collision, record::RecordError,
@@ -22,6 +22,11 @@ pub enum AddError {
   MissingConfig(PathBuf),
   #[error("{}: {}", .0.display(), .1)]
   Config(PathBuf, ConfigError),
+  #[error(
+    "{}: packageManager is required; set it to {PACKAGE_MANAGERS}",
+    .0.display()
+  )]
+  NoPackageManager(PathBuf),
   #[error("name at least one component to add, from: {0}")]
   NoNames(String),
   #[error("no components were selected; nothing was added")]

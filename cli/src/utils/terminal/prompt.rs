@@ -54,15 +54,18 @@ pub fn text(
     .map_err(|source| failure(question.title, source))
 }
 
-/// Asks for one of `options`, with the arrows. Typing does nothing.
+/// Asks for one of `options`, with the arrows, from the one at `start`. Typing
+/// does nothing.
 pub fn select<T: fmt::Display>(
   question: Question,
   options: Vec<T>,
+  start: usize,
 ) -> Result<T, PromptError> {
   theme::heading(question.title, question.hint);
   Select::new(NO_MESSAGE, options)
     .with_render_config(theme::render_config())
     .without_filtering()
+    .with_starting_cursor(start)
     .with_help_message("↑↓ to move, enter to select")
     .prompt()
     .map_err(|source| failure(question.title, source))
